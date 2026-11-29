@@ -7,7 +7,9 @@ export type NotificationType =
   | "contact_request_accepted"
   | "contact_message"
   | "shop_favorited"
-  | "staff_invite";
+  | "staff_invite"
+  | "drink_buddy_request"
+  | "drink_buddy_accepted";
 
 export type Notification = {
   id: string;

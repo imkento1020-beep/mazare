@@ -2,8 +2,22 @@ import SwiftUI
 
 struct PostListCard: View {
     let post: VibePost
+    var onSelect: (() -> Void)?
 
     var body: some View {
+        Group {
+            if let onSelect {
+                Button(action: onSelect) {
+                    cardContent
+                }
+                .buttonStyle(.plain)
+            } else {
+                cardContent
+            }
+        }
+    }
+
+    private var cardContent: some View {
         HStack(alignment: .top, spacing: 12) {
             mediaThumb
             VStack(alignment: .leading, spacing: 6) {
@@ -22,6 +36,11 @@ struct PostListCard: View {
                         .font(.caption2)
                         .foregroundStyle(MazareTheme.accent.opacity(0.9))
                 }
+                if onSelect != nil {
+                    Text("タップで投稿を表示")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(MazareTheme.accent)
+                }
             }
             Spacer(minLength: 0)
         }
@@ -32,15 +51,8 @@ struct PostListCard: View {
 
     @ViewBuilder
     private var mediaThumb: some View {
-        switch PostMediaResolver.resolve(post: post) {
-        case .image(let url), .video(let url):
-            RemoteFillImage(url: url)
-                .frame(width: 64, height: 80)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-        case .none:
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(MazareTheme.background)
-                .frame(width: 64, height: 80)
-        }
+        PostGridThumbnailView(post: post)
+            .frame(width: 64, height: 80)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }

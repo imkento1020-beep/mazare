@@ -5,9 +5,11 @@ import Link from "next/link";
 import type { VibePost } from "@/lib/home/types";
 import { formatPostedAt } from "@/lib/home/types";
 import {
-  calendarMonthMeta,
+  calendarMonthMetaFor,
+  computeDrinkLogMonthStatsForMonth,
   groupPostsByDayJST,
 } from "@/lib/profile/drinkLogStats";
+import { getJSTParts } from "@/lib/home/dates";
 
 const WEEK_LABELS = ["日", "月", "火", "水", "木", "金", "土"];
 
@@ -16,8 +18,28 @@ type DrinkLogCalendarProps = {
 };
 
 export default function DrinkLogCalendar({ posts }: DrinkLogCalendarProps) {
-  const { year, month, startWeekday, daysInMonth } = calendarMonthMeta();
-  const byDay = useMemo(() => groupPostsByDayJST(posts), [posts]);
+  const nowParts = getJSTParts(new Date());
+  const [viewYear, setViewYear] = useState(nowParts.year);
+  const [viewMonth, setViewMonth] = useState(nowParts.month);
+
+  const { startWeekday, daysInMonth } = calendarMonthMetaFor(
+    viewYear,
+    viewMonth,
+  );
+  const monthStats = useMemo(
+    () => computeDrinkLogMonthStatsForMonth(posts, viewYear, viewMonth),
+    [posts, viewYear, viewMonth],
+  );
+
+  const byDay = useMemo(() => {
+    const monthPosts = posts.filter((post) => {
+      if (!post.posted_at) return false;
+      const parts = getJSTParts(new Date(post.posted_at));
+      return parts.year === viewYear && parts.month === viewMonth;
+    });
+    return groupPostsByDayJST(monthPosts);
+  }, [posts, viewYear, viewMonth]);
+
   const [openDay, setOpenDay] = useState<{
     key: string;
     label: string;
@@ -28,16 +50,47 @@ export default function DrinkLogCalendar({ posts }: DrinkLogCalendarProps) {
   for (let i = 0; i < startWeekday; i++) cells.push(null);
   for (let d = 1; d <= daysInMonth; d++) cells.push(d);
 
-  const monthLabel = `${year}年${month}月`;
+  function shiftMonth(delta: number) {
+    let y = viewYear;
+    let m = viewMonth + delta;
+    if (m < 1) {
+      m = 12;
+      y -= 1;
+    } else if (m > 12) {
+      m = 1;
+      y += 1;
+    }
+    setViewYear(y);
+    setViewMonth(m);
+  }
+
+  const monthLabel = `${viewYear}年${viewMonth}月`;
 
   return (
     <section className="rounded-2xl border border-white/[0.07] bg-[#111118] p-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => shiftMonth(-1)}
+          className="rounded-lg px-2 py-1 text-sm font-bold text-[#9994a8] hover:text-[#eeeaf4]"
+          aria-label="前の月"
+        >
+          ‹
+        </button>
         <h2 className="text-sm font-black text-[#eeeaf4]">{monthLabel}</h2>
-        <p className="text-[11px] font-bold text-[#00e87a]">
-          今月{byDay.size}日飲みに行った
-        </p>
+        <button
+          type="button"
+          onClick={() => shiftMonth(1)}
+          className="rounded-lg px-2 py-1 text-sm font-bold text-[#9994a8] hover:text-[#eeeaf4]"
+          aria-label="次の月"
+        >
+          ›
+        </button>
       </div>
+      <p className="mt-2 text-center text-[11px] font-bold text-[#00e87a]">
+        投稿 {monthStats.postCount}件・{monthStats.uniqueShopCount}店・
+        {monthStats.activeDays}日外出
+      </p>
       <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#5a5668]">
         {WEEK_LABELS.map((w) => (
           <span key={w}>{w}</span>
@@ -48,7 +101,7 @@ export default function DrinkLogCalendar({ posts }: DrinkLogCalendarProps) {
           if (day == null) {
             return <div key={`e-${idx}`} className="aspect-square" />;
           }
-          const key = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          const key = `${viewYear}-${String(viewMonth).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
           const count = byDay.get(key)?.length ?? 0;
           const intensity =
             count === 0
@@ -71,7 +124,7 @@ export default function DrinkLogCalendar({ posts }: DrinkLogCalendarProps) {
                 if (!clickable) return;
                 setOpenDay({
                   key,
-                  label: `${month}月${day}日の投稿`,
+                  label: `${viewMonth}月${day}日の投稿`,
                   posts: dayPosts,
                 });
               }}

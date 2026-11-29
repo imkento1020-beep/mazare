@@ -77,9 +77,10 @@ export default function SearchPageClient() {
 
   useEffect(() => {
     const query = searchParams.get("q");
-    if (query) setSearch(query);
+    setSearch(query ?? "");
     const m = searchParams.get("mode");
     if (m === "posts") setMode("posts");
+    else if (m === "shops") setMode("shops");
   }, [searchParams]);
 
   useEffect(() => {

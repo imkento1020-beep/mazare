@@ -53,7 +53,7 @@ export default function ProfileSocialSummary({
     <div className="space-y-3">
       {context.mergeAttitude ? (
         <InfoRow
-          title="合流・声かけ"
+          title="合流OK"
           description={mergeMeta?.description}
         >
           <TonightSocialContextBadges

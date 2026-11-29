@@ -74,6 +74,41 @@ enum MazareDates {
         return (p.year, p.month, startWeekday, range.count)
     }
 
+    /// posted_at が今夜の時間帯（JST 17:00〜翌6:00）に入るか
+    static func isPostedTonightJST(iso: String?, now: Date = .now) -> Bool {
+        guard let iso, let posted = parseISO(iso) else { return false }
+        let window = tonightPostWindow(now: now)
+        let t = posted.timeIntervalSince1970
+        return t >= window.start.timeIntervalSince1970 && t < window.end.timeIntervalSince1970
+    }
+
+  private static func tonightPostWindow(now: Date) -> (start: Date, end: Date) {
+        let parts = jstDayComponents(from: now)
+        let hour = jst.component(.hour, from: now)
+        if hour >= 17 {
+            let tomorrow = jst.date(byAdding: .day, value: 1, to: jstDate(year: parts.year, month: parts.month, day: parts.day))!
+            let t = jstDayComponents(from: tomorrow)
+            return (
+                jstDateTime(year: parts.year, month: parts.month, day: parts.day, hour: 17),
+                jstDateTime(year: t.year, month: t.month, day: t.day, hour: 6)
+            )
+        }
+        if hour < 6 {
+            let yesterday = jst.date(byAdding: .day, value: -1, to: jstDate(year: parts.year, month: parts.month, day: parts.day))!
+            let y = jstDayComponents(from: yesterday)
+            return (
+                jstDateTime(year: y.year, month: y.month, day: y.day, hour: 17),
+                jstDateTime(year: parts.year, month: parts.month, day: parts.day, hour: 6)
+            )
+        }
+        let tomorrow = jst.date(byAdding: .day, value: 1, to: jstDate(year: parts.year, month: parts.month, day: parts.day))!
+        let t = jstDayComponents(from: tomorrow)
+        return (
+            jstDateTime(year: parts.year, month: parts.month, day: parts.day, hour: 17),
+            jstDateTime(year: t.year, month: t.month, day: t.day, hour: 6)
+        )
+    }
+
     static func isInCurrentMonthJST(iso: String?, now: Date = .now) -> Bool {
         guard let iso, let date = parseISO(iso) else { return false }
         let a = jstDayComponents(from: date)

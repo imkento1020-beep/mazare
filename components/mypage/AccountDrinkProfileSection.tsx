@@ -67,9 +67,6 @@ export default function AccountDrinkProfileSection({
     <section className="space-y-4 rounded-2xl border border-white/[0.07] bg-[#111118] p-4">
       <div>
         <h2 className="text-sm font-black text-[#eeeaf4]">飲みプロフィール</h2>
-        <p className="mt-1 text-xs text-[#9994a8]">
-          つながりやすさの参考に。公開プロフィールにも反映できます。
-        </p>
       </div>
 
       {migrationRequired ? (
@@ -93,16 +90,13 @@ export default function AccountDrinkProfileSection({
               value={favoriteDrink}
               onChange={(e) => setFavoriteDrink(e.target.value)}
               maxLength={40}
-              placeholder="例: ハイボール、ニューヨーク"
+              placeholder="例: ハイボール、生ビール"
               className="mt-2 w-full rounded-xl border border-white/10 bg-[#080810] px-3 py-2.5 text-sm text-[#eeeaf4] outline-none focus:border-[#ff3d00]/40"
             />
           </label>
 
           <div>
-            <span className="text-xs font-bold text-[#9994a8]">飲みの強さ</span>
-            <p className="mt-1 text-[11px] leading-relaxed text-[#9994a8]">
-              マザったときのペース感の目安です（お酒の種類や体調とは別）。
-            </p>
+            <span className="text-xs font-bold text-[#9994a8]">飲みのペース</span>
             <div className="mt-2 space-y-2">
               {DRINKING_STRENGTH_OPTIONS.map((option) => {
                 const active = drinkingStrength === option.value;

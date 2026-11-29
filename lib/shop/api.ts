@@ -59,6 +59,52 @@ export async function fetchShopPosts(shopId: string): Promise<{
   return { data: withAuthors, error: null };
 }
 
+function mapShopPostRows(
+  data: Record<string, unknown>[] | null,
+): VibePost[] {
+  return excludeShopRegistrationPosts(
+    (data ?? []).map((post) => ({
+      id: String(post.id),
+      shop_id: String(post.shop_id),
+      comment: String(post.comment ?? ""),
+      moods: normalizeMoods(post.moods),
+      images: Array.isArray(post.images) ? post.images.map(String) : [],
+      posted_at: typeof post.posted_at === "string" ? post.posted_at : null,
+      is_guest_post: Boolean(post.is_guest_post),
+      hashtags: Array.isArray(post.hashtags) ? post.hashtags.map(String) : [],
+      media_type:
+        post.media_type === "image" || post.media_type === "video"
+          ? post.media_type
+          : null,
+      video_url: typeof post.video_url === "string" ? post.video_url : null,
+      author_id: typeof post.author_id === "string" ? post.author_id : null,
+      shops: null,
+      ...parseNightOutFromRow(post),
+    })),
+  ) as VibePost[];
+}
+
+const SHOP_POST_SELECT =
+  "id, shop_id, comment, moods, images, posted_at, is_guest_post, hashtags, media_type, video_url, author_id, stop_number, visit_order, drink_name, drink_cups, drink_count, party_size";
+
+/** 今夜以外も含む店舗のゲスト投稿一覧 */
+export async function fetchShopPostsAll(shopId: string): Promise<{
+  data: VibePost[] | null;
+  error: string | null;
+}> {
+  const { data, error } = await supabase
+    .from("vibe_posts")
+    .select(SHOP_POST_SELECT)
+    .eq("shop_id", shopId)
+    .lte("posted_at", new Date().toISOString())
+    .order("posted_at", { ascending: false });
+
+  if (error) return { data: null, error: error.message };
+  const posts = mapShopPostRows(data as Record<string, unknown>[]);
+  const withAuthors = await attachAuthorDisplayNames(posts);
+  return { data: withAuthors, error: null };
+}
+
 export async function fetchShopInterestCount(shopId: string): Promise<number> {
   const { count } = await supabase
     .from("interests")

@@ -25,7 +25,13 @@ import DrinkLogViewToggle, {
 import MotionPanel from "@/components/ui/MotionPanel";
 import MyPostGrid from "@/components/mypage/MyPostGrid";
 import DrinkLogCalendar from "@/components/mypage/DrinkLogCalendar";
-import { computeDrinkLogMonthStats } from "@/lib/profile/drinkLogStats";
+import {
+  computeDrinkLogLifetimeStats,
+  listVisitedShopsFromPosts,
+} from "@/lib/profile/drinkLogStats";
+import { ensureFreshSession } from "@/lib/auth/session";
+import { useAnonymousAuth } from "@/components/auth/AnonymousAuthProvider";
+import NotificationsShortcut from "@/components/mypage/NotificationsShortcut";
 import MyPageSkeleton from "@/components/ui/MyPageSkeleton";
 import {
   acceptStaffInviteWithRole,
@@ -57,6 +63,7 @@ import LoginRequiredPanel from "@/components/auth/LoginRequiredPanel";
 
 export default function MyPage() {
   const router = useRouter();
+  const { user: authUser, ready: authReady } = useAnonymousAuth();
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<GuestProfile | null>(null);
   const [interests, setInterests] = useState<InterestRow[]>([]);
@@ -77,66 +84,106 @@ export default function MyPage() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [tab, setTab] = useState<MyPageTab>("drink_log");
   const [drinkLogView, setDrinkLogView] = useState<DrinkLogView>("grid");
-  const drinkLogStats = useMemo(
-    () => computeDrinkLogMonthStats(myPosts),
+  const drinkLogLifetime = useMemo(
+    () => computeDrinkLogLifetimeStats(myPosts),
+    [myPosts],
+  );
+  const visitedShops = useMemo(
+    () => listVisitedShopsFromPosts(myPosts),
     [myPosts],
   );
 
+  async function loadMyPageData(sessionUser: User) {
+    void syncPendingStaffInviteNotifications();
+
+    const [
+      profileResult,
+      interestsResult,
+      todayInterestsResult,
+      interestStats,
+      browseResult,
+      myPostsResult,
+      invitesResult,
+      favoritesResult,
+    ] = await Promise.all([
+      fetchGuestProfile(sessionUser),
+      fetchUserInterests(sessionUser.id),
+      fetchTonightInterests(sessionUser.id),
+      fetchUserInterestStats(sessionUser.id),
+      fetchBrowseVibePostsBundleCached(),
+      fetchUserGuestPosts(sessionUser.id),
+      sessionUser.email
+        ? fetchPendingInvitesForEmail(sessionUser.email)
+        : Promise.resolve({ data: [], error: null }),
+      fetchUserFavorites(sessionUser.id),
+    ]);
+
+    setProfile(profileResult.data);
+    setInterests(interestsResult.data);
+    setTodayInterests(todayInterestsResult.data);
+    setStats(interestStats);
+    const sidebar = browseResult.data?.posts ?? [];
+    setSidebarPosts(sidebar);
+    setLiveShopIds(deriveLiveShopIdsFromPosts(sidebar));
+    setMyPosts(myPostsResult.data);
+    if (myPostsResult.error) setMyPostsError(myPostsResult.error);
+    setStaffInvites(invitesResult.data);
+    if (favoritesResult.error) setFavoriteError(favoritesResult.error);
+    setFavorites(favoritesResult.data);
+  }
+
   useEffect(() => {
+    if (!authReady) return;
+
     async function load() {
+      await ensureFreshSession().catch(() => {});
       const {
         data: { session },
       } = await supabase.auth.getSession();
+      const active = session?.user ?? authUser;
 
-      if (!session?.user || !isRegisteredUser(session.user)) {
-        setUser(session?.user ?? null);
+      if (!active || !isRegisteredUser(active)) {
+        setUser(active ?? null);
         setLoading(false);
         return;
       }
 
-      setUser(session.user);
+      setUser(active);
 
-      void syncPendingStaffInviteNotifications();
-
-      const [
-        profileResult,
-        interestsResult,
-        todayInterestsResult,
-        interestStats,
-        browseResult,
-        myPostsResult,
-        invitesResult,
-        favoritesResult,
-      ] = await Promise.all([
-          fetchGuestProfile(session.user),
-          fetchUserInterests(session.user.id),
-          fetchTonightInterests(session.user.id),
-          fetchUserInterestStats(session.user.id),
-          fetchBrowseVibePostsBundleCached(),
-          fetchUserGuestPosts(session.user.id),
-          session.user.email
-            ? fetchPendingInvitesForEmail(session.user.email)
-            : Promise.resolve({ data: [], error: null }),
-          fetchUserFavorites(session.user.id),
-        ]);
-
-      setProfile(profileResult.data);
-      setInterests(interestsResult.data);
-      setTodayInterests(todayInterestsResult.data);
-      setStats(interestStats);
-      const sidebar = browseResult.data?.posts ?? [];
-      setSidebarPosts(sidebar);
-      setLiveShopIds(deriveLiveShopIdsFromPosts(sidebar));
-      setMyPosts(myPostsResult.data);
-      if (myPostsResult.error) setMyPostsError(myPostsResult.error);
-      setStaffInvites(invitesResult.data);
-      if (favoritesResult.error) setFavoriteError(favoritesResult.error);
-      setFavorites(favoritesResult.data);
+      await loadMyPageData(active);
       setLoading(false);
     }
 
-    load();
-  }, [router]);
+    void load();
+  }, [authReady, authUser]);
+
+  useEffect(() => {
+    if (!user || tab !== "tonight" || loading) return;
+    void fetchTonightInterests(user.id).then((result) => {
+      setTodayInterests(result.data);
+    });
+  }, [tab, user, loading]);
+
+  useEffect(() => {
+    if (!user || loading) return;
+
+    const onFocus = () => {
+      void ensureFreshSession()
+        .catch(() => {})
+        .then(() => loadMyPageData(user));
+    };
+
+    const onVis = () => {
+      if (document.visibilityState === "visible") onFocus();
+    };
+
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [user, loading]);
 
   useEffect(() => {
     if (loading || staffInvites.length === 0) return;
@@ -313,15 +360,20 @@ export default function MyPage() {
               {myPostsError}
             </p>
           )}
-          <DrinkLogStatsCard stats={drinkLogStats} />
-          <DrinkLogViewToggle view={drinkLogView} onChange={setDrinkLogView} />
-          <MotionPanel panelKey={drinkLogView}>
-            {drinkLogView === "grid" ? (
+          <DrinkLogStatsCard
+            lifetime={drinkLogLifetime}
+            visitedShops={visitedShops}
+          />
+          <div className="relative z-20 rounded-2xl border border-white/[0.07] bg-[#111118] p-1">
+            <DrinkLogViewToggle view={drinkLogView} onChange={setDrinkLogView} />
+          </div>
+          {drinkLogView === "grid" ? (
+            <div className="relative z-0">
               <MyPostGrid posts={myPosts} />
-            ) : (
-              <DrinkLogCalendar posts={myPosts} />
-            )}
-          </MotionPanel>
+            </div>
+          ) : (
+            <DrinkLogCalendar posts={myPosts} />
+          )}
         </div>
       )}
 
@@ -356,6 +408,7 @@ export default function MyPage() {
 
       {tab === "account" && (
         <div className="mt-4 space-y-8 pb-4">
+      <NotificationsShortcut />
       {user ? <DrinkBuddiesSection userId={user.id} /> : null}
       {user ? <AccountDrinkProfileSection userId={user.id} /> : null}
 

@@ -3,8 +3,33 @@ import {
   validateImageFile,
   validateVideoFile,
 } from "@/lib/upload/mediaValidation";
+import {
+  buildJpegThumbBlob,
+  captureVideoPosterBlob,
+} from "@/lib/upload/imageThumb";
 
 const BUCKET = "post-media";
+
+function thumbPathFromOriginal(path: string): string {
+  const dot = path.lastIndexOf(".");
+  if (dot === -1) return `${path}-thumb.jpg`;
+  return `${path.slice(0, dot)}-thumb.jpg`;
+}
+
+function videoPosterPathFromOriginal(path: string): string {
+  if (path.includes("-video.")) {
+    return path.replace(/-video\.(mp4|mov)$/i, "-video-poster.jpg");
+  }
+  const dot = path.lastIndexOf(".");
+  return dot === -1 ? `${path}-poster.jpg` : `${path.slice(0, dot)}-poster.jpg`;
+}
+
+async function uploadBytes(path: string, body: Blob, contentType: string) {
+  return supabase.storage.from(BUCKET).upload(path, body, {
+    contentType,
+    upsert: false,
+  });
+}
 
 export async function uploadGuestPostImages(input: {
   userId: string;
@@ -38,6 +63,12 @@ export async function uploadGuestPostImages(input: {
           ? "post-media バケットが未設定です。SQL マイグレーションを実行してください。"
           : error.message,
       };
+    }
+
+    const thumbBlob = await buildJpegThumbBlob(file);
+    if (thumbBlob) {
+      const thumbPath = thumbPathFromOriginal(path);
+      await uploadBytes(thumbPath, thumbBlob, "image/jpeg");
     }
 
     const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
@@ -76,6 +107,12 @@ export async function uploadGuestPostVideo(input: {
         ? "post-media バケットが未設定です。SQL マイグレーションを実行してください。"
         : error.message,
     };
+  }
+
+  const posterBlob = await captureVideoPosterBlob(input.file);
+  if (posterBlob) {
+    const posterPath = videoPosterPathFromOriginal(path);
+    await uploadBytes(posterPath, posterBlob, "image/jpeg");
   }
 
   const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);

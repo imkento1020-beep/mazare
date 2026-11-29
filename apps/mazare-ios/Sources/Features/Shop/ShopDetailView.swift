@@ -1,12 +1,20 @@
 import SwiftUI
 
+private enum ShopPostScope: String, CaseIterable, Identifiable {
+    case tonight = "今夜"
+    case all = "これまで"
+    var id: String { rawValue }
+}
+
 @MainActor
 final class ShopDetailViewModel: ObservableObject {
     let shopId: String
     let sourceVibePostId: String?
 
     @Published var shop: Shop?
-    @Published var posts: [VibePost] = []
+    @Published var tonightPosts: [VibePost] = []
+    @Published var allPosts: [VibePost] = []
+    @Published var postScope: ShopPostScope = .tonight
     @Published var interestCount = 0
     @Published var userInterested = false
     @Published var loading = true
@@ -18,8 +26,12 @@ final class ShopDetailViewModel: ObservableObject {
         self.sourceVibePostId = sourceVibePostId
     }
 
+    var displayedPosts: [VibePost] {
+        postScope == .tonight ? tonightPosts : allPosts
+    }
+
     var interestPostId: String? {
-        sourceVibePostId ?? posts.first?.id
+        sourceVibePostId ?? tonightPosts.first?.id ?? allPosts.first?.id
     }
 
     func load(userId: String?) async {
@@ -28,7 +40,10 @@ final class ShopDetailViewModel: ObservableObject {
         defer { loading = false }
         do {
             shop = try await ShopRepository.shared.fetchShop(id: shopId)
-            posts = try await ShopRepository.shared.fetchShopPosts(shopId: shopId)
+            async let tonightTask = ShopRepository.shared.fetchShopPostsTonight(shopId: shopId)
+            async let allTask = ShopRepository.shared.fetchShopPostsAll(shopId: shopId)
+            tonightPosts = try await tonightTask
+            allPosts = try await allTask
             if let postId = interestPostId {
                 interestCount = await InterestRepository.shared.fetchInterestCount(vibePostId: postId)
                 if let userId {
@@ -143,15 +158,23 @@ struct ShopDetailView: View {
 
     @ViewBuilder
     private var postsSection: some View {
-        Text("今夜の投稿")
+        Text("みんなの投稿")
             .font(.headline)
             .foregroundStyle(MazareTheme.foreground)
-        if model.posts.isEmpty {
-            Text("まだ投稿がありません")
+
+        Picker("期間", selection: $model.postScope) {
+            ForEach(ShopPostScope.allCases) { scope in
+                Text(scope.rawValue).tag(scope)
+            }
+        }
+        .pickerStyle(.segmented)
+
+        if model.displayedPosts.isEmpty {
+            Text(model.postScope == .tonight ? "今夜の投稿はまだありません" : "投稿はまだありません")
                 .font(.footnote)
                 .foregroundStyle(MazareTheme.muted)
         } else {
-            ForEach(model.posts) { post in
+            ForEach(model.displayedPosts) { post in
                 PostListCard(post: post)
             }
         }

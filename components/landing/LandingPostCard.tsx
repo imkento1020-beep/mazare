@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { LandingFeedPost } from "@/lib/landing/fetchLandingGuestFeed";
+import GridMediaPreview from "@/components/media/GridMediaPreview";
 
 type LandingPostCardProps = {
   post: LandingFeedPost;
@@ -12,8 +13,9 @@ export default function LandingPostCard({
   post,
   className = "",
   href = "/home",
-  priorityImage = false,
+  priorityImage: _priorityImage = false,
 }: LandingPostCardProps) {
+  void _priorityImage;
   const hasMedia = Boolean(post.videoUrl || post.imageUrl);
 
   return (
@@ -22,23 +24,18 @@ export default function LandingPostCard({
       className={`group relative block aspect-[4/5] overflow-hidden rounded-2xl border border-white/[0.06] bg-[#111118] transition duration-200 hover:border-[#ff3d00]/40 ${className}`}
     >
       {post.videoUrl ? (
-        <video
+        <GridMediaPreview
+          kind="video"
           src={post.videoUrl}
+          shopName={post.shopName}
           className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-          muted
-          playsInline
-          autoPlay
-          loop
-          preload="metadata"
         />
       ) : post.imageUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <GridMediaPreview
+          kind="image"
           src={post.imageUrl}
-          alt=""
+          shopName={post.shopName}
           className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-          loading={priorityImage ? "eager" : "lazy"}
-          fetchPriority={priorityImage ? "high" : undefined}
         />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center px-4 text-center">

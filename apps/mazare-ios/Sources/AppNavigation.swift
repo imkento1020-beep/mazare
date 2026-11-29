@@ -18,4 +18,9 @@ final class AppNavigation: ObservableObject {
         searchFocusRevision += 1
         selectedTab = .search
     }
+
+    func clearSearchQuery() {
+        searchQuery = ""
+        searchFocusRevision += 1
+    }
 }

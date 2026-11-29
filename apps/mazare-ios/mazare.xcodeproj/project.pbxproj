@@ -8,10 +8,12 @@
 
 /* Begin PBXBuildFile section */
 		05DCC37D47BC642875EB5575 /* ShopRowCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD7A9CD306E41E4E91568B06 /* ShopRowCard.swift */; };
+		07014C814A4CA5B4F9A1FD65 /* PostMediaCarouselView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9314AA6DD30D3203C60E1958 /* PostMediaCarouselView.swift */; };
 		0778681BB62DBE4A441A7F60 /* MazareAPIConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C0C5D5DCD98EA3C091C5918 /* MazareAPIConfig.swift */; };
 		092F725B8747A6FA319BF912 /* MazareSecrets.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7CE83961AB7512BB5CA4AAB9 /* MazareSecrets.plist */; };
 		0E1FBBE843AD419DCA8A3461 /* MyPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 263C1CC4A3B3330EF3AC833F /* MyPageView.swift */; };
 		0F769B02CF5115CB7CF70C90 /* SupabaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2D0BA01950DBE1773C61F55 /* SupabaseService.swift */; };
+		10DCDD47FE48F60B450E28E5 /* VisitedShopsSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70C397249473F7F921839DF8 /* VisitedShopsSheetView.swift */; };
 		141E3FC05D42358D4D71451B /* MapExploreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 844146FE69F7B49561729C12 /* MapExploreView.swift */; };
 		15E09EE52757658EC99C21F9 /* PostListCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3585A0B45BFF45ACE100583C /* PostListCard.swift */; };
 		1AF7C3E348C2F38FBE0BF6E5 /* PostMazaruSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = F39EC0485582D76EF4B5B151 /* PostMazaruSettings.swift */; };
@@ -24,6 +26,7 @@
 		2D50263A24514ECC23EB72C2 /* MazaruModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 319B2FE59EEDFEAD5EC78649 /* MazaruModels.swift */; };
 		2F4C522E07700FA8A3F98E8B /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8F4D5FA79ABAF7473E74333 /* LoginView.swift */; };
 		312552AE4D68CAAFBC669782 /* FeedCaptionAndHashtagsBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0312F415B08ABA0E93342DE8 /* FeedCaptionAndHashtagsBlock.swift */; };
+		3A2B4CAE86ED867ADE67F336 /* PostGridThumbnailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78670C755B4911CB8F214318 /* PostGridThumbnailView.swift */; };
 		3A6088C78961F259E799E33C /* MapActivityRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F24DE1E1F47C20B2C6AB034 /* MapActivityRepository.swift */; };
 		3AE158446DCA19955133EC27 /* ContactPostSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EADF961B4D3EFF0227CA477A /* ContactPostSheetView.swift */; };
 		3C5179849D8A25950ACA8343 /* MessagesInboxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 458B4857480938AA7B794E09 /* MessagesInboxView.swift */; };
@@ -31,11 +34,13 @@
 		3EE91DDE1EFC9094C835CF5B /* MapActivityLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65CB53D836D367C5E5A722DE /* MapActivityLogic.swift */; };
 		421992FAFD392CD859425E27 /* MazareDates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B19F7EEF4F3E3004FC8CCE5 /* MazareDates.swift */; };
 		456D94D6762F3A90F04A65A6 /* DrinkLogStatsCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46F8C57DF4D7DBF9CAA85894 /* DrinkLogStatsCardView.swift */; };
+		456F05534F0769A1208DC67F /* NotificationRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92A7E7D70F5712E279448815 /* NotificationRepository.swift */; };
 		45CE210FCCB5ECF891125E1A /* PostBodyFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFFF3973B802E84E60A7EF7F /* PostBodyFormatting.swift */; };
 		4B7952506412E4991DBD893F /* DrinkBuddiesSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 644791DE1309950639AAAF4C /* DrinkBuddiesSectionView.swift */; };
 		4BFC55367C73371617686832 /* PlacesAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6963C63B9CB844A3FA114A94 /* PlacesAPIClient.swift */; };
 		50BEEB3235638B9CB539DF85 /* Color+Hex.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFB008C945280D1805D50E69 /* Color+Hex.swift */; };
 		50C97A4938710A3E2EA5C1B1 /* ProfileDrinkSummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95238D29BACF306B9A660B19 /* ProfileDrinkSummaryView.swift */; };
+		54B79E2191545F12D98F2602 /* NotificationsInboxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4AD3862F18ADBC3E40D2F9 /* NotificationsInboxView.swift */; };
 		554EDF80F20B029492C745FC /* VibePost.swift in Sources */ = {isa = PBXBuildFile; fileRef = D22440E58E0B48C5D2671D46 /* VibePost.swift */; };
 		57238E2BEEE3B03552264F81 /* PostMazaruPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0EAEFFB01D5A689D939252 /* PostMazaruPickerView.swift */; };
 		575B8A2B022466509433E53C /* AuthRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27E43E6326DFBF075A3CB3BD /* AuthRepository.swift */; };
@@ -66,6 +71,7 @@
 		AFF5BD5B4B437A2CF6E7C3FD /* MazareLogoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72D3CAE7033CCAA6A4BDA8CA /* MazareLogoView.swift */; };
 		B0288F4E8AC846F9129AADD2 /* MyPostGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A81DC84EABDFD415723A699C /* MyPostGridView.swift */; };
 		B03948585DD53E8DBF13C110 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DDAFB6304442B3D6536340E /* RootView.swift */; };
+		B657F7A22D8724F1374545F6 /* VibePostReelViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02F012E54E230A84ABB7BC1D /* VibePostReelViewer.swift */; };
 		B6FA529CABD381D9CD5D66BA /* ProfileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = A873D49B7F5CA70B130CD2D3 /* ProfileRepository.swift */; };
 		B7A1EAD073F5A1BCB5EA8203 /* MazareTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EEF3D9AF0064F8F79EF71CB /* MazareTheme.swift */; };
 		B9578DC280D3C59325A02BF5 /* ShopDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CDD223662EDAC6F9AA513E /* ShopDetailView.swift */; };
@@ -82,18 +88,22 @@
 		DF078AED954B736EAFDB18E2 /* HomeFeedRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0030E3FFC1FCDEE92EF130 /* HomeFeedRepository.swift */; };
 		E57E0D34A6F6658DAA606861 /* MazareApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EBA7CB1FB19054303F4AA95 /* MazareApp.swift */; };
 		EDD5A170F76F968A5DADD412 /* MazareTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = D18F6994957E735378A7B674 /* MazareTextField.swift */; };
+		F2F0E6F82F9C2043A45D88E1 /* ImageThumbGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123B065DFE9F28201B7A1798 /* ImageThumbGenerator.swift */; };
 		F415C87BA809C439C5761B43 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 225FBEB36145018632C0F529 /* AppState.swift */; };
 		F5A133F7EC49961B24DB31AE /* VibePostCommentSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08814586BE355E671C0E5D85 /* VibePostCommentSheetView.swift */; };
 		FC860B2C725A9192DE35F56F /* AppNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = C601036ED3F011E0EFDDE51B /* AppNavigation.swift */; };
+		FD00F924BAB7C949D2C6FDA7 /* StorageMediaUrls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B6F4B3F88090AAFB39A4ED7 /* StorageMediaUrls.swift */; };
 		FDFFB7303225C0CA178C70D2 /* ContactThreadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01E063FB646C5E435A3D2958 /* ContactThreadView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		01E063FB646C5E435A3D2958 /* ContactThreadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactThreadView.swift; sourceTree = "<group>"; };
+		02F012E54E230A84ABB7BC1D /* VibePostReelViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VibePostReelViewer.swift; sourceTree = "<group>"; };
 		0312F415B08ABA0E93342DE8 /* FeedCaptionAndHashtagsBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedCaptionAndHashtagsBlock.swift; sourceTree = "<group>"; };
 		08814586BE355E671C0E5D85 /* VibePostCommentSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VibePostCommentSheetView.swift; sourceTree = "<group>"; };
 		0EBFE7F6902F6E7A6250404F /* Shop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shop.swift; sourceTree = "<group>"; };
-		1260580917E2BE2CA6B240D2 /* .gitkeep */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitkeep; sourceTree = "<group>"; };
+		123B065DFE9F28201B7A1798 /* ImageThumbGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageThumbGenerator.swift; sourceTree = "<group>"; };
+		1260580917E2BE2CA6B240D2 /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
 		18D17499A8B4D7782BE86CE5 /* PostComposeProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostComposeProgressView.swift; sourceTree = "<group>"; };
 		1C0C5D5DCD98EA3C091C5918 /* MazareAPIConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MazareAPIConfig.swift; sourceTree = "<group>"; };
 		225FBEB36145018632C0F529 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
@@ -110,6 +120,7 @@
 		344D32F9F7E253C9E34901AE /* GuestPostRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuestPostRepository.swift; sourceTree = "<group>"; };
 		3585A0B45BFF45ACE100583C /* PostListCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostListCard.swift; sourceTree = "<group>"; };
 		3B3D1F6DCA028FC8189E1757 /* PostFormatters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostFormatters.swift; sourceTree = "<group>"; };
+		3B4AD3862F18ADBC3E40D2F9 /* NotificationsInboxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsInboxView.swift; sourceTree = "<group>"; };
 		3EEF3D9AF0064F8F79EF71CB /* MazareTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MazareTheme.swift; sourceTree = "<group>"; };
 		3F9D8A5740347C503F840360 /* MazareButtonStyles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MazareButtonStyles.swift; sourceTree = "<group>"; };
 		458B4857480938AA7B794E09 /* MessagesInboxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessagesInboxView.swift; sourceTree = "<group>"; };
@@ -125,10 +136,13 @@
 		6A859E2B3EA68983A38CEFAA /* DrinkBuddyRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrinkBuddyRepository.swift; sourceTree = "<group>"; };
 		6DDAFB6304442B3D6536340E /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		6F24DE1E1F47C20B2C6AB034 /* MapActivityRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapActivityRepository.swift; sourceTree = "<group>"; };
+		70C397249473F7F921839DF8 /* VisitedShopsSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitedShopsSheetView.swift; sourceTree = "<group>"; };
 		72920EFB01562835629EBD2D /* PlaceSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceSummary.swift; sourceTree = "<group>"; };
 		72D3CAE7033CCAA6A4BDA8CA /* MazareLogoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MazareLogoView.swift; sourceTree = "<group>"; };
 		74015F1DB8447617DDD1CBB8 /* UserPublicProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserPublicProfileView.swift; sourceTree = "<group>"; };
+		78670C755B4911CB8F214318 /* PostGridThumbnailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostGridThumbnailView.swift; sourceTree = "<group>"; };
 		7A2C6A372B395DF65219D3C2 /* PostContactLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostContactLogic.swift; sourceTree = "<group>"; };
+		7B6F4B3F88090AAFB39A4ED7 /* StorageMediaUrls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageMediaUrls.swift; sourceTree = "<group>"; };
 		7CE83961AB7512BB5CA4AAB9 /* MazareSecrets.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = MazareSecrets.plist; sourceTree = "<group>"; };
 		7D008DCFF200017C3A96C514 /* ContactModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactModels.swift; sourceTree = "<group>"; };
 		7D73B9A2F8B23CC40C5BF34C /* mazare-logo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "mazare-logo.png"; sourceTree = "<group>"; };
@@ -136,6 +150,8 @@
 		844146FE69F7B49561729C12 /* MapExploreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapExploreView.swift; sourceTree = "<group>"; };
 		856A77A3A3F58E9E97A3BCB5 /* PostAudienceFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostAudienceFilter.swift; sourceTree = "<group>"; };
 		89327C81831FE6697FA266F3 /* CheckinRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckinRepository.swift; sourceTree = "<group>"; };
+		92A7E7D70F5712E279448815 /* NotificationRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationRepository.swift; sourceTree = "<group>"; };
+		9314AA6DD30D3203C60E1958 /* PostMediaCarouselView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostMediaCarouselView.swift; sourceTree = "<group>"; };
 		95238D29BACF306B9A660B19 /* ProfileDrinkSummaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileDrinkSummaryView.swift; sourceTree = "<group>"; };
 		9B0030E3FFC1FCDEE92EF130 /* HomeFeedRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeFeedRepository.swift; sourceTree = "<group>"; };
 		9B55039F9D6CB62D98806BDF /* CommentRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommentRepository.swift; sourceTree = "<group>"; };
@@ -151,7 +167,7 @@
 		B48757A0252B8000343FBAB2 /* DrinkProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrinkProfile.swift; sourceTree = "<group>"; };
 		B6CF14C0E6D0B549AA2E3B76 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
 		B866964D9A791117B58F5279 /* AccountDrinkProfileSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountDrinkProfileSectionView.swift; sourceTree = "<group>"; };
-		BF195120469DF2400F6A53F4 /* mazare.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = mazare.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BF195120469DF2400F6A53F4 /* mazare.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = mazare.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BFFF3973B802E84E60A7EF7F /* PostBodyFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostBodyFormatting.swift; sourceTree = "<group>"; };
 		C26DA5B857456949B94E140E /* VibePostComment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VibePostComment.swift; sourceTree = "<group>"; };
 		C2D0BA01950DBE1773C61F55 /* SupabaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseService.swift; sourceTree = "<group>"; };
@@ -169,7 +185,7 @@
 		F39EC0485582D76EF4B5B151 /* PostMazaruSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostMazaruSettings.swift; sourceTree = "<group>"; };
 		F73EAED9DAE3A618259EA1DE /* DrinkLogStatsLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrinkLogStatsLogic.swift; sourceTree = "<group>"; };
 		FEC45EA05A960078D1AB70F1 /* SearchExploreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchExploreView.swift; sourceTree = "<group>"; };
-		"TEMP_CA50FDAA-E61C-4526-8718-E2F71D668495" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		"TEMP_5C72AE81-208F-448F-9C9C-A1BD65E720A0" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -231,6 +247,7 @@
 			isa = PBXGroup;
 			children = (
 				59CA54F3DDD612FD5BC4AC0E /* GuestPostView.swift */,
+				02F012E54E230A84ABB7BC1D /* VibePostReelViewer.swift */,
 			);
 			path = Post;
 			sourceTree = "<group>";
@@ -250,6 +267,7 @@
 				30F20F2FDC7367D7810597F2 /* LocationService.swift */,
 				6F24DE1E1F47C20B2C6AB034 /* MapActivityRepository.swift */,
 				1C0C5D5DCD98EA3C091C5918 /* MazareAPIConfig.swift */,
+				92A7E7D70F5712E279448815 /* NotificationRepository.swift */,
 				6963C63B9CB844A3FA114A94 /* PlacesAPIClient.swift */,
 				A873D49B7F5CA70B130CD2D3 /* ProfileRepository.swift */,
 				27D88AC9DFA53F62716382E4 /* ShopRepository.swift */,
@@ -267,6 +285,7 @@
 				343516AC432525A43A6EC86E /* Map */,
 				80DDF273BB31686B6CF4B82C /* Messages */,
 				F905FC29B27CE63195E87D7A /* MyPage */,
+				CFD580AAC9EE4AF47FC4EB4D /* Notifications */,
 				F3F4CF02FBE42FA66E5FA832 /* Placeholders */,
 				73F6776A412F66C3E0CE16B1 /* Post */,
 				3F3A9A939EDEAAA1D8BAFA11 /* Profile */,
@@ -291,6 +310,7 @@
 			isa = PBXGroup;
 			children = (
 				F73EAED9DAE3A618259EA1DE /* DrinkLogStatsLogic.swift */,
+				123B065DFE9F28201B7A1798 /* ImageThumbGenerator.swift */,
 				65CB53D836D367C5E5A722DE /* MapActivityLogic.swift */,
 				2B19F7EEF4F3E3004FC8CCE5 /* MazareDates.swift */,
 				856A77A3A3F58E9E97A3BCB5 /* PostAudienceFilter.swift */,
@@ -298,6 +318,7 @@
 				7A2C6A372B395DF65219D3C2 /* PostContactLogic.swift */,
 				3B3D1F6DCA028FC8189E1757 /* PostFormatters.swift */,
 				A983CF5AD7AC2E8AD20D1577 /* PostLocationFormatting.swift */,
+				7B6F4B3F88090AAFB39A4ED7 /* StorageMediaUrls.swift */,
 			);
 			path = Utilities;
 			sourceTree = "<group>";
@@ -344,13 +365,16 @@
 				9FD4B7F0D2F5F7364023F77C /* MergeContextViews.swift */,
 				A81DC84EABDFD415723A699C /* MyPostGridView.swift */,
 				18D17499A8B4D7782BE86CE5 /* PostComposeProgressView.swift */,
+				78670C755B4911CB8F214318 /* PostGridThumbnailView.swift */,
 				3585A0B45BFF45ACE100583C /* PostListCard.swift */,
 				CC0EAEFFB01D5A689D939252 /* PostMazaruPickerView.swift */,
+				9314AA6DD30D3203C60E1958 /* PostMediaCarouselView.swift */,
 				95238D29BACF306B9A660B19 /* ProfileDrinkSummaryView.swift */,
 				A4FC8150A0E0DE14779BE274 /* ReelCaptionView.swift */,
 				9E40A7F919239CADCE5822F8 /* RemoteMediaViews.swift */,
 				CD7A9CD306E41E4E91568B06 /* ShopRowCard.swift */,
 				08814586BE355E671C0E5D85 /* VibePostCommentSheetView.swift */,
+				70C397249473F7F921839DF8 /* VisitedShopsSheetView.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -394,16 +418,15 @@
 				0FDF2860016374F08C1E372B /* Resources */,
 				B471E4EB1AD1C61E900CC2FF /* Sources */,
 				F0CBEF542FD07ECDBAD2EA64 /* Products */,
-				D77BDED730BC69E300FA296F /* Recovered References */,
 			);
 			sourceTree = "<group>";
 		};
-		D77BDED730BC69E300FA296F /* Recovered References */ = {
+		CFD580AAC9EE4AF47FC4EB4D /* Notifications */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_CA50FDAA-E61C-4526-8718-E2F71D668495" /* Config.xcconfig */,
+				3B4AD3862F18ADBC3E40D2F9 /* NotificationsInboxView.swift */,
 			);
-			name = "Recovered References";
+			path = Notifications;
 			sourceTree = "<group>";
 		};
 		EA5F8D6E199DD98583F9CFE4 /* Models */ = {
@@ -447,6 +470,14 @@
 			path = MyPage;
 			sourceTree = "<group>";
 		};
+		"TEMP_5DCE27B2-24F6-4D88-B794-D0C254F9ABA7" /* mazare-ios */ = {
+			isa = PBXGroup;
+			children = (
+				"TEMP_5C72AE81-208F-448F-9C9C-A1BD65E720A0" /* Config.xcconfig */,
+			);
+			path = "mazare-ios";
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -480,6 +511,7 @@
 				LastUpgradeCheck = 1500;
 				TargetAttributes = {
 					FDB81D55D7ABF8D6156B37E3 = {
+						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -549,6 +581,7 @@
 				DF078AED954B736EAFDB18E2 /* HomeFeedRepository.swift in Sources */,
 				84A4B0BD2E67A21350B127AA /* HomeFeedSocialState.swift in Sources */,
 				25E07B621D9FDDA3DAAAF207 /* HomeReelsView.swift in Sources */,
+				F2F0E6F82F9C2043A45D88E1 /* ImageThumbGenerator.swift in Sources */,
 				CF13FC774611B36EEB471E58 /* InterestRepository.swift in Sources */,
 				69E1EC0D01A6EFFCA8E5F74C /* LocationService.swift in Sources */,
 				2F4C522E07700FA8A3F98E8B /* LoginView.swift in Sources */,
@@ -568,6 +601,8 @@
 				3C5179849D8A25950ACA8343 /* MessagesInboxView.swift in Sources */,
 				0E1FBBE843AD419DCA8A3461 /* MyPageView.swift in Sources */,
 				B0288F4E8AC846F9129AADD2 /* MyPostGridView.swift in Sources */,
+				456F05534F0769A1208DC67F /* NotificationRepository.swift in Sources */,
+				54B79E2191545F12D98F2602 /* NotificationsInboxView.swift in Sources */,
 				82CC5BF50A132FD4AB629761 /* PlaceSummary.swift in Sources */,
 				4BFC55367C73371617686832 /* PlacesAPIClient.swift in Sources */,
 				9A65EA427E0B06B3D2C9C35E /* PostAudienceFilter.swift in Sources */,
@@ -575,10 +610,12 @@
 				8E52B1E2FB2313671BC960F7 /* PostComposeProgressView.swift in Sources */,
 				AD7B89ED13041E260364E244 /* PostContactLogic.swift in Sources */,
 				CB2D1E463DF51E2B2B137433 /* PostFormatters.swift in Sources */,
+				3A2B4CAE86ED867ADE67F336 /* PostGridThumbnailView.swift in Sources */,
 				15E09EE52757658EC99C21F9 /* PostListCard.swift in Sources */,
 				9B78D2BD5D1BEDAA63A4F00B /* PostLocationFormatting.swift in Sources */,
 				57238E2BEEE3B03552264F81 /* PostMazaruPickerView.swift in Sources */,
 				1AF7C3E348C2F38FBE0BF6E5 /* PostMazaruSettings.swift in Sources */,
+				07014C814A4CA5B4F9A1FD65 /* PostMediaCarouselView.swift in Sources */,
 				23F8F5273D09057F3D5D24A5 /* PostMediaResolver.swift in Sources */,
 				50C97A4938710A3E2EA5C1B1 /* ProfileDrinkSummaryView.swift in Sources */,
 				B6FA529CABD381D9CD5D66BA /* ProfileRepository.swift in Sources */,
@@ -591,6 +628,7 @@
 				3E7E8A2629E389B6CBED815A /* ShopRepository.swift in Sources */,
 				05DCC37D47BC642875EB5575 /* ShopRowCard.swift in Sources */,
 				8E8F21742BB0E0C3495EAB0D /* SignupView.swift in Sources */,
+				FD00F924BAB7C949D2C6FDA7 /* StorageMediaUrls.swift in Sources */,
 				0F769B02CF5115CB7CF70C90 /* SupabaseService.swift in Sources */,
 				AE8A21723DB25C735F4418D4 /* TrendingRepository.swift in Sources */,
 				BE3A079139C4BB320FFF7CBC /* UserProfile.swift in Sources */,
@@ -598,6 +636,8 @@
 				554EDF80F20B029492C745FC /* VibePost.swift in Sources */,
 				AD2601CA6D2E22571B1BF83C /* VibePostComment.swift in Sources */,
 				F5A133F7EC49961B24DB31AE /* VibePostCommentSheetView.swift in Sources */,
+				B657F7A22D8724F1374545F6 /* VibePostReelViewer.swift in Sources */,
+				10DCDD47FE48F60B450E28E5 /* VisitedShopsSheetView.swift in Sources */,
 				CDFF07F7E6A068BD107E092D /* WelcomeView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -607,7 +647,7 @@
 /* Begin XCBuildConfiguration section */
 		1A7F6817837D20B045C9BE50 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_CA50FDAA-E61C-4526-8718-E2F71D668495" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_5C72AE81-208F-448F-9C9C-A1BD65E720A0" /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -676,11 +716,10 @@
 		};
 		33780C5B8AF3E59561C9B58D /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_CA50FDAA-E61C-4526-8718-E2F71D668495" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_5C72AE81-208F-448F-9C9C-A1BD65E720A0" /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = G9ZV8AQ4VP;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_MAZARE_WEB_BASE_URL = "$(MAZARE_WEB_BASE_URL)";
 				INFOPLIST_KEY_NSCameraUsageDescription = "投稿用の写真を撮るためにカメラを使います。";
@@ -703,11 +742,10 @@
 		};
 		F8242E22DFA63D102B264DE9 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_CA50FDAA-E61C-4526-8718-E2F71D668495" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_5C72AE81-208F-448F-9C9C-A1BD65E720A0" /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = G9ZV8AQ4VP;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_MAZARE_WEB_BASE_URL = "$(MAZARE_WEB_BASE_URL)";
 				INFOPLIST_KEY_NSCameraUsageDescription = "投稿用の写真を撮るためにカメラを使います。";
@@ -730,7 +768,7 @@
 		};
 		FCAC601096168E0F3C67E013 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_CA50FDAA-E61C-4526-8718-E2F71D668495" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_5C72AE81-208F-448F-9C9C-A1BD65E720A0" /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;

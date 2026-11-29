@@ -78,13 +78,13 @@ export default function MergeContextDetailSheet({
   return (
     <PostComposeSheet
       open={open}
-      title="今夜の合流・席の情報"
+      title="今夜の気分"
       onClose={onClose}
     >
       {mazaru.mode === "mazaru" ? (
         <div className="flex items-center gap-2 rounded-xl border border-[#00e87a]/35 bg-[#00e87a]/10 px-4 py-3">
           <MazaruIcon size={22} className="text-[#00e87a]" />
-          <p className="text-sm font-black text-[#00e87a]">マザる（合流ウェルカム）</p>
+          <p className="text-sm font-black text-[#00e87a]">合流OK</p>
         </div>
       ) : mazaru.mode === "mazaranai" ? (
         <div className="mt-4 flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3">
@@ -98,7 +98,7 @@ export default function MergeContextDetailSheet({
 
       <div className="mt-4 space-y-3">
         {social.mergeAttitude ? (
-          <DetailBlock title="合流・声かけ">
+          <DetailBlock title="合流OK">
             <p className="text-sm font-bold text-[#00e87a]">
               {labelForMergeAttitude(social.mergeAttitude)}
             </p>

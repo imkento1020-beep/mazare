@@ -119,7 +119,7 @@ export default function TonightSocialContextPicker({
     <div className="space-y-6">
       <div className="space-y-3">
         <div>
-          <p className="text-base font-black text-[#eeeaf4]">合流・声かけ</p>
+          <p className="text-base font-black text-[#eeeaf4]">合流OK</p>
           <p className="mt-1 text-xs leading-relaxed text-[#9994a8]">
             知らない人から連絡や合流を受け入れるかどうか。フィードで目立つ情報です。
           </p>

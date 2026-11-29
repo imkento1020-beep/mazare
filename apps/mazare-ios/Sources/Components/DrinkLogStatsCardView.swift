@@ -1,29 +1,31 @@
 import SwiftUI
 
 struct DrinkLogStatsCardView: View {
-    let totalPosts: Int
-    let month: DrinkLogMonthStats
+    let lifetime: DrinkLogLifetimeStats
+    let visitedShops: [VisitedShopSummary]
+    @State private var shopsOpen = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("今月の飲みログ")
+                Text("あなたの飲みログ")
                     .font(.subheadline.weight(.black))
                     .foregroundStyle(MazareTheme.foreground)
                 Spacer()
-                Text("\(month.activeDays)日外出")
+                Text("\(lifetime.activeDays)日外出")
                     .font(.caption.weight(.bold))
                     .foregroundStyle(MazareTheme.accent)
             }
 
-            Text("これまで \(totalPosts) 件の投稿")
-                .font(.caption)
-                .foregroundStyle(MazareTheme.muted)
-
             HStack(spacing: 0) {
-                statCell(label: "投稿", value: "\(month.postCount)")
-                statCell(label: "杯数", value: "\(month.totalDrinks)")
-                statCell(label: "訪問店", value: "\(month.uniqueShopCount)")
+                statCell(label: "累計投稿", value: "\(lifetime.totalPosts)")
+                Button {
+                    shopsOpen = true
+                } label: {
+                    statCell(label: "訪問店", value: "\(lifetime.uniqueShopCount)")
+                }
+                .buttonStyle(.plain)
+                statCell(label: "投稿日数", value: "\(lifetime.activeDays)")
             }
             .padding(.vertical, 8)
 
@@ -31,7 +33,7 @@ struct DrinkLogStatsCardView: View {
                 Text("よく行くエリア")
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(MazareTheme.muted)
-                Text(month.topArea ?? "—")
+                Text(lifetime.topArea ?? "—")
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(MazareTheme.foreground)
             }
@@ -43,6 +45,9 @@ struct DrinkLogStatsCardView: View {
         .padding(14)
         .background(MazareTheme.card)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .sheet(isPresented: $shopsOpen) {
+            VisitedShopsSheetView(shops: visitedShops)
+        }
     }
 
     private func statCell(label: String, value: String) -> some View {

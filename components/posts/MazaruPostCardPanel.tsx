@@ -2,7 +2,6 @@
 
 import type { PostMazaruSettings } from "@/lib/guest-post/mazaruSettings";
 import { MazaranaiIcon, MazaruIcon } from "@/components/icons/MazaruModeIcons";
-import { labelForMergeAttitude } from "@/lib/profile/tonightSocialContext";
 
 type MazaruPostCardPanelProps = {
   settings: Pick<PostMazaruSettings, "mode" | "details">;
@@ -42,7 +41,7 @@ export default function MazaruPostCardPanel({
           compact ? "text-[10px]" : "text-xs"
         }`}
       >
-        {labelForMergeAttitude("open") ?? "合流・声かけ OK"}
+        合流OK
       </span>
     </span>
   );

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MyPostGridView: View {
     let posts: [VibePost]
+    @State private var reelPresentation: VibePostReelPresentation?
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 3)
 
@@ -15,32 +16,20 @@ struct MyPostGridView: View {
         } else {
             LazyVGrid(columns: columns, spacing: 2) {
                 ForEach(posts) { post in
-                    gridCell(post: post)
+                    Button {
+                        reelPresentation = VibePostReelPresentation(posts: posts, startPostId: post.id)
+                    } label: {
+                        PostGridThumbnailView(post: post)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .background(MazareTheme.card)
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-    }
-
-    @ViewBuilder
-    private func gridCell(post: VibePost) -> some View {
-        let media = PostMediaResolver.resolve(post: post)
-        Group {
-            switch media {
-            case .image(let url):
-                RemoteFillImage(url: url)
-            case .video:
-                MazareTheme.background.overlay {
-                    Image(systemName: "play.fill")
-                        .foregroundStyle(.white)
-                }
-            case .none:
-                MazareTheme.card
+            .fullScreenCover(item: $reelPresentation) { presentation in
+                VibePostReelViewer(posts: presentation.posts, startPostId: presentation.startPostId)
             }
         }
-        .aspectRatio(1, contentMode: .fill)
-        .clipped()
     }
 }
