@@ -234,7 +234,27 @@ GRANT SELECT ON public.drink_buddy_links TO authenticated;
 GRANT INSERT, UPDATE ON public.drink_buddy_links TO authenticated;
 
 -- ============================================================
--- 9. 確認
+-- 9. 飲みプロフィール（好きなお酒・強さ・エリア）
+-- ============================================================
+
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS favorite_drink TEXT;
+
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS drinking_strength SMALLINT;
+
+ALTER TABLE public.profiles
+  DROP CONSTRAINT IF EXISTS profiles_drinking_strength_check;
+
+ALTER TABLE public.profiles
+  ADD CONSTRAINT profiles_drinking_strength_check
+  CHECK (drinking_strength IS NULL OR (drinking_strength >= 1 AND drinking_strength <= 5));
+
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS favorite_drink_areas TEXT;
+
+-- ============================================================
+-- 10. 確認
 -- ============================================================
 
 SELECT

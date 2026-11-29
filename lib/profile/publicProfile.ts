@@ -9,6 +9,13 @@ import {
   type MergeAttitude,
   type VibeScale,
 } from "@/lib/profile/tonightSocialContext";
+import {
+  labelForDrinkingStrength,
+  normalizeDrinkingStrength,
+  normalizeFavoriteDrink,
+  normalizeFavoriteDrinkAreas,
+  type DrinkingStrength,
+} from "@/lib/profile/drinkProfile";
 
 export type PublicGuestProfile = {
   id: string;
@@ -19,6 +26,10 @@ export type PublicGuestProfile = {
   bio: string | null;
   mergeAttitude: MergeAttitude | null;
   vibeScale: VibeScale | null;
+  favoriteDrink: string | null;
+  drinkingStrength: DrinkingStrength | null;
+  drinkingStrengthLabel: string | null;
+  favoriteDrinkAreas: string | null;
 };
 
 const GUEST_POST_SELECT = `
@@ -71,7 +82,7 @@ export async function fetchPublicGuestProfile(userId: string): Promise<{
   let { data, error } = await supabase
     .from("profiles")
     .select(
-      "id, display_name, profile_image, user_type, created_at, bio, merge_attitude, vibe_scale, tonight_social_mood",
+      "id, display_name, profile_image, user_type, created_at, bio, merge_attitude, vibe_scale, tonight_social_mood, favorite_drink, drinking_strength, favorite_drink_areas",
     )
     .eq("id", userId)
     .maybeSingle();
@@ -81,6 +92,18 @@ export async function fetchPublicGuestProfile(userId: string): Promise<{
       .from("profiles")
       .select(
         "id, display_name, profile_image, user_type, created_at, tonight_social_mood",
+      )
+      .eq("id", userId)
+      .maybeSingle();
+    data = legacy.data as typeof data;
+    error = legacy.error;
+  }
+
+  if (error?.message.includes("favorite_drink")) {
+    const legacy = await supabase
+      .from("profiles")
+      .select(
+        "id, display_name, profile_image, user_type, created_at, bio, merge_attitude, vibe_scale, tonight_social_mood",
       )
       .eq("id", userId)
       .maybeSingle();
@@ -111,6 +134,20 @@ export async function fetchPublicGuestProfile(userId: string): Promise<{
           : null,
       mergeAttitude: social.mergeAttitude,
       vibeScale: social.vibeScale,
+      favoriteDrink: normalizeFavoriteDrink(
+        (data as { favorite_drink?: unknown }).favorite_drink,
+      ),
+      drinkingStrength: normalizeDrinkingStrength(
+        (data as { drinking_strength?: unknown }).drinking_strength,
+      ),
+      drinkingStrengthLabel: labelForDrinkingStrength(
+        normalizeDrinkingStrength(
+          (data as { drinking_strength?: unknown }).drinking_strength,
+        ),
+      ),
+      favoriteDrinkAreas: normalizeFavoriteDrinkAreas(
+        (data as { favorite_drink_areas?: unknown }).favorite_drink_areas,
+      ),
     },
     error: null,
   };

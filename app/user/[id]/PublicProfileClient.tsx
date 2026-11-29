@@ -16,6 +16,7 @@ import { computeGuestPostInsights } from "@/lib/profile/postInsights";
 import GuestPostInsightsPanel from "@/components/profile/GuestPostInsightsPanel";
 import ProfileHero from "@/components/profile/ProfileHero";
 import ProfileSocialSummary from "@/components/profile/ProfileSocialSummary";
+import ProfileDrinkSummary from "@/components/profile/ProfileDrinkSummary";
 import PublicProfileTabBar, {
   type PublicProfileTab,
 } from "@/components/profile/PublicProfileTabBar";
@@ -160,6 +161,18 @@ export default function PublicProfileClient({ userId }: PublicProfileClientProps
                 vibeScale: profile.vibeScale,
               }}
             />
+            <div className="border-t border-white/10 pt-4">
+              <h3 className="text-sm font-black text-[#eeeaf4]">
+                飲みプロフィール
+              </h3>
+              <div className="mt-3">
+                <ProfileDrinkSummary
+                  favoriteDrink={profile.favoriteDrink}
+                  drinkingStrengthLabel={profile.drinkingStrengthLabel}
+                  favoriteDrinkAreas={profile.favoriteDrinkAreas}
+                />
+              </div>
+            </div>
           </section>
         )}
         </MotionPanel>

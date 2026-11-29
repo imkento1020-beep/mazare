@@ -58,6 +58,17 @@ struct UserPublicProfileView: View {
                             displayName: profile.displayLabel
                         )
                     }
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("飲みプロフィール")
+                            .font(.headline)
+                        ProfileDrinkSummaryView(profile: profile)
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(MazareTheme.card)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+
                     Text("投稿 \(model.posts.count)")
                         .font(.headline)
                     if model.posts.isEmpty {
