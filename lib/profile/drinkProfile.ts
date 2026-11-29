@@ -5,11 +5,31 @@ export const DRINKING_STRENGTH_OPTIONS: {
   label: string;
   hint: string;
 }[] = [
-  { value: 1, label: "ほぼ飲めない", hint: "浅め・ソフトドリンク中心" },
-  { value: 2, label: "軽め", hint: "ビール1杯で十分" },
-  { value: 3, label: "ふつう", hint: "2〜3杯くらい" },
-  { value: 4, label: "強め", hint: "最後まで楽しめる" },
-  { value: 5, label: "かなり強い", hint: "〆まで余裕" },
+  {
+    value: 1,
+    label: "ほぼ飲めない",
+    hint: "ノンアル中心。お酒は勧めなくて大丈夫",
+  },
+  {
+    value: 2,
+    label: "軽め",
+    hint: "1〜2杯で十分。深追いはいらない派",
+  },
+  {
+    value: 3,
+    label: "ふつう",
+    hint: "二次会まで、普通のペースで付き合える",
+  },
+  {
+    value: 4,
+    label: "強め",
+    hint: "長めの飲みでもペースを落とさない",
+  },
+  {
+    value: 5,
+    label: "かなり強い",
+    hint: "飲み切り・最後までいける",
+  },
 ];
 
 export type GuestDrinkProfile = {

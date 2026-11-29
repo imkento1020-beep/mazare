@@ -90,6 +90,9 @@ struct AccountDrinkProfileSectionView: View {
           .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
         fieldLabel("飲みの強さ")
+        Text("マザったときのペース感の目安です（お酒の種類や体調とは別）。")
+          .font(.caption2)
+          .foregroundStyle(MazareTheme.muted)
         VStack(spacing: 8) {
           ForEach(DrinkingStrength.allCases) { level in
             let active = model.strength == level
