@@ -14,7 +14,7 @@ struct ProfileDrinkSummaryView: View {
           row(title: "好きなお酒", value: drink)
         }
         if let label = profile.drinkingStrengthLabel {
-          row(title: "飲みの強さ", value: label)
+          row(title: "飲みのペース", value: label)
         }
         if let areas = profile.favoriteDrinkAreas, !areas.isEmpty {
           row(title: "よく飲みに行くエリア", value: areas)

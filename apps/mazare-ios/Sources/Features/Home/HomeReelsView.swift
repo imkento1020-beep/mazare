@@ -80,8 +80,6 @@ struct HomeReelPage: View {
     @State private var shopSheet = false
     @State private var authorProfileOpen = false
 
-    private var media: PostMediaKind { PostMediaResolver.resolve(post: post) }
-
     private var shareURL: URL {
         MazareAPIConfig.webBaseURL.appending(path: "shop/\(post.shopId)")
     }
@@ -416,18 +414,9 @@ struct HomeReelPage: View {
 
     @ViewBuilder
     private var reelBackground: some View {
-        Group {
-            switch media {
-            case .image(let url):
-                RemoteFillImage(url: url)
-            case .video(let url):
-                LoopingPostVideoView(url: url)
-            case .none:
-                MazareTheme.card
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .clipped()
+        PostMediaCarouselView(post: post, isActive: true)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipped()
     }
 }
 

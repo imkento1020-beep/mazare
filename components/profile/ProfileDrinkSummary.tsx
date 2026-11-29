@@ -25,7 +25,7 @@ export default function ProfileDrinkSummary({
       ) : null}
       {drinkingStrengthLabel ? (
         <div>
-          <dt className="text-xs font-bold text-[#9994a8]">飲みの強さ</dt>
+          <dt className="text-xs font-bold text-[#9994a8]">飲みのペース</dt>
           <dd className="mt-1 font-bold text-[#eeeaf4]">
             {drinkingStrengthLabel}
           </dd>

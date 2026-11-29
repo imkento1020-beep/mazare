@@ -11,14 +11,13 @@ import {
   getTonightCupDisplay,
   getVisitOrder,
 } from "@/lib/guest-post/nightOut";
-import { resolvePostMedia } from "@/lib/guest-post/resolvePostMedia";
+import PostMediaCarousel from "@/components/posts/PostMediaCarousel";
 import VibePostCommentSheet from "@/components/comments/VibePostCommentSheet";
 import { usePostViewTracking } from "@/lib/home/usePostViewTracking";
 import ReelCaption from "@/components/home/reels/ReelCaption";
 import {
   FeedCommentIcon,
   FeedContactIcon,
-  FeedGlassIcon,
   FeedPinIcon,
   FeedShareIcon,
 } from "@/components/icons/FeedActionIcons";
@@ -46,22 +45,6 @@ type HomeReelSlideProps = {
 
 function authorInitial(name: string | null | undefined) {
   return (name ?? "ゲ").trim().charAt(0).toUpperCase();
-}
-
-function mediaOf(post: HomeReelsPost) {
-  const resolved = resolvePostMedia(post);
-  if (resolved.mode === "mixed" && resolved.videoUrl) {
-    return {
-      isVideo: true,
-      videoUrl: resolved.videoUrl,
-      images: resolved.images,
-    };
-  }
-  return {
-    isVideo: resolved.mode === "video",
-    videoUrl: resolved.videoUrl,
-    images: resolved.images,
-  };
 }
 
 function ActionButton({
@@ -121,9 +104,7 @@ export default function HomeReelSlide({
   onCommentCountChange,
 }: HomeReelSlideProps) {
   const viewRef = usePostViewTracking(post.id);
-  const videoRef = useRef<HTMLVideoElement>(null);
   const lastTapRef = useRef(0);
-  const [muted, setMuted] = useState(true);
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [liveComments, setLiveComments] = useState(commentCount);
   const [contactOpen, setContactOpen] = useState(false);
@@ -141,7 +122,6 @@ export default function HomeReelSlide({
     [onCommentCountChange],
   );
 
-  const { isVideo, videoUrl, images } = mediaOf(post);
   const mazaruDisplay = effectiveMazaruOnPost(post);
   const authorSocial = resolvePostFeedSocialContext(post);
 
@@ -153,18 +133,6 @@ export default function HomeReelSlide({
   const locationLabel = getPostCardLocationLabel(userLocation, shop);
   const when = formatRelativePostedAt(post.posted_at);
   const isRecentTonight = isWithinRecentPostsWindow(post.posted_at);
-
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v || !isVideo) return;
-    if (isActive) {
-      v.muted = muted;
-      void v.play().catch(() => {});
-    } else {
-      v.pause();
-      v.currentTime = 0;
-    }
-  }, [isActive, isVideo, muted]);
 
   async function sharePost() {
     const url =
@@ -209,44 +177,7 @@ export default function HomeReelSlide({
       className="relative h-full w-full overflow-hidden bg-[#111118]"
       onClick={handleMediaTap}
     >
-      {isVideo && videoUrl ? (
-        <button
-          type="button"
-          className="absolute inset-0"
-          aria-label={muted ? "音声をオン" : "ミュート"}
-          onClick={(e) => {
-            e.stopPropagation();
-            setMuted((m) => {
-              const next = !m;
-              if (videoRef.current) videoRef.current.muted = next;
-              return next;
-            });
-          }}
-        >
-          <video
-            ref={videoRef}
-            src={videoUrl}
-            className="h-full w-full object-cover"
-            muted
-            playsInline
-            loop
-            preload="metadata"
-          />
-        </button>
-      ) : images[0] ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={images[0]}
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-      ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0d0d14] via-[#111118] to-[#1a0800]">
-          <div className="flex h-full items-center justify-center">
-            <FeedGlassIcon size={56} color="rgba(255,61,0,0.45)" />
-          </div>
-        </div>
-      )}
+      <PostMediaCarousel post={post} isActive={isActive} />
 
       <div
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,0,0,0.45)_100%)]"

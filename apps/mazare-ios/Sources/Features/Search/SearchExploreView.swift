@@ -112,6 +112,7 @@ struct SearchExploreView: View {
             .task { await model.load(userId: appState.userId) }
             .refreshable { await model.load(userId: appState.userId) }
             .onAppear { applyNavigationSearch() }
+            .onDisappear { appNavigation.clearSearchQuery(); model.query = "" }
             .onChange(of: appNavigation.searchFocusRevision) { _, _ in
                 applyNavigationSearch()
             }
@@ -120,7 +121,12 @@ struct SearchExploreView: View {
 
     private func applyNavigationSearch() {
         let q = appNavigation.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !q.isEmpty else { return }
+        if q.isEmpty {
+            model.query = ""
+            model.selectedTag = nil
+            model.tagPosts = []
+            return
+        }
         model.mode = appNavigation.searchMode
         model.query = q
     }

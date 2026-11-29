@@ -167,6 +167,13 @@ final class GuestPostRepository {
             .from(bucket)
             .upload(path, data: jpeg, options: FileOptions(contentType: "image/jpeg", upsert: false))
 
+        if let thumb = ImageThumbGenerator.jpegThumbData(from: jpeg) {
+            let thumbPath = StorageMediaUrls.thumbStoragePath(forOriginalPath: path)
+            try? await client.storage
+                .from(bucket)
+                .upload(thumbPath, data: thumb, options: FileOptions(contentType: "image/jpeg", upsert: false))
+        }
+
         return try client.storage.from(bucket).getPublicURL(path: path).absoluteString
     }
 
@@ -175,6 +182,14 @@ final class GuestPostRepository {
         try await client.storage
             .from(bucket)
             .upload(path, data: data, options: FileOptions(contentType: "video/quicktime", upsert: false))
+
+        if let poster = await ImageThumbGenerator.videoPosterData(from: data) {
+            let posterPath = StorageMediaUrls.videoPosterStoragePath(forOriginalPath: path)
+            try? await client.storage
+                .from(bucket)
+                .upload(posterPath, data: poster, options: FileOptions(contentType: "image/jpeg", upsert: false))
+        }
+
         return try client.storage.from(bucket).getPublicURL(path: path).absoluteString
     }
 }

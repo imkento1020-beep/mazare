@@ -8,26 +8,52 @@ private struct DrinkLogDaySelection: Identifiable {
 
 struct DrinkLogCalendarView: View {
     let posts: [VibePost]
+    @State private var viewYear: Int
+    @State private var viewMonth: Int
     @State private var selection: DrinkLogDaySelection?
+    @State private var reelPresentation: VibePostReelPresentation?
 
     private let weekLabels = ["日", "月", "火", "水", "木", "金", "土"]
 
+    init(posts: [VibePost]) {
+        self.posts = posts
+        let p = MazareDates.jstDayComponents(from: .now)
+        _viewYear = State(initialValue: p.year)
+        _viewMonth = State(initialValue: p.month)
+    }
+
     var body: some View {
-        let meta = MazareDates.calendarMonthMeta()
-        let byDay = DrinkLogStatsLogic.groupPostsByDayJST(posts: posts)
-        let monthLabel = "\(meta.year)年\(meta.month)月"
-        let monthPrefix = String(format: "%d-%02d", meta.year, meta.month)
-        let activeDaysThisMonth = byDay.keys.filter { $0.hasPrefix(monthPrefix) }.count
+        let meta = DrinkLogStatsLogic.calendarMonthMeta(year: viewYear, month: viewMonth)
+        let monthPosts = posts.filter { post in
+            guard let iso = post.postedAt, let date = MazareDates.parseISO(iso) else { return false }
+            let p = MazareDates.jstDayComponents(from: date)
+            return p.year == viewYear && p.month == viewMonth
+        }
+        let byDay = DrinkLogStatsLogic.groupPostsByDayJST(posts: monthPosts)
+        let monthStats = DrinkLogStatsLogic.computeMonthStats(posts: posts, year: viewYear, month: viewMonth)
+        let monthLabel = "\(viewYear)年\(viewMonth)月"
 
         VStack(alignment: .leading, spacing: 12) {
             HStack {
+                Button { shiftMonth(-1) } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.caption.weight(.bold))
+                }
+                .foregroundStyle(MazareTheme.muted)
                 Text(monthLabel)
                     .font(.subheadline.weight(.black))
-                Spacer()
-                Text("今月\(activeDaysThisMonth)日飲みに行った")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(Color(red: 0, green: 232 / 255, blue: 122 / 255))
+                Button { shiftMonth(1) } label: {
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.bold))
+                }
+                .foregroundStyle(MazareTheme.muted)
             }
+            .frame(maxWidth: .infinity)
+
+            Text("投稿 \(monthStats.postCount)件・\(monthStats.uniqueShopCount)店・\(monthStats.activeDays)日外出")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(Color(red: 0, green: 232 / 255, blue: 122 / 255))
+                .frame(maxWidth: .infinity)
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
                 ForEach(weekLabels, id: \.self) { w in
@@ -38,13 +64,13 @@ struct DrinkLogCalendarView: View {
                 }
             }
 
-            let cells = calendarCells(year: meta.year, month: meta.month, startWeekday: meta.startWeekday, daysInMonth: meta.daysInMonth)
+            let cells = calendarCells(startWeekday: meta.startWeekday, daysInMonth: meta.daysInMonth)
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
                 ForEach(Array(cells.enumerated()), id: \.offset) { _, day in
                     if let day {
-                        dayCell(day: day, year: meta.year, month: meta.month, count: countForDay(day: day, year: meta.year, month: meta.month, byDay: byDay)) {
-                            openDay(day: day, year: meta.year, month: meta.month, byDay: byDay)
+                        dayCell(day: day, count: countForDay(day: day, byDay: byDay)) {
+                            openDay(day: day, byDay: byDay)
                         }
                     } else {
                         Color.clear
@@ -61,7 +87,12 @@ struct DrinkLogCalendarView: View {
                 ScrollView {
                     LazyVStack(spacing: 10) {
                         ForEach(item.posts) { post in
-                            PostListCard(post: post)
+                            PostListCard(post: post) {
+                                reelPresentation = VibePostReelPresentation(
+                                    posts: item.posts,
+                                    startPostId: post.id
+                                )
+                            }
                         }
                     }
                     .padding()
@@ -76,34 +107,46 @@ struct DrinkLogCalendarView: View {
                 }
             }
         }
+        .fullScreenCover(item: $reelPresentation) { presentation in
+            VibePostReelViewer(posts: presentation.posts, startPostId: presentation.startPostId)
+        }
     }
 
-    private func calendarCells(year: Int, month: Int, startWeekday: Int, daysInMonth: Int) -> [Int?] {
+    private func shiftMonth(_ delta: Int) {
+        var m = viewMonth + delta
+        var y = viewYear
+        if m < 1 { m = 12; y -= 1 }
+        if m > 12 { m = 1; y += 1 }
+        viewYear = y
+        viewMonth = m
+    }
+
+    private func calendarCells(startWeekday: Int, daysInMonth: Int) -> [Int?] {
         var cells: [Int?] = Array(repeating: nil, count: startWeekday)
         cells += (1 ... daysInMonth).map(Optional.some)
         return cells
     }
 
-    private func dayKey(day: Int, year: Int, month: Int) -> String {
-        String(format: "%d-%02d-%02d", year, month, day)
+    private func dayKey(day: Int) -> String {
+        String(format: "%d-%02d-%02d", viewYear, viewMonth, day)
     }
 
-    private func countForDay(day: Int, year: Int, month: Int, byDay: [String: [VibePost]]) -> Int {
-        byDay[dayKey(day: day, year: year, month: month)]?.count ?? 0
+    private func countForDay(day: Int, byDay: [String: [VibePost]]) -> Int {
+        byDay[dayKey(day: day)]?.count ?? 0
     }
 
-    private func openDay(day: Int, year: Int, month: Int, byDay: [String: [VibePost]]) {
-        let key = dayKey(day: day, year: year, month: month)
+    private func openDay(day: Int, byDay: [String: [VibePost]]) {
+        let key = dayKey(day: day)
         guard let list = byDay[key], !list.isEmpty else { return }
         selection = DrinkLogDaySelection(
             id: key,
-            label: "\(month)月\(day)日の投稿",
+            label: "\(viewMonth)月\(day)日の投稿",
             posts: list
         )
     }
 
     @ViewBuilder
-    private func dayCell(day: Int, year: Int, month: Int, count: Int, action: @escaping () -> Void) -> some View {
+    private func dayCell(day: Int, count: Int, action: @escaping () -> Void) -> some View {
         let bg: Color = {
             switch count {
             case 0: return Color.white.opacity(0.06)

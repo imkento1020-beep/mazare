@@ -83,7 +83,7 @@ const SLIDES = [
             <MazaruIcon size={36} />
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#00e87a]/40 bg-[#00e87a]/15 px-3 py-1.5 text-[11px] font-bold text-[#00e87a]">
-            合流・声かけ OK ›
+            合流OK ›
           </span>
           <div className="w-full rounded-xl border border-white/10 bg-[#111118]/90 p-3 text-left">
             <p className="text-[10px] font-bold text-[#5a5668]">登録した合流の詳細</p>

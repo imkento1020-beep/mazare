@@ -33,6 +33,9 @@ export default function NotificationTypeIcon({
       return <StarIcon size={size} color={color} />;
     case "staff_invite":
       return <StorefrontIcon size={size} color={color} />;
+    case "drink_buddy_request":
+    case "drink_buddy_accepted":
+      return <HeartIcon size={size} color={color} filled />;
     default:
       return <BellIcon size={size} color={color} />;
   }

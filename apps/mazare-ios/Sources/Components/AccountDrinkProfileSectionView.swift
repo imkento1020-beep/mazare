@@ -67,10 +67,6 @@ struct AccountDrinkProfileSectionView: View {
     VStack(alignment: .leading, spacing: 12) {
       Text("飲みプロフィール")
         .font(.headline)
-      Text("つながりやすさの参考に。公開プロフィールにも反映されます。")
-        .font(.caption)
-        .foregroundStyle(MazareTheme.muted)
-
       if model.migrationRequired {
         Text("データベースに列がありません。supabase/profile-drink-prefs.sql の実行が必要です。")
           .font(.caption2)
@@ -84,15 +80,12 @@ struct AccountDrinkProfileSectionView: View {
         ProgressView().tint(MazareTheme.accent)
       } else {
         fieldLabel("好きなお酒")
-        TextField("例: ハイボール、ニューヨーク", text: $model.favoriteDrink)
+        TextField("例: ハイボール、生ビール", text: $model.favoriteDrink)
           .padding(12)
           .background(MazareTheme.card)
           .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
-        fieldLabel("飲みの強さ")
-        Text("マザったときのペース感の目安です（お酒の種類や体調とは別）。")
-          .font(.caption2)
-          .foregroundStyle(MazareTheme.muted)
+        fieldLabel("飲みのペース")
         VStack(spacing: 8) {
           ForEach(DrinkingStrength.allCases) { level in
             let active = model.strength == level

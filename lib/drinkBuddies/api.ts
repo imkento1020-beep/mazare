@@ -122,6 +122,11 @@ export async function requestDrinkBuddy(
     { onConflict: "user_a,user_b" },
   );
 
+  if (!error) {
+    const { notifyDrinkBuddyRequested } = await import("@/lib/notifications/api");
+    await notifyDrinkBuddyRequested(user_a, user_b);
+  }
+
   return { error: error?.message ?? null };
 }
 

@@ -5,7 +5,7 @@ import { isTonightSocialMoodId } from "@/lib/profile/tonightSocialMood";
 export const MERGE_ATTITUDES = [
   {
     id: "open",
-    label: "合流・声かけ OK",
+    label: "合流OK",
     description: "知らない人からの連絡や合流を歓迎",
   },
   {

@@ -50,11 +50,11 @@ final class ShopRepository {
         return nil
     }
 
-    func fetchShopPosts(shopId: String, limit: Int = 30) async throws -> [VibePost] {
+    private func fetchGuestPostsRaw(shopId: String, limit: Int = 60) async throws -> [VibePost] {
         let select = """
         id, shop_id, comment, moods, images, video_url, posted_at, hashtags, media_type, is_guest_post, author_id
         """
-        var posts: [VibePost] = try await client
+        return try await client
             .from("vibe_posts")
             .select(select)
             .eq("shop_id", value: shopId)
@@ -64,8 +64,23 @@ final class ShopRepository {
             .limit(limit)
             .execute()
             .value
+    }
+
+    func fetchShopPostsTonight(shopId: String, limit: Int = 30) async throws -> [VibePost] {
+        var posts = try await fetchGuestPostsRaw(shopId: shopId, limit: limit)
+        posts = posts.filter { MazareDates.isPostedTonightJST(iso: $0.postedAt) }
         posts = try await HomeFeedRepository.shared.attachAuthorsPublic(posts)
         return posts
+    }
+
+    func fetchShopPostsAll(shopId: String, limit: Int = 60) async throws -> [VibePost] {
+        var posts = try await fetchGuestPostsRaw(shopId: shopId, limit: limit)
+        posts = try await HomeFeedRepository.shared.attachAuthorsPublic(posts)
+        return posts
+    }
+
+    func fetchShopPosts(shopId: String, limit: Int = 30) async throws -> [VibePost] {
+        try await fetchShopPostsTonight(shopId: shopId, limit: limit)
     }
 
     func searchShops(query: String, in shops: [Shop]) -> [Shop] {

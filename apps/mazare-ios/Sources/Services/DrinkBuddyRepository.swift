@@ -98,6 +98,7 @@ final class DrinkBuddyRepository {
                 onConflict: "user_a,user_b"
             )
             .execute()
+        await NotificationRepository.shared.notifyDrinkBuddyRequested(userA: userA, userB: userB)
     }
 
     func respond(userId: String, otherUserId: String, accept: Bool) async throws {

@@ -69,7 +69,7 @@ export function feedMergeIntentLabel(
   social: TonightSocialContext,
 ): string {
   if (mazaru.mode === "mazaru") {
-    return labelForMergeAttitude("open") ?? "合流・声かけ OK";
+    return "合流OK";
   }
   if (mazaru.mode === "mazaranai") {
     return "マザらない";

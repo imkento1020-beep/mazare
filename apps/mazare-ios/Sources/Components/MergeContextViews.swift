@@ -69,7 +69,7 @@ struct MergeContextDetailSheet: View {
             List {
                 if post.mazaruMode == "mazaru" {
                     Section {
-                        Label("マザる（合流ウェルカム）", systemImage: "sparkles")
+                        Label("合流OK", systemImage: "sparkles")
                             .foregroundStyle(Color(red: 0, green: 232 / 255, blue: 122 / 255))
                     }
                 }
@@ -92,7 +92,7 @@ struct MergeContextDetailSheet: View {
                     }
                 }
             }
-            .navigationTitle("今夜の合流・席の情報")
+            .navigationTitle("今夜の気分")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

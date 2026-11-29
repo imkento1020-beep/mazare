@@ -10,6 +10,7 @@ import {
   fetchShopById,
   fetchShopInterestCount,
   fetchShopPosts,
+  fetchShopPostsAll,
   fetchUserInterestForPost,
 } from "@/lib/shop/api";
 import { fetchBrowseVibePostsBundleCached } from "@/lib/home/api";
@@ -125,7 +126,9 @@ export default function ShopDetailPage() {
   const { user } = useAnonymousAuth();
 
   const [shop, setShop] = useState<Shop | null>(null);
-  const [posts, setPosts] = useState<VibePost[]>([]);
+  const [tonightPosts, setTonightPosts] = useState<VibePost[]>([]);
+  const [allPosts, setAllPosts] = useState<VibePost[]>([]);
+  const [postScope, setPostScope] = useState<"tonight" | "all">("tonight");
   const [interestPost, setInterestPost] = useState<VibePost | null>(null);
   const [sidebarPosts, setSidebarPosts] = useState<VibePost[]>([]);
   const [interestCount, setInterestCount] = useState(0);
@@ -144,7 +147,8 @@ export default function ShopDetailPage() {
   >(null);
   const [shopAboutLoading, setShopAboutLoading] = useState(true);
 
-  const latestPost = posts[0] ?? null;
+  const posts = postScope === "tonight" ? tonightPosts : allPosts;
+  const latestPost = tonightPosts[0] ?? allPosts[0] ?? null;
   const tonightCupTotals = useMemo(
     () => buildTonightCumulativeCupTotals(posts),
     [posts],
@@ -173,12 +177,14 @@ export default function ShopDetailPage() {
 
   useEffect(() => {
     async function load() {
-      const [shopResult, postsResult, count, browseResult] = await Promise.all([
-        fetchShopById(shopId),
-        fetchShopPosts(shopId),
-        fetchShopInterestCount(shopId),
-        fetchBrowseVibePostsBundleCached(),
-      ]);
+      const [shopResult, postsResult, allPostsResult, count, browseResult] =
+        await Promise.all([
+          fetchShopById(shopId),
+          fetchShopPosts(shopId),
+          fetchShopPostsAll(shopId),
+          fetchShopInterestCount(shopId),
+          fetchBrowseVibePostsBundleCached(),
+        ]);
 
       if (shopResult.error || !shopResult.data) {
         setError(shopResult.error ?? "店舗が見つかりません");
@@ -191,7 +197,13 @@ export default function ShopDetailPage() {
         ...post,
         shops: post.shops ?? shopResult.data,
       }));
-      setPosts(postList);
+      setTonightPosts(postList);
+      setAllPosts(
+        (allPostsResult.data ?? []).map((post) => ({
+          ...post,
+          shops: post.shops ?? shopResult.data,
+        })),
+      );
       setSidebarPosts(browseResult.data?.posts ?? []);
       setInterestCount(count);
 
@@ -446,7 +458,10 @@ export default function ShopDetailPage() {
         </div>
       ) : null}
 
-      <CoverGallery shop={enrichedShop ?? shop} posts={posts} />
+      <CoverGallery
+        shop={enrichedShop ?? shop}
+        posts={allPosts.length > 0 ? allPosts : tonightPosts}
+      />
 
       <div className="mx-auto max-w-none pt-5 md:max-w-2xl">
         <div className="flex items-start justify-between gap-3">
@@ -541,12 +556,38 @@ export default function ShopDetailPage() {
 
         <section className="mt-8">
           <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-[#5a5668]">
-            今夜の発信
+            みんなの投稿
           </h2>
+          <div className="mt-3 flex rounded-xl border border-white/[0.08] bg-[#0d0d12] p-1">
+            <button
+              type="button"
+              onClick={() => setPostScope("tonight")}
+              className={`flex-1 rounded-lg py-2 text-xs font-bold ${
+                postScope === "tonight"
+                  ? "bg-[#ff3d00] text-white"
+                  : "text-[#9994a8]"
+              }`}
+            >
+              今夜
+            </button>
+            <button
+              type="button"
+              onClick={() => setPostScope("all")}
+              className={`flex-1 rounded-lg py-2 text-xs font-bold ${
+                postScope === "all"
+                  ? "bg-[#ff3d00] text-white"
+                  : "text-[#9994a8]"
+              }`}
+            >
+              これまで
+            </button>
+          </div>
           <div className="mt-3 space-y-3">
             {posts.length === 0 ? (
               <p className="rounded-[14px] border border-white/7 bg-[#111118] p-4 text-sm text-[#9994a8]">
-                今夜の発信はまだありません
+                {postScope === "tonight"
+                  ? "今夜の投稿はまだありません"
+                  : "投稿はまだありません"}
               </p>
             ) : (
               postsForDisplay.map((post) => (

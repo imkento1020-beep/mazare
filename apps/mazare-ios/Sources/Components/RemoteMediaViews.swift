@@ -2,23 +2,28 @@ import AVFoundation
 import SwiftUI
 
 enum RemoteImageLoader {
-    static func load(from url: URL) async -> UIImage? {
+    static func load(from url: URL, fallback: URL? = nil) async -> UIImage? {
         var request = URLRequest(url: url)
         request.cachePolicy = .returnCacheDataElseLoad
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             guard let http = response as? HTTPURLResponse, (200 ... 299).contains(http.statusCode) else {
-                return nil
+                throw URLError(.badServerResponse)
             }
-            return UIImage(data: data)
+            if let image = UIImage(data: data) {
+                return image
+            }
+            throw URLError(.cannotDecodeContentData)
         } catch {
-            return nil
+            guard let fallback, fallback != url else { return nil }
+            return await load(from: fallback, fallback: nil)
         }
     }
 }
 
 struct RemoteFillImage: View {
     let url: URL
+    var fallbackURL: URL?
     @State private var image: UIImage?
     @State private var failed = false
 
@@ -37,7 +42,7 @@ struct RemoteFillImage: View {
         .task(id: url) {
             failed = false
             image = nil
-            if let loaded = await RemoteImageLoader.load(from: url) {
+            if let loaded = await RemoteImageLoader.load(from: url, fallback: fallbackURL) {
                 image = loaded
             } else {
                 failed = true

@@ -129,6 +129,13 @@ export async function notifyShopFavoritedCreated(favoriteId: string) {
   });
 }
 
+export async function notifyDrinkBuddyRequested(userA: string, userB: string) {
+  return callNotifyRpc("notify_drink_buddy_requested", {
+    p_user_a: userA,
+    p_user_b: userB,
+  });
+}
+
 export async function notifyStaffInviteCreated(inviteId: string) {
   return callNotifyRpc("notify_staff_invite_created", {
     p_invite_id: inviteId,

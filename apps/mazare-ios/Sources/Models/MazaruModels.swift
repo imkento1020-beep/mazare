@@ -38,10 +38,10 @@ enum MergeContextLogic {
 
     static func feedIntentLabel(mode: String?, mergeAttitude: String?) -> String? {
         let mazaru = effectiveMazaru(mode: mode, details: nil)
-        if mazaru.mode == "mazaru" { return "合流・声かけ OK" }
+        if mazaru.mode == "mazaru" { return "合流OK" }
         if mazaru.mode == "mazaranai" { return nil }
         switch mergeAttitude {
-        case "open": return "合流・声かけ OK"
+        case "open": return "合流OK"
         case "closed": return "今夜は自分のペース"
         default: return nil
         }

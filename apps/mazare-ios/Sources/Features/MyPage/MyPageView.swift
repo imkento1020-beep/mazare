@@ -27,6 +27,10 @@ final class MyPageViewModel: ObservableObject {
     @Published var editBio = ""
     @Published var saving = false
 
+    func reloadTonightInterests(userId: String) async {
+        tonightInterests = await ProfileRepository.shared.fetchTonightInterests(userId: userId)
+    }
+
     func load(userId: String?) async {
         guard let userId else { return }
         loading = true
@@ -41,7 +45,9 @@ final class MyPageViewModel: ObservableObject {
             async let tonightTask = ProfileRepository.shared.fetchTonightInterests(userId: userId)
             async let inboxTask = ContactRepository.shared.fetchIncomingPending(userId: userId)
 
-            myPosts = try await postsTask
+            var loadedPosts = try await postsTask
+            loadedPosts = try await HomeFeedRepository.shared.attachAuthorsPublic(loadedPosts)
+            myPosts = loadedPosts
             tonightInterests = await tonightTask
             let inbox = try await inboxTask
             pendingContacts = inbox.count
@@ -103,8 +109,18 @@ struct MyPageView: View {
             .background(MazareTheme.background)
             .navigationTitle("マイページ")
             .navigationBarTitleDisplayMode(.inline)
-            .task { await model.load(userId: appState.userId) }
-            .refreshable { await model.load(userId: appState.userId) }
+            .task(id: appState.userId) {
+                guard appState.isReady else { return }
+                await model.load(userId: appState.userId)
+            }
+            .refreshable {
+                guard let userId = appState.userId else { return }
+                await model.load(userId: userId)
+            }
+            .onChange(of: tab) { _, newTab in
+                guard newTab == .tonight, let userId = appState.userId else { return }
+                Task { await model.reloadTonightInterests(userId: userId) }
+            }
         }
     }
 
@@ -208,8 +224,9 @@ struct MyPageView: View {
     private var journalTab: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                let monthStats = DrinkLogStatsLogic.computeMonthStats(posts: model.myPosts)
-                DrinkLogStatsCardView(totalPosts: model.myPosts.count, month: monthStats)
+                let lifetime = DrinkLogStatsLogic.computeLifetimeStats(posts: model.myPosts)
+                let shops = DrinkLogStatsLogic.listVisitedShops(posts: model.myPosts)
+                DrinkLogStatsCardView(lifetime: lifetime, visitedShops: shops)
 
                 Picker("表示", selection: $drinkLogMode) {
                     ForEach(DrinkLogDisplayMode.allCases) { mode in
@@ -217,12 +234,15 @@ struct MyPageView: View {
                     }
                 }
                 .pickerStyle(.segmented)
+                .zIndex(1)
 
-                switch drinkLogMode {
-                case .grid:
-                    MyPostGridView(posts: model.myPosts)
-                case .calendar:
-                    DrinkLogCalendarView(posts: model.myPosts)
+                Group {
+                    switch drinkLogMode {
+                    case .grid:
+                        MyPostGridView(posts: model.myPosts)
+                    case .calendar:
+                        DrinkLogCalendarView(posts: model.myPosts)
+                    }
                 }
             }
             .padding()
@@ -232,6 +252,24 @@ struct MyPageView: View {
     private var accountTab: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                NavigationLink {
+                    NotificationsInboxView()
+                } label: {
+                    HStack {
+                        Label("通知", systemImage: "bell.fill")
+                            .font(.subheadline.weight(.bold))
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .foregroundStyle(MazareTheme.muted)
+                    }
+                    .padding(14)
+                    .background(MazareTheme.card)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .disabled(!appState.isRegisteredUser)
+                .opacity(appState.isRegisteredUser ? 1 : 0.5)
+
                 if let userId = appState.userId {
                     DrinkBuddiesSectionView(userId: userId)
                     AccountDrinkProfileSectionView(userId: userId)
