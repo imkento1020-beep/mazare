@@ -21,11 +21,11 @@ enum DrinkingStrength: Int, CaseIterable, Identifiable, Codable {
 
     var hint: String {
         switch self {
-        case .barely: return "浅め・ソフトドリンク中心"
-        case .light: return "ビール1杯で十分"
-        case .normal: return "2〜3杯くらい"
-        case .strong: return "最後まで楽しめる"
-        case .veryStrong: return "〆まで余裕"
+        case .barely: return "ノンアル中心。お酒は勧めなくて大丈夫"
+        case .light: return "1〜2杯で十分。深追いはいらない派"
+        case .normal: return "二次会まで、普通のペースで付き合える"
+        case .strong: return "長めの飲みでもペースを落とさない"
+        case .veryStrong: return "飲み切り・最後までいける"
         }
     }
 }

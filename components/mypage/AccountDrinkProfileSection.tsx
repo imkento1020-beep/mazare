@@ -100,6 +100,9 @@ export default function AccountDrinkProfileSection({
 
           <div>
             <span className="text-xs font-bold text-[#9994a8]">飲みの強さ</span>
+            <p className="mt-1 text-[11px] leading-relaxed text-[#9994a8]">
+              マザったときのペース感の目安です（お酒の種類や体調とは別）。
+            </p>
             <div className="mt-2 space-y-2">
               {DRINKING_STRENGTH_OPTIONS.map((option) => {
                 const active = drinkingStrength === option.value;
