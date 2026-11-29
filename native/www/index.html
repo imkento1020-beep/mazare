@@ -18,6 +18,14 @@
     </style>
   </head>
   <body>
-  <p>mazare を起動しています…</p>
+    <p>mazare を起動しています…</p>
+    <script>
+      (function () {
+        var target = "https://www.mazare.app/native/welcome";
+        var host = location.hostname || "";
+        if (host.indexOf("mazare.app") !== -1) return;
+        location.replace(target);
+      })();
+    </script>
   </body>
 </html>

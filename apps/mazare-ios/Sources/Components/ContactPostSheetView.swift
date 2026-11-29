@@ -1,0 +1,84 @@
+import SwiftUI
+
+private let contactTemplates = [
+    "こんばんは！もしよければ一緒に飲みませんか？",
+    "雰囲気すごく良いですね！もし次のお店行くなら合流できたら嬉しいです！",
+    "投稿見て気になりました！お邪魔じゃなければ、どこかで合流できたら嬉しいです！",
+]
+
+struct ContactPostSheetView: View {
+    let shopName: String
+    let authorName: String
+    let submitting: Bool
+    let onSubmit: (String) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var message = contactTemplates[0]
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("\(authorName)さん（\(shopName)）に、今夜の合流の意思を送ります。相手は通知で受け取れます。")
+                        .font(.caption)
+                        .foregroundStyle(MazareTheme.muted)
+
+                    FlowLayout(spacing: 8) {
+                        ForEach(contactTemplates, id: \.self) { tpl in
+                            Button {
+                                message = tpl
+                            } label: {
+                                Text(tpl.count > 18 ? String(tpl.prefix(16)) + "…" : tpl)
+                                    .font(.caption2.weight(.bold))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 8)
+                                    .background(message == tpl ? Color(hex: 0x00E87A).opacity(0.12) : MazareTheme.card)
+                                    .foregroundStyle(message == tpl ? Color(hex: 0x00E87A) : MazareTheme.muted)
+                                    .clipShape(Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+
+                    Text("メッセージ")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(MazareTheme.muted)
+
+                    TextField("メッセージ", text: $message, axis: .vertical)
+                        .lineLimit(4 ... 8)
+                        .padding(12)
+                        .background(MazareTheme.card)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+                    Button {
+                        onSubmit(message.trimmingCharacters(in: .whitespacesAndNewlines))
+                    } label: {
+                        Text(submitting ? "送信中…" : "連絡を送る")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(MazarePrimaryButtonStyle())
+                    .disabled(submitting || message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+                .padding()
+            }
+            .background(MazareTheme.background)
+            .navigationTitle("連絡する")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("閉じる") { dismiss() }
+                }
+            }
+        }
+        .onAppear { message = contactTemplates[0] }
+    }
+}
+
+private extension Color {
+    init(hex: UInt32) {
+        let r = Double((hex >> 16) & 0xFF) / 255
+        let g = Double((hex >> 8) & 0xFF) / 255
+        let b = Double(hex & 0xFF) / 255
+        self.init(red: r, green: g, blue: b)
+    }
+}

@@ -21,6 +21,7 @@ import PublicProfileTabBar, {
 } from "@/components/profile/PublicProfileTabBar";
 import MotionPanel from "@/components/ui/MotionPanel";
 import type { VibePost } from "@/lib/home/types";
+import DrinkBuddyProfileAction from "@/components/profile/DrinkBuddyProfileAction";
 
 type PublicProfileClientProps = {
   userId: string;
@@ -41,11 +42,11 @@ export default function PublicProfileClient({ userId }: PublicProfileClientProps
       const {
         data: { session },
       } = await supabase.auth.getSession();
-      setViewerId(session?.user?.id ?? null);
-
+      const viewer = session?.user?.id ?? null;
+      setViewerId(viewer);
       const [profileResult, postsResult] = await Promise.all([
         fetchPublicGuestProfile(userId),
-        fetchPublicGuestPosts(userId),
+        fetchPublicGuestPosts(userId, { viewerId: viewer }),
       ]);
 
       if (profileResult.error) setError(profileResult.error);
@@ -116,7 +117,13 @@ export default function PublicProfileClient({ userId }: PublicProfileClientProps
               >
                 マイページで編集
               </button>
-            ) : undefined
+            ) : (
+              <DrinkBuddyProfileAction
+                viewerId={viewerId}
+                profileUserId={profile.id}
+                displayName={profile.display_name}
+              />
+            )
           }
         />
 

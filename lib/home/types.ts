@@ -44,6 +44,7 @@ export type VibePost = {
   drink_cups?: number | null;
   drink_count?: number | null;
   party_size?: number | null;
+  audience?: "network" | "buddies" | null;
   author_display_name?: string | null;
   author_tonight_social_mood?: string | null;
   author_merge_attitude?: string | null;

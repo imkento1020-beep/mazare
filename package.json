@@ -13,7 +13,10 @@
     "cap:sync": "cap sync",
     "cap:ios": "cap open ios",
     "cap:android": "cap open android",
-    "cap:copy": "cap copy"
+    "cap:copy": "cap copy",
+    "ios:config": "bash scripts/prepare-ios-config.sh",
+    "ios:gen": "xcodegen generate --spec apps/mazare-ios/project.yml",
+    "ios:prepare": "bash scripts/prepare-ios-config.sh && xcodegen generate --spec apps/mazare-ios/project.yml"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.2",

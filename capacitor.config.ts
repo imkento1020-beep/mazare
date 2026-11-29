@@ -18,7 +18,8 @@ const config: CapacitorConfig = {
       }
     : {
         url: process.env.CAPACITOR_SERVER_URL ?? "https://www.mazare.app",
-        appStartPath: "/native/welcome",
+        // 先頭スラッシュなし（ローカル fallback 時の public//path 不具合を避ける）
+        appStartPath: "native/welcome",
         androidScheme: "https",
         allowNavigation: [
           "mazare.app",
@@ -31,9 +32,11 @@ const config: CapacitorConfig = {
     contentInset: "automatic",
     backgroundColor: "#080810",
     scheme: "mazare",
+    appendUserAgent: "MazareNative/1",
   },
   android: {
     backgroundColor: "#080810",
+    appendUserAgent: "MazareNative/1",
   },
   plugins: {
     SplashScreen: {

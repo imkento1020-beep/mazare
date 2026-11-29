@@ -48,6 +48,7 @@ import GuestLayout from "@/components/layout/GuestLayout";
 import { HeartIcon } from "@/components/icons/MazareIcons";
 import FavoriteShopCard from "@/components/favorites/FavoriteShopCard";
 import TonightInterestCard from "@/components/interests/TonightInterestCard";
+import DrinkBuddiesSection from "@/components/mypage/DrinkBuddiesSection";
 import type { GuestProfile } from "@/lib/mypage/types";
 import type { User } from "@supabase/supabase-js";
 import { isRegisteredUser } from "@/lib/auth/anonymous";
@@ -354,6 +355,8 @@ export default function MyPage() {
 
       {tab === "account" && (
         <div className="mt-4 space-y-8 pb-4">
+      {user ? <DrinkBuddiesSection userId={user.id} /> : null}
+
       {staffInvites.length > 0 && (
         <ProfileSection
           title="スタッフ招待"

@@ -19,6 +19,9 @@ export function isAllowedAppApiRequest(request: Request): boolean {
     return true;
   }
 
+  const ua = request.headers.get("user-agent") ?? "";
+  if (ua.includes("MazareNative")) return true;
+
   const origin = request.headers.get("origin");
   if (origin && urlHostAllowed(origin)) return true;
 

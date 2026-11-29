@@ -2,12 +2,9 @@
 
 import { useEffect, useState } from "react";
 import PostComposeSheet from "@/components/guest-post/compose/PostComposeSheet";
+import { CONTACT_MESSAGE_TEMPLATES } from "@/lib/matching/contactMessageTemplates";
 
-const TEMPLATES = [
-  "今夜同じお店で飲んでます。合流しませんか？",
-  "投稿見ました。少し声かけさせてください。",
-  "近くにいるので、よければご一緒しましょう。",
-] as const;
+const TEMPLATES = CONTACT_MESSAGE_TEMPLATES;
 
 type ContactPostSheetProps = {
   open: boolean;

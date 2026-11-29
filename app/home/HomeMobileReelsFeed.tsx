@@ -84,7 +84,9 @@ export default function HomeMobileReelsFeed() {
 
   const reloadFeed = useCallback(
     async (activeUser: User | null) => {
-      const { data, error: feedError } = await fetchHomeReelsFeed();
+      const { data, error: feedError } = await fetchHomeReelsFeed(
+        activeUser?.id ?? null,
+      );
       if (feedError) {
         setError(feedError);
         setPosts([]);
