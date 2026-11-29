@@ -14,10 +14,45 @@ final class ProfileRepository {
             .execute()
     }
 
+    enum DrinkProfileError: LocalizedError {
+        case migrationRequired
+        case saveFailed(String)
+
+        var migrationRequired: Bool {
+            if case .migrationRequired = self { return true }
+            return false
+        }
+
+        var errorDescription: String? {
+            switch self {
+            case .migrationRequired:
+                return "飲みプロフィールの保存に新しい列が必要です。supabase/profile-drink-prefs.sql を実行してください。"
+            case .saveFailed(let message):
+                return message
+            }
+        }
+    }
+
+    struct DrinkProfileFetch {
+        let profile: GuestDrinkProfileFields
+        let migrationRequired: Bool
+    }
+
+    struct GuestDrinkProfileFields {
+        var favoriteDrink: String?
+        var drinkingStrength: Int?
+        var favoriteDrinkAreas: String?
+
+        var drinkingStrengthLevel: DrinkingStrength? {
+            DrinkProfileLogic.normalizeStrength(drinkingStrength)
+        }
+    }
+
     func fetchProfile(userId: String) async throws -> MazareProfile {
         await ensureGuestProfile(userId: userId)
 
         let selects = [
+            "id, user_type, profile_image, display_name, bio, favorite_drink, drinking_strength, favorite_drink_areas",
             "id, user_type, profile_image, display_name, bio",
             "id, user_type, profile_image, display_name",
             "id, user_type, display_name",
@@ -39,7 +74,93 @@ final class ProfileRepository {
             }
         }
 
-        return MazareProfile(id: userId, displayName: nil, bio: nil, profileImage: nil, userType: "guest")
+        return MazareProfile(
+            id: userId,
+            displayName: nil,
+            bio: nil,
+            profileImage: nil,
+            userType: "guest",
+            favoriteDrink: nil,
+            drinkingStrength: nil,
+            favoriteDrinkAreas: nil
+        )
+    }
+
+    func fetchDrinkProfile(userId: String) async throws -> DrinkProfileFetch {
+        struct Row: Decodable {
+            let favoriteDrink: String?
+            let drinkingStrength: Int?
+            let favoriteDrinkAreas: String?
+
+            enum CodingKeys: String, CodingKey {
+                case favoriteDrink = "favorite_drink"
+                case drinkingStrength = "drinking_strength"
+                case favoriteDrinkAreas = "favorite_drink_areas"
+            }
+        }
+
+        do {
+            let row: Row? = try await client
+                .from("profiles")
+                .select("favorite_drink, drinking_strength, favorite_drink_areas")
+                .eq("id", value: userId)
+                .maybeSingle()
+                .execute()
+                .value
+
+            let drink = row?.favoriteDrink?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let areas = row?.favoriteDrinkAreas?.trimmingCharacters(in: .whitespacesAndNewlines)
+            return DrinkProfileFetch(
+                profile: GuestDrinkProfileFields(
+                    favoriteDrink: drink?.isEmpty == false ? drink : nil,
+                    drinkingStrength: row?.drinkingStrength,
+                    favoriteDrinkAreas: areas?.isEmpty == false ? areas : nil
+                ),
+                migrationRequired: false
+            )
+        } catch {
+            let message = error.localizedDescription
+            if message.contains("favorite_drink") {
+                return DrinkProfileFetch(
+                    profile: GuestDrinkProfileFields(),
+                    migrationRequired: true
+                )
+            }
+            throw error
+        }
+    }
+
+    func updateDrinkProfile(
+        userId: String,
+        favoriteDrink: String,
+        strength: DrinkingStrength?,
+        favoriteAreas: String
+    ) async throws {
+        struct Payload: Encodable {
+            let favorite_drink: String?
+            let drinking_strength: Int?
+            let favorite_drink_areas: String?
+        }
+
+        let payload = Payload(
+            favorite_drink: DrinkProfileLogic.favoriteDrink(favoriteDrink),
+            drinking_strength: strength?.rawValue,
+            favorite_drink_areas: DrinkProfileLogic.favoriteAreas(favoriteAreas)
+        )
+
+        do {
+            try await client
+                .from("profiles")
+                .update(payload)
+                .eq("id", value: userId)
+                .execute()
+        } catch {
+            let message = error.localizedDescription
+            if message.contains("favorite_drink") {
+                throw DrinkProfileError.migrationRequired
+            }
+            throw DrinkProfileError.saveFailed(message)
+        }
     }
 
     func updateDisplayName(userId: String, displayName: String) async throws {

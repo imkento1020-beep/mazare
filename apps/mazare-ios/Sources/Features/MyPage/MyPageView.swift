@@ -234,6 +234,7 @@ struct MyPageView: View {
             VStack(alignment: .leading, spacing: 16) {
                 if let userId = appState.userId {
                     DrinkBuddiesSectionView(userId: userId)
+                    AccountDrinkProfileSectionView(userId: userId)
                 }
 
                 VStack(alignment: .leading, spacing: 12) {

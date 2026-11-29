@@ -6,6 +6,9 @@ struct MazareProfile: Codable, Identifiable {
     var bio: String?
     var profileImage: String?
     let userType: String?
+    var favoriteDrink: String?
+    var drinkingStrength: Int?
+    var favoriteDrinkAreas: String?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -13,11 +16,28 @@ struct MazareProfile: Codable, Identifiable {
         case bio
         case profileImage = "profile_image"
         case userType = "user_type"
+        case favoriteDrink = "favorite_drink"
+        case drinkingStrength = "drinking_strength"
+        case favoriteDrinkAreas = "favorite_drink_areas"
     }
 
     var displayLabel: String {
         let name = displayName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         return name.isEmpty ? "ゲスト" : name
+    }
+
+    var drinkingStrengthLevel: DrinkingStrength? {
+        DrinkProfileLogic.normalizeStrength(drinkingStrength)
+    }
+
+    var drinkingStrengthLabel: String? {
+        drinkingStrengthLevel?.label
+    }
+
+    var hasDrinkProfile: Bool {
+        (favoriteDrink?.isEmpty == false)
+            || drinkingStrengthLabel != nil
+            || (favoriteDrinkAreas?.isEmpty == false)
     }
 }
 
