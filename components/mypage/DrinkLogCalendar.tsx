@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import Link from "next/link";
 import type { VibePost } from "@/lib/home/types";
+import { formatPostedAt } from "@/lib/home/types";
 import {
   calendarMonthMeta,
   groupPostsByDayJST,
@@ -16,6 +18,11 @@ type DrinkLogCalendarProps = {
 export default function DrinkLogCalendar({ posts }: DrinkLogCalendarProps) {
   const { year, month, startWeekday, daysInMonth } = calendarMonthMeta();
   const byDay = useMemo(() => groupPostsByDayJST(posts), [posts]);
+  const [openDay, setOpenDay] = useState<{
+    key: string;
+    label: string;
+    posts: VibePost[];
+  } | null>(null);
 
   const cells: (number | null)[] = [];
   for (let i = 0; i < startWeekday; i++) cells.push(null);
@@ -52,10 +59,23 @@ export default function DrinkLogCalendar({ posts }: DrinkLogCalendarProps) {
                   ? "bg-[#ff3d00]/55"
                   : "bg-[#ff3d00]";
 
+          const dayPosts = byDay.get(key) ?? [];
+          const clickable = count > 0;
+
           return (
-            <div
+            <button
               key={key}
-              className={`flex aspect-square flex-col items-center justify-center rounded-lg ${intensity} ${count > 0 ? "ring-1 ring-[#ff3d00]/40" : ""}`}
+              type="button"
+              disabled={!clickable}
+              onClick={() => {
+                if (!clickable) return;
+                setOpenDay({
+                  key,
+                  label: `${month}月${day}日の投稿`,
+                  posts: dayPosts,
+                });
+              }}
+              className={`flex aspect-square flex-col items-center justify-center rounded-lg ${intensity} ${count > 0 ? "ring-1 ring-[#ff3d00]/40" : ""} ${clickable ? "cursor-pointer hover:brightness-110" : ""}`}
               title={count > 0 ? `${count}件の投稿` : undefined}
             >
               <span
@@ -66,10 +86,60 @@ export default function DrinkLogCalendar({ posts }: DrinkLogCalendarProps) {
               {count > 0 && (
                 <span className="mt-0.5 h-1 w-1 rounded-full bg-white/90" />
               )}
-            </div>
+            </button>
           );
         })}
       </div>
+
+      {openDay && (
+        <div
+          className="fixed inset-0 z-[200] flex items-end justify-center bg-black/60 p-4 sm:items-center"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="drink-log-day-title"
+        >
+          <div className="max-h-[min(70dvh,520px)] w-full max-w-md overflow-hidden rounded-2xl border border-white/10 bg-[#111118]">
+            <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-3">
+              <h3
+                id="drink-log-day-title"
+                className="text-sm font-black text-[#eeeaf4]"
+              >
+                {openDay.label}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setOpenDay(null)}
+                className="text-xs font-bold text-[#9994a8]"
+              >
+                閉じる
+              </button>
+            </div>
+            <ul className="max-h-[calc(70dvh-56px)] space-y-2 overflow-y-auto p-4">
+              {openDay.posts.map((post) => (
+                <li key={post.id}>
+                  <Link
+                    href={`/post/edit/${post.id}`}
+                    className="block rounded-xl border border-white/10 bg-[#0d0d12] px-3 py-2.5 transition hover:border-[#ff3d00]/30"
+                    onClick={() => setOpenDay(null)}
+                  >
+                    <p className="text-sm font-bold text-[#eeeaf4]">
+                      {post.shops?.name ?? "お店"}
+                    </p>
+                    <p className="mt-0.5 text-[10px] text-[#5a5668]">
+                      {formatPostedAt(post.posted_at)}
+                    </p>
+                    {post.comment?.trim() && (
+                      <p className="mt-1 line-clamp-2 text-xs text-[#9994a8]">
+                        {post.comment.trim()}
+                      </p>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

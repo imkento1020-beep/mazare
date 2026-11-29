@@ -13,6 +13,8 @@ import PostFinishToolRail, {
 } from "@/components/guest-post/compose/PostFinishToolRail";
 import GuestPostFinishMeta from "@/components/guest-post/compose/GuestPostFinishMeta";
 import PostMazaruPicker from "@/components/guest-post/compose/PostMazaruPicker";
+import PostAudiencePicker from "@/components/guest-post/compose/PostAudiencePicker";
+import type { PostAudience } from "@/lib/drinkBuddies/types";
 
 type PostStepFinishProps = {
   shop: Shop;
@@ -26,6 +28,8 @@ type PostStepFinishProps = {
   onBodyTextChange: (value: string) => void;
   comment: string;
   hashtags: string[];
+  audience: PostAudience;
+  onAudienceChange: (value: PostAudience) => void;
 };
 
 export default function PostStepFinish({
@@ -40,6 +44,8 @@ export default function PostStepFinish({
   onBodyTextChange,
   comment,
   hashtags,
+  audience,
+  onAudienceChange,
 }: PostStepFinishProps) {
   const [sheet, setSheet] = useState<ToolId | null>(null);
 
@@ -78,6 +84,7 @@ export default function PostStepFinish({
         mazaruSettings={mazaruSettings}
         partySize={nightOut.partySize}
         hasComment={bodyText.trim().length > 0}
+        audience={audience}
       />
 
       <PostComposeSheet
@@ -124,6 +131,14 @@ export default function PostStepFinish({
           onChange={onNightOutChange}
           mode="partyOnly"
         />
+      </PostComposeSheet>
+
+      <PostComposeSheet
+        open={sheet === "audience"}
+        title="公開範囲"
+        onClose={() => setSheet(null)}
+      >
+        <PostAudiencePicker value={audience} onChange={onAudienceChange} />
       </PostComposeSheet>
     </div>
   );

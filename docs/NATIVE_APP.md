@@ -44,6 +44,12 @@ npx cap open ios      # Xcode
 npx cap open android  # Android Studio
 ```
 
+**Xcode で Run する前に必ず**（`server.url` が古いままだと `public//native/welcome` エラーになります）:
+
+```bash
+npx cap copy ios
+```
+
 シミュレータ / 実機で Run。アプリは `https://www.mazare.app/native/welcome` から起動し、ログイン or 新規登録の選択画面を表示します（ブラウザ版のランディング `/` は表示しません）。
 
 **真っ暗な画面だけ出る場合:** 古い `capacitor.config` で `https://mazare.app` を開いていると、www へのリダイレクトが Capacitor にブロックされ真っ黒になることがあります。`npx cap sync ios` 後に Xcode でクリーンビルドしてください。

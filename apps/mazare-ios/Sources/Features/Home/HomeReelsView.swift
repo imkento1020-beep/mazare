@@ -1,0 +1,469 @@
+import SwiftUI
+
+@MainActor
+final class HomeReelsViewModel: ObservableObject {
+    @Published var posts: [VibePost] = []
+    @Published var loading = false
+    @Published var error: String?
+
+    func load(social: HomeFeedSocialState, userId: String?) async {
+        loading = true
+        error = nil
+        defer { loading = false }
+        do {
+            posts = try await HomeFeedRepository.shared.fetchFeed(viewerUserId: userId)
+            await social.refresh(posts: posts, userId: userId)
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+}
+
+struct HomeReelsView: View {
+    @EnvironmentObject private var appState: AppState
+    @StateObject private var model = HomeReelsViewModel()
+    @StateObject private var social = HomeFeedSocialState()
+
+    var body: some View {
+        ZStack {
+            MazareTheme.background.ignoresSafeArea()
+            if model.loading && model.posts.isEmpty {
+                ProgressView().tint(MazareTheme.accent)
+            } else if let error = model.error, model.posts.isEmpty {
+                VStack(spacing: 12) {
+                    Text("読み込みに失敗しました")
+                        .font(.headline)
+                        .foregroundStyle(MazareTheme.foreground)
+                    Text(error).font(.footnote).foregroundStyle(MazareTheme.muted)
+                    Button("再試行") {
+                        Task { await model.load(social: social, userId: appState.userId) }
+                    }
+                        .buttonStyle(MazarePrimaryButtonStyle())
+                        .padding(.horizontal, 48)
+                }
+            } else {
+                TabView {
+                    ForEach(model.posts) { post in
+                        HomeReelPage(post: post)
+                            .environmentObject(social)
+                    }
+                }
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                .ignoresSafeArea(.container, edges: .vertical)
+            }
+        }
+        .ignoresSafeArea(edges: .top)
+        .task {
+            LocationService.shared.requestWhenInUse()
+            LocationService.shared.refresh()
+            await model.load(social: social, userId: appState.userId)
+        }
+    }
+}
+
+struct HomeReelPage: View {
+    @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var appNavigation: AppNavigation
+    @EnvironmentObject private var social: HomeFeedSocialState
+    @ObservedObject private var location = LocationService.shared
+    let post: VibePost
+
+    @State private var postLiked = false
+    @State private var likeCount = 0
+    @State private var likeBusy = false
+    @State private var commentCount = 0
+    @State private var commentsOpen = false
+    @State private var contactOpen = false
+    @State private var contactBusy = false
+    @State private var contactError: String?
+    @State private var likeError: String?
+    @State private var shopSheet = false
+    @State private var authorProfileOpen = false
+
+    private var media: PostMediaKind { PostMediaResolver.resolve(post: post) }
+
+    private var shareURL: URL {
+        MazareAPIConfig.webBaseURL.appending(path: "shop/\(post.shopId)")
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack {
+                reelBackground
+                    .ignoresSafeArea()
+
+                VStack(spacing: 0) {
+                    LinearGradient(
+                        colors: [.black.opacity(0.55), .clear],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .frame(height: 110)
+                    Spacer()
+                }
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+
+                VStack(spacing: 0) {
+                    Spacer()
+                    LinearGradient(
+                        stops: [
+                            .init(color: .clear, location: 0),
+                            .init(color: .black.opacity(0.12), location: 0.2),
+                            .init(color: .black.opacity(0.82), location: 1),
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .frame(height: min(360, geo.size.height * 0.46))
+                }
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+
+                VStack {
+                    topOverlay
+                        .padding(.horizontal, 14)
+                        .safeAreaPadding(.top, 6)
+                    Spacer()
+                    bottomMeta
+                        .padding(.horizontal, 14)
+                        .padding(.trailing, 56)
+                        .padding(.bottom, 56)
+                }
+
+                VStack {
+                    Spacer()
+                    actionRail
+                        .padding(.trailing, 10)
+                        .padding(.bottom, max(88, geo.size.height * 0.11))
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(MazareTheme.background)
+        .task { await refreshPostMeta() }
+        .sheet(isPresented: $shopSheet) {
+            NavigationStack {
+                ShopDetailView(shopId: post.shopId, sourceVibePostId: post.id)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("閉じる") { shopSheet = false }
+                        }
+                    }
+            }
+        }
+        .sheet(isPresented: $commentsOpen) {
+            VibePostCommentSheetView(vibePostId: post.id) { count in
+                commentCount = count
+            }
+            .environmentObject(appState)
+        }
+        .sheet(isPresented: $authorProfileOpen) {
+            if let authorId = post.authorId {
+                NavigationStack {
+                    UserPublicProfileView(userId: authorId)
+                }
+            }
+        }
+    }
+
+    private var topOverlay: some View {
+        Button {
+            guard post.authorId != nil else { return }
+            authorProfileOpen = true
+        } label: {
+            HStack(alignment: .center, spacing: 10) {
+                authorAvatar(size: 34)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(post.authorDisplayName ?? "ゲスト")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .shadow(color: .black.opacity(0.45), radius: 3, x: 0, y: 1)
+                    if let when = PostFormatters.relativePostedAt(post.postedAt) {
+                        Text(when)
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.78))
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+        }
+        .buttonStyle(.plain)
+        .disabled(post.authorId == nil)
+    }
+
+    @ViewBuilder
+    private func authorAvatar(size: CGFloat) -> some View {
+        let initial = (post.authorDisplayName ?? "ゲ").prefix(1).uppercased()
+        if let raw = post.authorProfileImage, let url = URL(string: raw) {
+            RemoteFillImage(url: url)
+                .frame(width: size, height: size)
+                .clipShape(Circle())
+                .overlay(Circle().stroke(Color.white.opacity(0.35), lineWidth: 1.5))
+        } else {
+            Circle()
+                .fill(MazareTheme.accent)
+                .frame(width: size, height: size)
+                .overlay {
+                    Text(initial)
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(.white)
+                }
+                .overlay(Circle().stroke(Color.white.opacity(0.35), lineWidth: 1.5))
+        }
+    }
+
+    private var bottomMeta: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let shop = post.shops {
+                Button {
+                    shopSheet = true
+                } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(shop.name)
+                            .font(.title3.weight(.bold))
+                            .foregroundStyle(.white)
+                            .multilineTextAlignment(.leading)
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.white.opacity(0.7))
+                    }
+                }
+                .buttonStyle(.plain)
+
+                if let label = PostLocationFormatting.locationLabel(user: location.coordinate, shop: shop) {
+                    Label(label, systemImage: "mappin")
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.82))
+                }
+            }
+
+            PostMergeContextChip(post: post)
+
+            if let party = post.partySize, party >= 1 {
+                Text("\(party)人で飲み中")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.88))
+            }
+
+            FeedCaptionAndHashtagsBlock(
+                comment: post.comment,
+                hashtags: post.hashtags
+            ) { tag in
+                appNavigation.openSearch(forHashtag: tag)
+            }
+
+            if let likeError {
+                Text(likeError).font(.caption2).foregroundStyle(.orange)
+            }
+            if let contactError {
+                Text(contactError).font(.caption2).foregroundStyle(.orange)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var contactAllowed: Bool {
+        PostContactLogic.isOpenForContact(post: post)
+    }
+
+    private var contacted: Bool {
+        guard let authorId = post.authorId else { return false }
+        return social.contactedAuthorIds.contains(authorId)
+    }
+
+    private var contactCount: Int {
+        social.contactCounts[post.id, default: 0]
+    }
+
+    private var actionRail: some View {
+        VStack(spacing: 20) {
+            likeButton
+            commentButton
+            if contactAllowed {
+                contactButton
+            }
+            shareButton
+        }
+    }
+
+    private var likeButton: some View {
+        Button {
+            Task { await toggleLike() }
+        } label: {
+            ReelsSideActionLabel(
+                systemImage: postLiked ? "heart.fill" : "heart",
+                title: likeCount > 0 ? nil : "いいね",
+                count: likeCount > 0 ? likeCount : nil,
+                accent: postLiked ? MazareTheme.accent : .white
+            )
+        }
+        .disabled(likeBusy)
+        .opacity(appState.userId == nil ? 0.45 : 1)
+    }
+
+    private var commentButton: some View {
+        Button {
+            commentsOpen = true
+        } label: {
+            ReelsSideActionLabel(
+                systemImage: "bubble.right",
+                title: commentCount > 0 ? nil : "コメント",
+                count: commentCount > 0 ? commentCount : nil,
+                accent: .white
+            )
+        }
+    }
+
+    private var shareButton: some View {
+        ShareLink(item: shareURL, subject: Text(post.shops?.name ?? "mazare")) {
+            ReelsSideActionLabel(
+                systemImage: "square.and.arrow.up",
+                title: "シェア",
+                count: nil,
+                accent: .white
+            )
+        }
+    }
+
+    private var contactButton: some View {
+        Button {
+            if !appState.isRegisteredUser {
+                contactError = ContactError.requiresRegistration.localizedDescription
+                return
+            }
+            if contacted {
+                contactError = ContactError.alreadyContacted.localizedDescription
+                return
+            }
+            if post.authorId == appState.userId {
+                contactError = ContactError.cannotContactSelf.localizedDescription
+                return
+            }
+            contactOpen = true
+        } label: {
+            ReelsSideActionLabel(
+                systemImage: contacted ? "paperplane.fill" : "paperplane",
+                title: contacted ? "連絡済" : "連絡",
+                count: contactCount > 0 ? contactCount : nil,
+                accent: contacted ? Color(hex: 0x00E87A) : .white
+            )
+        }
+        .disabled(contactBusy || contacted)
+        .opacity(appState.userId == nil ? 0.45 : 1)
+        .sheet(isPresented: $contactOpen) {
+            ContactPostSheetView(
+                shopName: post.shops?.name ?? "お店",
+                authorName: post.authorDisplayName ?? "ゲスト",
+                submitting: contactBusy
+            ) { message in
+                Task { await submitContact(message: message) }
+            }
+        }
+    }
+
+    private func refreshPostMeta() async {
+        likeCount = await InterestRepository.shared.fetchInterestCount(vibePostId: post.id)
+        commentCount = await CommentRepository.shared.fetchCommentCount(vibePostId: post.id)
+        if let userId = appState.userId {
+            postLiked = await InterestRepository.shared.hasInterest(userId: userId, vibePostId: post.id)
+        }
+    }
+
+    private func toggleLike() async {
+        guard let userId = appState.userId else { return }
+        likeBusy = true
+        likeError = nil
+        defer { likeBusy = false }
+        do {
+            let next = !postLiked
+            try await InterestRepository.shared.setInterest(
+                userId: userId,
+                shopId: post.shopId,
+                vibePostId: post.id,
+                active: next
+            )
+            postLiked = next
+            likeCount = max(0, likeCount + (next ? 1 : -1))
+        } catch {
+            likeError = error.localizedDescription
+        }
+    }
+
+    private func submitContact(message: String) async {
+        guard let fromId = appState.userId,
+              let toId = post.authorId,
+              let shopId = post.shops?.id else { return }
+        contactBusy = true
+        contactError = nil
+        defer { contactBusy = false }
+        do {
+            try await ContactRepository.shared.createContactRequest(
+                fromUserId: fromId,
+                toUserId: toId,
+                vibePostId: post.id,
+                shopId: shopId,
+                message: message
+            )
+            social.markContacted(authorId: toId, postId: post.id)
+            contactOpen = false
+        } catch {
+            contactError = error.localizedDescription
+        }
+    }
+
+    @ViewBuilder
+    private var reelBackground: some View {
+        Group {
+            switch media {
+            case .image(let url):
+                RemoteFillImage(url: url)
+            case .video(let url):
+                LoopingPostVideoView(url: url)
+            case .none:
+                MazareTheme.card
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
+    }
+}
+
+private struct ReelsSideActionLabel: View {
+    let systemImage: String
+    var title: String?
+    var count: Int?
+    var accent: Color = .white
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Image(systemName: systemImage)
+                .font(.system(size: 26, weight: .regular))
+                .shadow(color: .black.opacity(0.55), radius: 5, x: 0, y: 2)
+            if let count {
+                Text("\(count)")
+                    .font(.caption.weight(.bold))
+                    .shadow(color: .black.opacity(0.5), radius: 3, x: 0, y: 1)
+            } else if let title {
+                Text(title)
+                    .font(.system(size: 9, weight: .bold))
+                    .multilineTextAlignment(.center)
+                    .frame(width: 48)
+                    .shadow(color: .black.opacity(0.5), radius: 3, x: 0, y: 1)
+            }
+        }
+        .foregroundStyle(accent)
+        .frame(width: 48)
+    }
+}
+
+private extension Color {
+    init(hex: UInt32) {
+        let r = Double((hex >> 16) & 0xFF) / 255
+        let g = Double((hex >> 8) & 0xFF) / 255
+        let b = Double(hex & 0xFF) / 255
+        self.init(red: r, green: g, blue: b)
+    }
+}

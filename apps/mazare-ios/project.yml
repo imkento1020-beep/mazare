@@ -1,0 +1,66 @@
+name: mazare
+options:
+  bundleIdPrefix: app.mazare
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "15.0"
+  createIntermediateGroups: true
+
+packages:
+  Supabase:
+    url: https://github.com/supabase/supabase-swift
+    from: 2.29.0
+
+configs:
+  Debug: debug
+  Release: release
+
+configFiles:
+  Debug: Config.xcconfig
+  Release: Config.xcconfig
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1,2"
+    INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+    INFOPLIST_KEY_CFBundleDisplayName: mazare
+
+targets:
+  mazare:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.mazare.mobile
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_SUPABASE_URL: $(SUPABASE_URL)
+        INFOPLIST_KEY_SUPABASE_ANON_KEY: $(SUPABASE_ANON_KEY)
+        INFOPLIST_KEY_MAZARE_WEB_BASE_URL: $(MAZARE_WEB_BASE_URL)
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "近くのお店を地図に表示するために位置情報を使います。"
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "投稿用の写真・動画を選ぶために写真ライブラリへアクセスします。"
+        INFOPLIST_KEY_NSCameraUsageDescription: "投稿用の写真を撮るためにカメラを使います。"
+    dependencies:
+      - package: Supabase
+        product: Supabase
+    configFiles:
+      Debug: Config.xcconfig
+      Release: Config.xcconfig
+
+schemes:
+  mazare:
+    build:
+      targets:
+        mazare: all
+    run:
+      config: Debug
+    archive:
+      config: Release

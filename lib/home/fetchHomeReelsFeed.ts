@@ -10,6 +10,8 @@ import type {
   MergeAttitude,
   VibeScale,
 } from "@/lib/profile/tonightSocialContext";
+import { fetchAcceptedBuddyIds } from "@/lib/drinkBuddies/api";
+import { filterPostsByAudience } from "@/lib/drinkBuddies/visibility";
 
 export type HomeReelsPost = VibePost & {
   author_profile_image?: string | null;
@@ -17,7 +19,7 @@ export type HomeReelsPost = VibePost & {
   author_vibe_scale?: VibeScale | null;
 };
 
-const POST_CORE_FIELDS = `
+const POST_CORE_FIELDS_BASE = `
   id,
   shop_id,
   comment,
@@ -37,9 +39,16 @@ const POST_CORE_FIELDS = `
   party_size
 `;
 
-function buildPostSelect(extraFields: string, shopRelation: string) {
+function buildPostSelect(
+  extraFields: string,
+  shopRelation: string,
+  withAudience: boolean,
+) {
   const extra = extraFields.trim();
-  return `${POST_CORE_FIELDS}${extra ? `, ${extra}` : ""}, ${shopRelation}`;
+  const core = withAudience
+    ? `${POST_CORE_FIELDS_BASE.trim()},\n  audience`
+    : POST_CORE_FIELDS_BASE;
+  return `${core}${extra ? `, ${extra}` : ""}, ${shopRelation}`;
 }
 
 /** 存在しないカラムを順に外してクエリが通るまで試す */
@@ -47,13 +56,21 @@ const FEED_SELECT_VARIANTS = [
   buildPostSelect(
     "mazaru_mode, mazaru_details, author_merge_attitude, author_vibe_scale",
     POST_CARD_SHOP_RELATION,
+    true,
   ),
   buildPostSelect(
     "author_merge_attitude, author_vibe_scale",
     POST_CARD_SHOP_RELATION,
+    true,
   ),
-  buildPostSelect("", POST_CARD_SHOP_RELATION),
-  buildPostSelect("", POST_CARD_SHOP_RELATION_LEGACY),
+  buildPostSelect("", POST_CARD_SHOP_RELATION, true),
+  buildPostSelect(
+    "mazaru_mode, mazaru_details, author_merge_attitude, author_vibe_scale",
+    POST_CARD_SHOP_RELATION,
+    false,
+  ),
+  buildPostSelect("", POST_CARD_SHOP_RELATION, false),
+  buildPostSelect("", POST_CARD_SHOP_RELATION_LEGACY, false),
 ];
 
 function mapRow(row: Record<string, unknown>): HomeReelsPost {
@@ -95,6 +112,10 @@ function mapRow(row: Record<string, unknown>): HomeReelsPost {
       row.author_vibe_scale === "lively"
         ? row.author_vibe_scale
         : null,
+    audience:
+      row.audience === "buddies" || row.audience === "network"
+        ? row.audience
+        : "network",
   };
 }
 
@@ -144,7 +165,7 @@ async function queryGuestPosts(select: string, nowIso: string) {
     .limit(50);
 }
 
-export async function fetchHomeReelsFeed(): Promise<{
+export async function fetchHomeReelsFeed(viewerId?: string | null): Promise<{
   data: HomeReelsPost[];
   error: string | null;
 }> {
@@ -169,5 +190,13 @@ export async function fetchHomeReelsFeed(): Promise<{
     mapRow(row as unknown as Record<string, unknown>),
   );
   posts = await attachAuthors(posts);
+
+  let buddyIds = new Set<string>();
+  if (viewerId) {
+    const buddies = await fetchAcceptedBuddyIds(viewerId);
+    buddyIds = new Set(buddies.ids);
+  }
+  posts = filterPostsByAudience(posts, viewerId ?? null, buddyIds);
+
   return { data: posts, error: null };
 }

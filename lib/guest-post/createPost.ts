@@ -7,6 +7,8 @@ import {
   type PostMazaruSettings,
 } from "@/lib/guest-post/mazaruSettings";
 import type { TonightSocialContext } from "@/lib/profile/tonightSocialContext";
+import type { PostAudience } from "@/lib/drinkBuddies/types";
+import { isValidAudience } from "@/lib/drinkBuddies/api";
 import { uploadGuestPostImages, uploadGuestPostVideo } from "@/lib/guest-post/uploadMedia";
 
 export const DEFAULT_HASHTAG_SUGGESTIONS = [
@@ -70,6 +72,7 @@ export async function createGuestVibePost(input: {
   socialContext?: TonightSocialContext | null;
   mazaruSettings?: PostMazaruSettings | null;
   comment?: string;
+  audience?: PostAudience;
   imageFiles?: File[];
   videoFile?: File | null;
 }): Promise<{ postId: string | null; error: string | null }> {
@@ -135,6 +138,9 @@ export async function createGuestVibePost(input: {
     drink_cups: nightOut.drink_cups,
     drink_count: nightOut.drink_count,
     party_size: nightOut.party_size,
+    audience: isValidAudience(input.audience ?? "network")
+      ? input.audience ?? "network"
+      : "network",
   };
 
   let data: { id: string } | null = null;
@@ -169,8 +175,12 @@ export async function createGuestVibePost(input: {
       msg.includes("author_vibe_scale");
     const mazaruColumnMissing =
       msg.includes("mazaru_mode") || msg.includes("mazaru_details");
+    const audienceColumnMissing = msg.includes("audience");
 
     const partialRow: Record<string, unknown> = { ...baseRow };
+    if (audienceColumnMissing) {
+      delete partialRow.audience;
+    }
     if (!authorColumnMissing) {
       partialRow.author_merge_attitude = ctx.mergeAttitude;
       partialRow.author_vibe_scale = ctx.vibeScale;

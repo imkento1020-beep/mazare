@@ -7,7 +7,7 @@ import {
 import { hasMazaruSelection, type PostMazaruSettings } from "@/lib/guest-post/mazaruSettings";
 import { MazaranaiIcon, MazaruIcon } from "@/components/icons/MazaruModeIcons";
 
-type ToolId = "comment" | "mood" | "party";
+type ToolId = "comment" | "mood" | "party" | "audience";
 
 type PostFinishToolRailProps = {
   activeSheet: ToolId | null;
@@ -15,6 +15,7 @@ type PostFinishToolRailProps = {
   mazaruSettings: PostMazaruSettings;
   partySize: number | null;
   hasComment: boolean;
+  audience: "network" | "buddies";
 };
 
 function RailButton({
@@ -50,6 +51,7 @@ export default function PostFinishToolRail({
   mazaruSettings,
   partySize,
   hasComment,
+  audience,
 }: PostFinishToolRailProps) {
   return (
     <div className="absolute right-3 top-1/2 z-20 flex -translate-y-1/2 flex-col items-center gap-3 pb-[env(safe-area-inset-bottom,0px)]">
@@ -77,6 +79,18 @@ export default function PostFinishToolRail({
         ) : (
           <span className="text-[10px] font-black text-white">?</span>
         )}
+      </RailButton>
+
+      <RailButton
+        label="公開範囲"
+        active={activeSheet === "audience" || audience === "buddies"}
+        onClick={() => onOpen("audience")}
+      >
+        <span
+          className={`text-[10px] font-black ${audience === "buddies" ? "text-[#00e87a]" : "text-white"}`}
+        >
+          {audience === "buddies" ? "友" : "全"}
+        </span>
       </RailButton>
 
       <RailButton

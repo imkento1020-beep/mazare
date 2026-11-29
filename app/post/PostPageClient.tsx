@@ -56,6 +56,8 @@ import {
 } from "@/lib/guest-post/postComposeSteps";
 import PostComposeActionDock from "@/components/guest-post/compose/PostComposeActionDock";
 import { MOBILE_COMPOSE_MAIN_PADDING_BOTTOM } from "@/lib/layout/nav";
+import type { PostAudience } from "@/lib/drinkBuddies/types";
+
 export default function PostPageClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -106,6 +108,7 @@ export default function PostPageClient() {
   const [loadingPresetShop, setLoadingPresetShop] = useState(Boolean(urlShopId));
   const [mazaruSettings, setMazaruSettings] =
     useState<PostMazaruSettings>(defaultMazaruSettings);
+  const [postAudience, setPostAudience] = useState<PostAudience>("network");
 
   const shopPreselected = Boolean(lockedShop);
   const parsedBody = useMemo(() => parseGuestPostBody(bodyText), [bodyText]);
@@ -354,6 +357,7 @@ export default function PostPageClient() {
       socialContext,
       mazaruSettings: mazaruForSubmit,
       comment,
+      audience: postAudience,
       imageFiles: videoFile ? undefined : imageFiles,
       videoFile,
     });
@@ -507,6 +511,8 @@ export default function PostPageClient() {
             onBodyTextChange={setBodyText}
             comment={parsedBody.comment}
             hashtags={parsedBody.hashtags}
+            audience={postAudience}
+            onAudienceChange={setPostAudience}
           />
         ) : null}
 

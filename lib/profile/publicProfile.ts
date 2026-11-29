@@ -1,6 +1,8 @@
 import { supabase } from "@/lib/supabase";
 import { parseNightOutFromRow } from "@/lib/guest-post/nightOut";
 import type { Shop, VibePost } from "@/lib/home/types";
+import { fetchAcceptedBuddyIds } from "@/lib/drinkBuddies/api";
+import { filterPostsByAudience } from "@/lib/drinkBuddies/visibility";
 
 import {
   parseTonightSocialContextFromProfile,
@@ -20,6 +22,28 @@ export type PublicGuestProfile = {
 };
 
 const GUEST_POST_SELECT = `
+  id,
+  shop_id,
+  comment,
+  moods,
+  images,
+  video_url,
+  posted_at,
+  hashtags,
+  media_type,
+  is_guest_post,
+  author_id,
+  stop_number,
+  visit_order,
+  drink_name,
+  drink_cups,
+  drink_count,
+  party_size,
+  audience,
+  shops ( id, name, address, genre, open_hours, latitude, longitude, nearest_station )
+`;
+
+const GUEST_POST_SELECT_LEGACY = `
   id,
   shop_id,
   comment,
@@ -114,15 +138,25 @@ function mapPublicPostRow(row: Record<string, unknown>): VibePost {
     is_guest_post: Boolean(row.is_guest_post),
     author_id: typeof row.author_id === "string" ? row.author_id : null,
     shops: shop,
+    audience:
+      row.audience === "buddies" || row.audience === "network"
+        ? row.audience
+        : "network",
     ...parseNightOutFromRow(row),
   };
 }
 
-export async function fetchPublicGuestPosts(userId: string, limit = 60): Promise<{
+export async function fetchPublicGuestPosts(
+  userId: string,
+  options?: { viewerId?: string | null; limit?: number },
+): Promise<{
   data: VibePost[];
   error: string | null;
 }> {
-  const { data, error } = await supabase
+  const limit = options?.limit ?? 60;
+  const viewerId = options?.viewerId ?? null;
+
+  let { data, error } = await supabase
     .from("vibe_posts")
     .select(GUEST_POST_SELECT)
     .eq("author_id", userId)
@@ -130,14 +164,34 @@ export async function fetchPublicGuestPosts(userId: string, limit = 60): Promise
     .order("posted_at", { ascending: false })
     .limit(limit);
 
+  if (error?.message.includes("audience")) {
+    const legacy = await supabase
+      .from("vibe_posts")
+      .select(GUEST_POST_SELECT_LEGACY)
+      .eq("author_id", userId)
+      .eq("is_guest_post", true)
+      .order("posted_at", { ascending: false })
+      .limit(limit);
+    data = legacy.data as typeof data;
+    error = legacy.error;
+  }
+
   if (error) return { data: [], error: error.message };
 
-  return {
-    data: (data ?? []).map((row) =>
-      mapPublicPostRow(row as Record<string, unknown>),
-    ),
-    error: null,
-  };
+  let posts = (data ?? []).map((row) =>
+    mapPublicPostRow(row as Record<string, unknown>),
+  );
+
+  if (viewerId !== userId) {
+    let buddyIds = new Set<string>();
+    if (viewerId) {
+      const buddies = await fetchAcceptedBuddyIds(viewerId);
+      buddyIds = new Set(buddies.ids);
+    }
+    posts = filterPostsByAudience(posts, viewerId, buddyIds);
+  }
+
+  return { data: posts, error: null };
 }
 
 export async function fetchAuthorDisplayNames(
