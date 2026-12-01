@@ -21,10 +21,15 @@ struct PostMazaruPickerView: View {
                         label: "いまの人数（トータル）",
                         value: settings.details.currentHeadcount
                     ) { settings.details.currentHeadcount = toggleHeadcount(settings.details.currentHeadcount, $0) }
-                    genderPicker(
-                        label: "いまの男女比",
-                        value: settings.details.currentGenderMix
-                    ) { settings.details.currentGenderMix = toggleString(settings.details.currentGenderMix, $0) }
+                    genderCountPicker(
+                        label: "いまの人数（男女）",
+                        men: settings.details.currentMenCount,
+                        women: settings.details.currentWomenCount
+                    ) { men, women in
+                        settings.details.currentMenCount = men
+                        settings.details.currentWomenCount = women
+                        settings.details.currentGenderMix = nil
+                    }
 
                     Divider().overlay(Color.white.opacity(0.08))
 
@@ -33,10 +38,15 @@ struct PostMazaruPickerView: View {
                         label: "合流後の最大人数（目安）",
                         value: settings.details.mergeMaxHeadcount
                     ) { settings.details.mergeMaxHeadcount = toggleHeadcount(settings.details.mergeMaxHeadcount, $0) }
-                    genderPicker(
-                        label: "求める男女比",
-                        value: settings.details.mergeGenderMix
-                    ) { settings.details.mergeGenderMix = toggleString(settings.details.mergeGenderMix, $0) }
+                    genderCountPicker(
+                        label: "求める人数（男女）",
+                        men: settings.details.mergeMenCount,
+                        women: settings.details.mergeWomenCount
+                    ) { men, women in
+                        settings.details.mergeMenCount = men
+                        settings.details.mergeWomenCount = women
+                        settings.details.mergeGenderMix = nil
+                    }
 
                     Text("今夜の飲みの気分")
                         .font(.caption.weight(.bold))
@@ -153,16 +163,39 @@ struct PostMazaruPickerView: View {
         }
     }
 
-    private func genderPicker(label: String, value: String?, onPick: @escaping (String) -> Void) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+    private func genderCountPicker(
+        label: String,
+        men: Int?,
+        women: Int?,
+        onUpdate: @escaping (Int?, Int?) -> Void
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
             Text(label).font(.caption.weight(.bold))
+            genderCountRow(title: "男性", value: men) { next in
+                onUpdate(next, women)
+            }
+            genderCountRow(title: "女性", value: women) { next in
+                onUpdate(men, next)
+            }
+        }
+    }
+
+    private func genderCountRow(
+        title: String,
+        value: Int?,
+        onPick: @escaping (Int?) -> Void
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(MazareTheme.muted)
             FlexibleChipRow {
-                ForEach(MazaruPicklists.genderMix, id: \.id) { opt in
-                    let active = value == opt.id
+                ForEach(0 ... 10, id: \.self) { n in
+                    let active = value == n
                     Button {
-                        onPick(opt.id)
+                        onPick(active ? nil : n)
                     } label: {
-                        Text(opt.label)
+                        Text("\(n)人")
                             .font(.caption.weight(.bold))
                             .padding(.horizontal, 12)
                             .padding(.vertical, 8)

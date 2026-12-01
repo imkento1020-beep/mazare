@@ -3,8 +3,12 @@ import Foundation
 struct MazaruDetails: Codable, Hashable {
     var currentHeadcount: Int?
     var currentGenderMix: String?
+    var currentMenCount: Int?
+    var currentWomenCount: Int?
     var mergeMaxHeadcount: Int?
     var mergeGenderMix: String?
+    var mergeMenCount: Int?
+    var mergeWomenCount: Int?
     var mergeMood: String?
     var mergeMeetup: String?
 }
@@ -63,12 +67,40 @@ enum MergeContextLogic {
         guard let details else { return [] }
         var rows: [(String, String)] = []
         if let n = details.currentHeadcount { rows.append(("いまの人数", "\(n)人")) }
-        if let g = details.currentGenderMix { rows.append(("いまの男女比", genderMixLabel(g))) }
+        if let label = genderCountsDisplay(
+            men: details.currentMenCount,
+            women: details.currentWomenCount,
+            legacy: details.currentGenderMix
+        ) {
+            rows.append(("いまの人数（男女）", label))
+        }
         if let n = details.mergeMaxHeadcount { rows.append(("合流後の最大人数", "\(n)人まで")) }
-        if let g = details.mergeGenderMix { rows.append(("求める男女比", genderMixLabel(g))) }
+        if let label = genderCountsDisplay(
+            men: details.mergeMenCount,
+            women: details.mergeWomenCount,
+            legacy: details.mergeGenderMix
+        ) {
+            rows.append(("求める人数（男女）", label))
+        }
         if let m = details.mergeMood { rows.append(("今夜の飲みの気分", mergeMoodLabel(m))) }
         if let m = details.mergeMeetup { rows.append(("どこで合流する？", mergeMeetupLabel(m))) }
         return rows.filter { !$0.1.isEmpty }
+    }
+
+    static func genderCountsLabel(men: Int?, women: Int?) -> String? {
+        let m = men ?? 0
+        let w = women ?? 0
+        guard m > 0 || w > 0 else { return nil }
+        var parts: [String] = []
+        if m > 0 { parts.append("男性\(m)") }
+        if w > 0 { parts.append("女性\(w)") }
+        return parts.joined(separator: "・")
+    }
+
+    static func genderCountsDisplay(men: Int?, women: Int?, legacy: String?) -> String? {
+        if let counts = genderCountsLabel(men: men, women: women) { return counts }
+        guard let legacy else { return nil }
+        return genderMixLabel(legacy)
     }
 
     static func genderMixLabel(_ id: String) -> String {

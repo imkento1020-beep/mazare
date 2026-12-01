@@ -22,13 +22,6 @@ struct PostMazaruSettings: Hashable {
 }
 
 enum MazaruPicklists {
-    static let genderMix: [(id: String, label: String)] = [
-        ("balanced", "半々くらい"),
-        ("mostly_men", "男性多め"),
-        ("mostly_women", "女性多め"),
-        ("not_say", "指定しない"),
-    ]
-
     static let moods: [(id: String, label: String, hint: String)] = [
         ("lively", "わいわい系", "盛り上がり優先"),
         ("conversation", "会話重視", "落ち着いて話したい"),

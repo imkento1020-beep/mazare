@@ -1,11 +1,9 @@
 "use client";
 
 import {
-  GENDER_MIX_OPTIONS,
   MERGE_MEETUP_OPTIONS,
   MERGE_MOOD_OPTIONS,
   defaultMazaruDetails,
-  type GenderMix,
   type MazaruMode,
   type PostMazaruSettings,
 } from "@/lib/guest-post/mazaruSettings";
@@ -83,32 +81,54 @@ function HeadcountPicker({
   );
 }
 
-function GenderMixPicker({
+function GenderCountPicker({
   label,
-  value,
+  men,
+  women,
   onChange,
   disabled,
 }: {
   label: string;
-  value: GenderMix | null;
-  onChange: (v: GenderMix | null) => void;
+  men: number | null;
+  women: number | null;
+  onChange: (patch: { men?: number | null; women?: number | null }) => void;
   disabled?: boolean;
 }) {
-  return (
-    <div>
-      <p className="text-xs font-bold text-[#eeeaf4]">{label}</p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {GENDER_MIX_OPTIONS.map((opt) => (
-          <Chip
-            key={opt.id}
-            active={value === opt.id}
-            disabled={disabled}
-            onClick={() => onChange(value === opt.id ? null : opt.id)}
-          >
-            {opt.label}
-          </Chip>
-        ))}
+  const counts = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+  function row(
+    rowLabel: string,
+    value: number | null,
+    key: "men" | "women",
+  ) {
+    return (
+      <div>
+        <p className="text-[11px] font-semibold text-[#9994a8]">{rowLabel}</p>
+        <div className="mt-1.5 flex flex-wrap gap-2">
+          {counts.map((n) => (
+            <Chip
+              key={`${key}-${n}`}
+              active={value === n}
+              disabled={disabled}
+              onClick={() =>
+                onChange({
+                  [key]: value === n ? null : n,
+                })
+              }
+            >
+              {n}人
+            </Chip>
+          ))}
+        </div>
       </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <p className="text-xs font-bold text-[#eeeaf4]">{label}</p>
+      {row("男性", men, "men")}
+      {row("女性", women, "women")}
     </div>
   );
 }
@@ -224,11 +244,24 @@ export default function PostMazaruPicker({
                 disabled={disabled}
                 onChange={(n) => patchDetails({ currentHeadcount: n })}
               />
-              <GenderMixPicker
-                label="いまの男女比"
-                value={value.details.currentGenderMix}
+              <GenderCountPicker
+                label="いまの人数（男女）"
+                men={value.details.currentMenCount}
+                women={value.details.currentWomenCount}
                 disabled={disabled}
-                onChange={(v) => patchDetails({ currentGenderMix: v })}
+                onChange={(patch) =>
+                  patchDetails({
+                    currentMenCount:
+                      patch.men !== undefined
+                        ? patch.men
+                        : value.details.currentMenCount,
+                    currentWomenCount:
+                      patch.women !== undefined
+                        ? patch.women
+                        : value.details.currentWomenCount,
+                    currentGenderMix: null,
+                  })
+                }
               />
             </div>
 
@@ -240,11 +273,24 @@ export default function PostMazaruPicker({
                 disabled={disabled}
                 onChange={(n) => patchDetails({ mergeMaxHeadcount: n })}
               />
-              <GenderMixPicker
-                label="求める男女比"
-                value={value.details.mergeGenderMix}
+              <GenderCountPicker
+                label="求める人数（男女）"
+                men={value.details.mergeMenCount}
+                women={value.details.mergeWomenCount}
                 disabled={disabled}
-                onChange={(v) => patchDetails({ mergeGenderMix: v })}
+                onChange={(patch) =>
+                  patchDetails({
+                    mergeMenCount:
+                      patch.men !== undefined
+                        ? patch.men
+                        : value.details.mergeMenCount,
+                    mergeWomenCount:
+                      patch.women !== undefined
+                        ? patch.women
+                        : value.details.mergeWomenCount,
+                    mergeGenderMix: null,
+                  })
+                }
               />
               <p className="text-xs font-bold text-[#eeeaf4]">今夜の飲みの気分</p>
               <div className="mt-2 grid grid-cols-2 gap-2">

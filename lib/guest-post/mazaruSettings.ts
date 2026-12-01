@@ -14,9 +14,15 @@ export type MergeMeetup = "here" | "can_move" | "either";
 
 export type MazaruDetails = {
   currentHeadcount: number | null;
+  /** @deprecated 旧UI。表示フォールバックのみ */
   currentGenderMix: GenderMix | null;
+  currentMenCount: number | null;
+  currentWomenCount: number | null;
   mergeMaxHeadcount: number | null;
+  /** @deprecated 旧UI。表示フォールバックのみ */
   mergeGenderMix: GenderMix | null;
+  mergeMenCount: number | null;
+  mergeWomenCount: number | null;
   mergeMood: MergeMood | null;
   mergeMeetup: MergeMeetup | null;
 };
@@ -65,8 +71,12 @@ export function defaultMazaruDetails(): MazaruDetails {
   return {
     currentHeadcount: null,
     currentGenderMix: null,
+    currentMenCount: null,
+    currentWomenCount: null,
     mergeMaxHeadcount: null,
     mergeGenderMix: null,
+    mergeMenCount: null,
+    mergeWomenCount: null,
     mergeMood: null,
     mergeMeetup: null,
   };
@@ -93,14 +103,25 @@ function parseGenderMix(value: unknown): GenderMix | null {
     : null;
 }
 
+function parseGenderCount(value: unknown): number | null {
+  if (typeof value !== "number" || !Number.isFinite(value)) return null;
+  const n = Math.round(value);
+  if (n < 0 || n > 20) return null;
+  return n;
+}
+
 export function parseMazaruDetails(raw: unknown): MazaruDetails {
   if (!raw || typeof raw !== "object") return defaultMazaruDetails();
   const o = raw as Record<string, unknown>;
   return {
     currentHeadcount: parseHeadcount(o.currentHeadcount),
     currentGenderMix: parseGenderMix(o.currentGenderMix),
+    currentMenCount: parseGenderCount(o.currentMenCount),
+    currentWomenCount: parseGenderCount(o.currentWomenCount),
     mergeMaxHeadcount: parseHeadcount(o.mergeMaxHeadcount),
     mergeGenderMix: parseGenderMix(o.mergeGenderMix),
+    mergeMenCount: parseGenderCount(o.mergeMenCount),
+    mergeWomenCount: parseGenderCount(o.mergeWomenCount),
     mergeMood:
       typeof o.mergeMood === "string" && MOOD_SET.has(o.mergeMood as MergeMood)
         ? (o.mergeMood as MergeMood)
@@ -142,6 +163,28 @@ export function genderMixLabel(id: GenderMix | null): string | null {
   return GENDER_MIX_OPTIONS.find((o) => o.id === id)?.label ?? null;
 }
 
+/** 男女それぞれの人数表示（例: 男性1・女性1） */
+export function genderCountsLabel(
+  men: number | null,
+  women: number | null,
+): string | null {
+  const m = men ?? 0;
+  const w = women ?? 0;
+  if (m <= 0 && w <= 0) return null;
+  const parts: string[] = [];
+  if (m > 0) parts.push(`男性${m}`);
+  if (w > 0) parts.push(`女性${w}`);
+  return parts.join("・");
+}
+
+export function displayGenderMixField(input: {
+  men: number | null;
+  women: number | null;
+  legacy: GenderMix | null;
+}): string | null {
+  return genderCountsLabel(input.men, input.women) ?? genderMixLabel(input.legacy);
+}
+
 export function mergeMoodLabel(id: MergeMood | null): string | null {
   if (!id) return null;
   return MERGE_MOOD_OPTIONS.find((o) => o.id === id)?.label ?? null;
@@ -173,11 +216,27 @@ export function socialContextToMazaruMode(
 }
 
 export function normalizeMazaruDetails(details: MazaruDetails): MazaruDetails {
+  const currentMenCount = parseGenderCount(details.currentMenCount);
+  const currentWomenCount = parseGenderCount(details.currentWomenCount);
+  const mergeMenCount = parseGenderCount(details.mergeMenCount);
+  const mergeWomenCount = parseGenderCount(details.mergeWomenCount);
+  const hasCurrentCounts =
+    (currentMenCount ?? 0) > 0 || (currentWomenCount ?? 0) > 0;
+  const hasMergeCounts = (mergeMenCount ?? 0) > 0 || (mergeWomenCount ?? 0) > 0;
+
   return {
     currentHeadcount: parseHeadcount(details.currentHeadcount),
-    currentGenderMix: parseGenderMix(details.currentGenderMix),
+    currentGenderMix: hasCurrentCounts
+      ? null
+      : parseGenderMix(details.currentGenderMix),
+    currentMenCount,
+    currentWomenCount,
     mergeMaxHeadcount: parseHeadcount(details.mergeMaxHeadcount),
-    mergeGenderMix: parseGenderMix(details.mergeGenderMix),
+    mergeGenderMix: hasMergeCounts
+      ? null
+      : parseGenderMix(details.mergeGenderMix),
+    mergeMenCount,
+    mergeWomenCount,
     mergeMood:
       details.mergeMood && MOOD_SET.has(details.mergeMood)
         ? details.mergeMood
