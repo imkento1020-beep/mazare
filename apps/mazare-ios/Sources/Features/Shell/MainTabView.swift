@@ -28,6 +28,8 @@ enum MainTab: String, CaseIterable, Identifiable {
 
 struct MainTabView: View {
     @EnvironmentObject private var appNavigation: AppNavigation
+    @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var notificationUnread: NotificationUnreadStore
 
     var body: some View {
         TabView(selection: $appNavigation.selectedTab) {
@@ -51,7 +53,15 @@ struct MainTabView: View {
             MyPageView()
                 .tag(MainTab.myPage)
                 .tabItem { Label(MainTab.myPage.title, systemImage: MainTab.myPage.systemImage) }
+                .badge(notificationUnread.unreadCount)
         }
         .tint(MazareTheme.accent)
+        .task(id: appState.userId) {
+            if appState.isRegisteredUser, let userId = appState.userId {
+                notificationUnread.setActive(userId: userId)
+            } else {
+                notificationUnread.setActive(userId: nil)
+            }
+        }
     }
 }

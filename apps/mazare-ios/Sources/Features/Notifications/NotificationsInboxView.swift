@@ -22,6 +22,7 @@ final class NotificationsInboxViewModel: ObservableObject {
 struct NotificationsInboxView: View {
     @StateObject private var model = NotificationsInboxViewModel()
     @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var notificationUnread: NotificationUnreadStore
 
     var body: some View {
         Group {
@@ -48,7 +49,13 @@ struct NotificationsInboxView: View {
         }
         .navigationTitle("通知")
         .navigationBarTitleDisplayMode(.inline)
-        .task { await model.load() }
-        .refreshable { await model.load() }
+        .task {
+            await model.load()
+            await notificationUnread.refresh()
+        }
+        .refreshable {
+            await model.load()
+            await notificationUnread.refresh()
+        }
     }
 }

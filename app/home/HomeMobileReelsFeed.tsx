@@ -296,12 +296,10 @@ export default function HomeMobileReelsFeed() {
 
   return (
     <div className="min-h-dvh bg-[#080810] text-[#eeeaf4]">
-      {isNative ? (
-        <NativeInboxActions
-          floating
-          className="fixed right-4 top-[max(12px,env(safe-area-inset-top))] z-[110]"
-        />
-      ) : null}
+      <NativeInboxActions
+        floating
+        className="fixed right-4 top-[max(12px,env(safe-area-inset-top))] z-[110]"
+      />
       {error && (
         <p className="absolute inset-x-4 top-3 z-[120] rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-center text-xs text-red-400">
           {error}

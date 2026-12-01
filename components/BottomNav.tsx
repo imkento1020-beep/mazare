@@ -13,6 +13,7 @@ import {
   isActivePath,
   type BottomNavItem,
 } from "@/lib/layout/nav";
+import { useUnreadNotificationCount } from "@/hooks/useUnreadNotificationCount";
 
 const INACTIVE = "#5a5668";
 const ACTIVE = "#ff3d00";
@@ -44,11 +45,13 @@ function NavItem({
   pathname,
   onOpenCreateSheet,
   compactCenter = false,
+  notificationDot = false,
 }: {
   item: BottomNavItem;
   pathname: string;
   onOpenCreateSheet: () => void;
   compactCenter?: boolean;
+  notificationDot?: boolean;
 }) {
   const active = isActivePath(pathname, item.href);
   const color = active ? ACTIVE : INACTIVE;
@@ -123,7 +126,15 @@ function NavItem({
       className="flex min-w-[48px] flex-col items-center gap-1 px-1 py-2"
       aria-current={active ? "page" : undefined}
     >
-      <BottomNavIcon icon={item.icon} color={color} size={24} />
+      <span className="relative">
+        <BottomNavIcon icon={item.icon} color={color} size={24} />
+        {notificationDot ? (
+          <span
+            className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border border-[#080810] bg-[#ff3d00]"
+            aria-hidden
+          />
+        ) : null}
+      </span>
       <span
         className={`text-[9px] leading-tight transition-colors duration-200 ease-out ${
           active ? "font-bold text-[#ff3d00]" : "font-medium text-[#5a5668]"
@@ -138,6 +149,7 @@ function NavItem({
 export default function BottomNav() {
   const pathname = usePathname();
   const { mode, roles, setMode, ready } = useAppMode();
+  const { unreadCount: notificationUnread } = useUnreadNotificationCount();
   const [createSheetOpen, setCreateSheetOpen] = useState(false);
 
   useEffect(() => {
@@ -196,6 +208,9 @@ export default function BottomNav() {
               pathname={pathname}
               onOpenCreateSheet={() => setCreateSheetOpen(true)}
               compactCenter={compactCenter}
+              notificationDot={
+                item.href === "/mypage" && notificationUnread > 0
+              }
             />
           ))}
         </div>
