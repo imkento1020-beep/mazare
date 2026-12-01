@@ -1,5 +1,5 @@
 import {
-  genderMixLabel,
+  displayGenderMixField,
   mergeMeetupLabel,
   mergeMoodLabel,
   type MazaruDetails,
@@ -25,10 +25,15 @@ export function buildMazaruDetailRows(
     });
   }
 
-  if (details.currentGenderMix) {
+  const currentGender = displayGenderMixField({
+    men: details.currentMenCount,
+    women: details.currentWomenCount,
+    legacy: details.currentGenderMix,
+  });
+  if (currentGender) {
     rows.push({
-      label: "いまの男女比",
-      value: genderMixLabel(details.currentGenderMix) ?? "",
+      label: "いまの人数（男女）",
+      value: currentGender,
     });
   }
 
@@ -39,10 +44,15 @@ export function buildMazaruDetailRows(
     });
   }
 
-  if (details.mergeGenderMix) {
+  const mergeGender = displayGenderMixField({
+    men: details.mergeMenCount,
+    women: details.mergeWomenCount,
+    legacy: details.mergeGenderMix,
+  });
+  if (mergeGender) {
     rows.push({
-      label: "求める男女比",
-      value: genderMixLabel(details.mergeGenderMix) ?? "",
+      label: "求める人数（男女）",
+      value: mergeGender,
     });
   }
 

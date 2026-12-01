@@ -1,6 +1,6 @@
 import SwiftUI
 
-private enum ShopPostScope: String, CaseIterable, Identifiable {
+enum ShopPostScope: String, CaseIterable, Identifiable {
     case tonight = "今夜"
     case all = "これまで"
     var id: String { rawValue }
