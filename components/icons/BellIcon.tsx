@@ -31,7 +31,6 @@ export default function BellIcon({
         strokeWidth={strokeWidth}
         strokeLinecap="round"
       />
-      <circle cx="20" cy="6" r="3" fill="#ff3d00" />
     </svg>
   );
 }

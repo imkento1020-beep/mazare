@@ -4,6 +4,7 @@ import SwiftUI
 struct MazareApp: App {
     @StateObject private var appState = AppState()
     @StateObject private var appNavigation = AppNavigation()
+    @StateObject private var notificationUnread = NotificationUnreadStore()
 
     init() {
         URLCache.shared = URLCache(
@@ -17,6 +18,7 @@ struct MazareApp: App {
             RootView()
                 .environmentObject(appState)
                 .environmentObject(appNavigation)
+                .environmentObject(notificationUnread)
                 .preferredColorScheme(.dark)
         }
     }

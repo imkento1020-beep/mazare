@@ -10,7 +10,10 @@ import {
   markNotificationRead,
   syncPendingStaffInviteNotifications,
 } from "@/lib/notifications/api";
-import { dispatchNotificationsRead } from "@/lib/notifications/events";
+import {
+  dispatchNotificationsRead,
+  dispatchNotificationsUnreadChanged,
+} from "@/lib/notifications/events";
 import {
   formatNotificationTime,
   type Notification,
@@ -84,6 +87,7 @@ export default function NotificationsPage() {
           async () => {
             const refreshed = await fetchNotifications(50);
             setNotifications(refreshed.data);
+            dispatchNotificationsUnreadChanged();
           },
         )
         .subscribe();

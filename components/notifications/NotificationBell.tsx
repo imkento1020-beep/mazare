@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   fetchNotifications,
-  fetchUnreadNotificationCount,
   markAllNotificationsRead,
   markNotificationRead,
   syncPendingStaffInviteNotifications,
@@ -19,13 +18,22 @@ import BellIcon from "@/components/icons/BellIcon";
 import { useAnonymousAuth } from "@/components/auth/AnonymousAuthProvider";
 import { useAuthPrompt } from "@/components/auth/AuthPromptProvider";
 import { isRegisteredUser } from "@/lib/auth/anonymous";
-import { NOTIFICATIONS_READ_EVENT } from "@/lib/notifications/events";
+import {
+  NOTIFICATIONS_READ_EVENT,
+  dispatchNotificationsRead,
+} from "@/lib/notifications/events";
+import { useUnreadNotificationCount } from "@/hooks/useUnreadNotificationCount";
 
 type NotificationBellProps = {
   className?: string;
+  /** ホームリール上など暗い背景向け */
+  floating?: boolean;
 };
 
-export default function NotificationBell({ className = "" }: NotificationBellProps) {
+export default function NotificationBell({
+  className = "",
+  floating = false,
+}: NotificationBellProps) {
   const router = useRouter();
   const pathname = usePathname();
   const { user } = useAnonymousAuth();
@@ -34,8 +42,8 @@ export default function NotificationBell({ className = "" }: NotificationBellPro
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [unreadCount, setUnreadCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const { unreadCount, refresh: refreshUnreadCount } = useUnreadNotificationCount();
 
   async function loadNotifications() {
     setLoading(true);
@@ -43,32 +51,27 @@ export default function NotificationBell({ className = "" }: NotificationBellPro
 
     await syncPendingStaffInviteNotifications();
 
-    const [listResult, countResult] = await Promise.all([
-      fetchNotifications(),
-      fetchUnreadNotificationCount(),
-    ]);
+    const listResult = await fetchNotifications();
 
     if (listResult.error?.includes("notifications")) {
       setError(listResult.error);
     }
 
     setNotifications(listResult.data);
-    setUnreadCount(countResult.count);
+    await refreshUnreadCount();
     setLoading(false);
   }
 
   useEffect(() => {
     if (!isRegisteredUser(user)) {
-      setUnreadCount(0);
       setNotifications([]);
       return;
     }
-    void loadNotifications();
-  }, [pathname, user]);
+    if (open) void loadNotifications();
+  }, [pathname, user, open]);
 
   useEffect(() => {
     function handleNotificationsRead() {
-      setUnreadCount(0);
       setNotifications((prev) =>
         prev.map((item) => ({
           ...item,
@@ -121,7 +124,7 @@ export default function NotificationBell({ className = "" }: NotificationBellPro
             : item,
         ),
       );
-      setUnreadCount((prev) => Math.max(0, prev - 1));
+      void refreshUnreadCount();
     }
 
     setOpen(false);
@@ -136,8 +139,13 @@ export default function NotificationBell({ className = "" }: NotificationBellPro
         read_at: item.read_at ?? new Date().toISOString(),
       })),
     );
-    setUnreadCount(0);
+    dispatchNotificationsRead();
+    void refreshUnreadCount();
   }
+
+  const bellButtonClass = floating
+    ? "relative flex h-9 w-9 items-center justify-center rounded-full text-[#eeeaf4] transition hover:bg-white/10"
+    : "relative flex h-9 w-9 items-center justify-center rounded-[10px] text-base text-[#9994a8] transition hover:bg-[#111118] hover:text-[#eeeaf4]";
 
   return (
     <div ref={rootRef} className={`relative ${className}`}>
@@ -146,11 +154,15 @@ export default function NotificationBell({ className = "" }: NotificationBellPro
         onClick={handleToggle}
         aria-label="通知"
         aria-expanded={open}
-        className="relative flex h-9 w-9 items-center justify-center rounded-[10px] text-base text-[#9994a8] transition hover:bg-[#111118] hover:text-[#eeeaf4]"
+        className={bellButtonClass}
       >
         <BellIcon size={20} color="currentColor" />
         {unreadCount > 0 && (
-          <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ff3d00] px-1 text-[9px] font-bold text-white">
+          <span
+            className={`absolute flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ff3d00] px-1 text-[9px] font-bold text-white ${
+              floating ? "right-0 top-0" : "right-1 top-1"
+            }`}
+          >
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
@@ -228,10 +240,7 @@ export default function NotificationBell({ className = "" }: NotificationBellPro
           <div className="border-t border-white/7 px-4 py-2.5 text-center">
             <Link
               href="/notifications"
-              onClick={() => {
-                setOpen(false);
-                setUnreadCount(0);
-              }}
+              onClick={() => setOpen(false)}
               className="text-xs font-semibold text-[#9994a8] hover:text-[#eeeaf4]"
             >
               すべて見る

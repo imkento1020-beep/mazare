@@ -25,6 +25,21 @@ struct HomeReelsView: View {
     @StateObject private var social = HomeFeedSocialState()
 
     var body: some View {
+        NavigationStack {
+            homeContent
+                .toolbar {
+                    if appState.isRegisteredUser {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            NotificationInboxToolbarButton()
+                        }
+                    }
+                }
+                .toolbarBackground(.hidden, for: .navigationBar)
+        }
+    }
+
+    @ViewBuilder
+    private var homeContent: some View {
         ZStack {
             MazareTheme.background.ignoresSafeArea()
             if model.loading && model.posts.isEmpty {

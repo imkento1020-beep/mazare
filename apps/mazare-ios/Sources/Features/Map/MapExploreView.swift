@@ -97,6 +97,7 @@ final class MapExploreViewModel: ObservableObject {
 }
 
 struct MapExploreView: View {
+    @EnvironmentObject private var appState: AppState
     @StateObject private var model = MapExploreViewModel()
     @ObservedObject private var location = LocationService.shared
 
@@ -162,6 +163,13 @@ struct MapExploreView: View {
             }
             .navigationTitle("地図")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if appState.isRegisteredUser {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        NotificationInboxToolbarButton()
+                    }
+                }
+            }
             .safeAreaInset(edge: .bottom) {
                 if let shopId = model.selectedShopId,
                    let activity = model.activities.first(where: { $0.shopId == shopId }) {

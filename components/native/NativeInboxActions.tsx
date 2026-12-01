@@ -19,8 +19,8 @@ export default function NativeInboxActions({
 
   return (
     <div className={`${shell} ${className}`.trim()}>
-      <MessageInboxBell />
-      <NotificationBell />
+      <MessageInboxBell floating={floating} />
+      <NotificationBell floating={floating} />
     </div>
   );
 }

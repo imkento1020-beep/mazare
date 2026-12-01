@@ -72,6 +72,7 @@ final class MyPageViewModel: ObservableObject {
 
 struct MyPageView: View {
     @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var notificationUnread: NotificationUnreadStore
     @StateObject private var model = MyPageViewModel()
     @State private var tab: MyPageTab = .messages
     @State private var drinkLogMode: DrinkLogDisplayMode = .grid
@@ -259,6 +260,18 @@ struct MyPageView: View {
                         Label("通知", systemImage: "bell.fill")
                             .font(.subheadline.weight(.bold))
                         Spacer()
+                        if notificationUnread.unreadCount > 0 {
+                            Text(
+                                notificationUnread.unreadCount > 99
+                                    ? "99+"
+                                    : "\(notificationUnread.unreadCount)"
+                            )
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background(Capsule().fill(MazareTheme.accent))
+                        }
                         Image(systemName: "chevron.right")
                             .foregroundStyle(MazareTheme.muted)
                     }
