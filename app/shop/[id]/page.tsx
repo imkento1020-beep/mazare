@@ -51,7 +51,8 @@ import PostAuthorBadge from "@/components/posts/PostAuthorBadge";
 import FavoriteButton from "@/components/favorites/FavoriteButton";
 import GuestLayout from "@/components/layout/GuestLayout";
 import LoadingScreen from "@/components/layout/LoadingScreen";
-import ShopVibePostItem from "@/components/home/ShopVibePostItem";
+import ShopGuestPostListItem from "@/components/shop/ShopGuestPostListItem";
+import ShopPostReelOverlay from "@/components/shop/ShopPostReelOverlay";
 import ShopInterestLabel from "@/components/posts/ShopInterestLabel";
 import { buildTonightCumulativeCupTotals } from "@/lib/guest-post/tonightCups";
 import { fetchInterestCountsByPostIds } from "@/lib/interests/postInterestCounts";
@@ -174,6 +175,8 @@ export default function ShopDetailPage() {
   const [postCommentCounts, setPostCommentCounts] = useState<
     Map<string, number>
   >(new Map());
+  const [reelPostId, setReelPostId] = useState<string | null>(null);
+  const [contactedAuthorIds] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
     async function load() {
@@ -591,13 +594,11 @@ export default function ShopDetailPage() {
               </p>
             ) : (
               postsForDisplay.map((post) => (
-                <ShopVibePostItem
+                <ShopGuestPostListItem
                   key={post.id}
                   post={post}
-                  tonightTotalCups={tonightCupTotals.get(post.id) ?? null}
-                  interestCount={postInterestCounts.get(post.id) ?? 0}
-                  commentCount={postCommentCounts.get(post.id) ?? 0}
-                  userLocation={userLocation}
+                  shopName={enrichedShop?.name ?? "お店"}
+                  onSelect={() => setReelPostId(post.id)}
                 />
               ))
             )}
@@ -628,6 +629,26 @@ export default function ShopDetailPage() {
           </a>
         </section>
       </div>
+
+      {reelPostId && postsForDisplay.length > 0 ? (
+        <ShopPostReelOverlay
+          posts={postsForDisplay}
+          startPostId={reelPostId}
+          tonightCupTotals={tonightCupTotals}
+          contactCounts={new Map()}
+          commentCounts={postCommentCounts}
+          contactedAuthorIds={contactedAuthorIds}
+          userLocation={userLocation}
+          viewerCanContact={isRegisteredUser(user)}
+          onContactLoginRequired={() =>
+            openAuthPrompt({
+              ...POST_REGISTRATION_PROMPT,
+              returnPath: `/shop/${shopId}`,
+            })
+          }
+          onClose={() => setReelPostId(null)}
+        />
+      ) : null}
     </GuestLayout>
   );
 }

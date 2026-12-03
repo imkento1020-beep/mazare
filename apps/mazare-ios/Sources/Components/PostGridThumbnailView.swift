@@ -4,28 +4,46 @@ import SwiftUI
 struct PostGridThumbnailView: View {
     let post: VibePost
 
+    private func shopFallbackURL() -> URL? {
+        for raw in [post.shops?.cachedPhotoURL, post.shops?.coverImage].compactMap({ $0 }) {
+            let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard t.hasPrefix("http://") || t.hasPrefix("https://"),
+                  let url = URL(string: t) else { continue }
+            return url
+        }
+        return nil
+    }
+
     var body: some View {
         let preview = PostMediaResolver.gridPreview(post: post)
         let full = PostMediaResolver.resolve(post: post)
+        let shopFallback = shopFallbackURL()
         Color.clear
             .aspectRatio(1, contentMode: .fit)
             .overlay {
                 ZStack {
                     switch preview {
                     case .image(let previewURL):
-                        let fallback: URL? = {
+                        let fullImage: URL? = {
                             if case .image(let u) = full, u != previewURL { return u }
                             return nil
                         }()
+                        let fallback = fullImage ?? shopFallback
                         RemoteFillImage(url: previewURL, fallbackURL: fallback)
                     case .video(let url):
                         if let poster = StorageMediaUrls.videoPosterURL(videoURLString: url.absoluteString) {
-                            RemoteFillImage(url: poster, fallbackURL: nil)
+                            RemoteFillImage(url: poster, fallbackURL: shopFallback)
+                        } else if let shopFallback {
+                            RemoteFillImage(url: shopFallback, fallbackURL: nil)
                         } else {
                             placeholder
                         }
                     case .none:
-                        placeholder
+                        if let shopFallback {
+                            RemoteFillImage(url: shopFallback, fallbackURL: nil)
+                        } else {
+                            placeholder
+                        }
                     }
                     if case .video = full {
                         Image(systemName: "play.fill")

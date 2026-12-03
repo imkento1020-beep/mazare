@@ -9,6 +9,10 @@ import {
 import { fetchShopByIdFromDb } from "@/lib/home/shops";
 import { attachAuthorDisplayNames } from "@/lib/profile/publicProfile";
 import { parseNightOutFromRow } from "@/lib/guest-post/nightOut";
+import { vibePostMazaruFieldsFromRow } from "@/lib/guest-post/mazaruSettings";
+
+const SHOP_POST_SELECT =
+  "id, shop_id, comment, moods, images, posted_at, is_guest_post, hashtags, media_type, video_url, author_id, stop_number, visit_order, drink_name, drink_cups, drink_count, party_size, audience, mazaru_mode, mazaru_details, author_merge_attitude, author_vibe_scale";
 
 export async function fetchShopById(id: string): Promise<{
   data: Shop | null;
@@ -23,9 +27,7 @@ export async function fetchShopPosts(shopId: string): Promise<{
 }> {
   const { data, error } = await supabase
     .from("vibe_posts")
-    .select(
-      "id, shop_id, comment, moods, images, posted_at, is_guest_post, hashtags, media_type, video_url, author_id, stop_number, visit_order, drink_name, drink_cups, drink_count, party_size",
-    )
+    .select(SHOP_POST_SELECT)
     .eq("shop_id", shopId)
     .lte("posted_at", new Date().toISOString())
     .order("posted_at", { ascending: false });
@@ -44,13 +46,16 @@ export async function fetchShopPosts(shopId: string): Promise<{
         is_guest_post: post.is_guest_post ?? true,
         hashtags: Array.isArray(post.hashtags) ? post.hashtags.map(String) : [],
         media_type:
-          post.media_type === "image" || post.media_type === "video"
+          post.media_type === "image" ||
+          post.media_type === "video" ||
+          post.media_type === "mixed"
             ? post.media_type
             : null,
         video_url: typeof post.video_url === "string" ? post.video_url : null,
         author_id: typeof post.author_id === "string" ? post.author_id : null,
         shops: null,
         ...parseNightOutFromRow(post as Record<string, unknown>),
+        ...vibePostMazaruFieldsFromRow(post as Record<string, unknown>),
       })),
     ),
   );
@@ -73,19 +78,19 @@ function mapShopPostRows(
       is_guest_post: Boolean(post.is_guest_post),
       hashtags: Array.isArray(post.hashtags) ? post.hashtags.map(String) : [],
       media_type:
-        post.media_type === "image" || post.media_type === "video"
+        post.media_type === "image" ||
+        post.media_type === "video" ||
+        post.media_type === "mixed"
           ? post.media_type
           : null,
       video_url: typeof post.video_url === "string" ? post.video_url : null,
       author_id: typeof post.author_id === "string" ? post.author_id : null,
       shops: null,
       ...parseNightOutFromRow(post),
+      ...vibePostMazaruFieldsFromRow(post as Record<string, unknown>),
     })),
   ) as VibePost[];
 }
-
-const SHOP_POST_SELECT =
-  "id, shop_id, comment, moods, images, posted_at, is_guest_post, hashtags, media_type, video_url, author_id, stop_number, visit_order, drink_name, drink_cups, drink_count, party_size";
 
 /** 今夜以外も含む店舗のゲスト投稿一覧 */
 export async function fetchShopPostsAll(shopId: string): Promise<{
