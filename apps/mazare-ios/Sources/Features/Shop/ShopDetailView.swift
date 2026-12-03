@@ -81,6 +81,7 @@ final class ShopDetailViewModel: ObservableObject {
 struct ShopDetailView: View {
     @EnvironmentObject private var appState: AppState
     @StateObject private var model: ShopDetailViewModel
+    @State private var reelPresentation: VibePostReelPresentation?
 
     init(shopId: String, sourceVibePostId: String? = nil) {
         _model = StateObject(wrappedValue: ShopDetailViewModel(shopId: shopId, sourceVibePostId: sourceVibePostId))
@@ -100,6 +101,9 @@ struct ShopDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { await model.load(userId: appState.userId) }
         .refreshable { await model.load(userId: appState.userId) }
+        .fullScreenCover(item: $reelPresentation) { presentation in
+            VibePostReelViewer(posts: presentation.posts, startPostId: presentation.startPostId)
+        }
     }
 
     @ViewBuilder
@@ -175,7 +179,12 @@ struct ShopDetailView: View {
                 .foregroundStyle(MazareTheme.muted)
         } else {
             ForEach(model.displayedPosts) { post in
-                PostListCard(post: post)
+                PostListCard(post: post) {
+                    reelPresentation = VibePostReelPresentation(
+                        posts: model.displayedPosts,
+                        startPostId: post.id
+                    )
+                }
             }
         }
         if let error = model.error {

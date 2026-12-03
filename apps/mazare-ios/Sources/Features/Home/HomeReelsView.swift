@@ -25,17 +25,14 @@ struct HomeReelsView: View {
     @StateObject private var social = HomeFeedSocialState()
 
     var body: some View {
-        NavigationStack {
-            homeContent
-                .toolbar {
-                    if appState.isRegisteredUser {
-                        ToolbarItem(placement: .topBarTrailing) {
-                            NotificationInboxToolbarButton()
-                        }
-                    }
+        homeContent
+            .overlay(alignment: .topTrailing) {
+                if appState.isRegisteredUser {
+                    NotificationInboxToolbarButton()
+                        .padding(.trailing, 14)
+                        .safeAreaPadding(.top, 6)
                 }
-                .toolbarBackground(.hidden, for: .navigationBar)
-        }
+            }
     }
 
     @ViewBuilder

@@ -10,7 +10,6 @@
 		05DCC37D47BC642875EB5575 /* ShopRowCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD7A9CD306E41E4E91568B06 /* ShopRowCard.swift */; };
 		07014C814A4CA5B4F9A1FD65 /* PostMediaCarouselView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9314AA6DD30D3203C60E1958 /* PostMediaCarouselView.swift */; };
 		0778681BB62DBE4A441A7F60 /* MazareAPIConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C0C5D5DCD98EA3C091C5918 /* MazareAPIConfig.swift */; };
-		092F725B8747A6FA319BF912 /* MazareSecrets.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7CE83961AB7512BB5CA4AAB9 /* MazareSecrets.plist */; };
 		0E1FBBE843AD419DCA8A3461 /* MyPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 263C1CC4A3B3330EF3AC833F /* MyPageView.swift */; };
 		0F769B02CF5115CB7CF70C90 /* SupabaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2D0BA01950DBE1773C61F55 /* SupabaseService.swift */; };
 		10DCDD47FE48F60B450E28E5 /* VisitedShopsSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70C397249473F7F921839DF8 /* VisitedShopsSheetView.swift */; };
@@ -48,7 +47,6 @@
 		615301C51B7C9754513E706B /* CheckinRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89327C81831FE6697FA266F3 /* CheckinRepository.swift */; };
 		69E1EC0D01A6EFFCA8E5F74C /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30F20F2FDC7367D7810597F2 /* LocationService.swift */; };
 		6A7D2AFA2F9627684D2E82F1 /* ContactModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D008DCFF200017C3A96C514 /* ContactModels.swift */; };
-		6B0C91F687FD7E3FA7D694CF /* mazare-logo.png in Resources */ = {isa = PBXBuildFile; fileRef = 7D73B9A2F8B23CC40C5BF34C /* mazare-logo.png */; };
 		72548E3465697B7F58B74FEE /* DrinkBuddyProfileActionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E50859F35982B9681319FA /* DrinkBuddyProfileActionView.swift */; };
 		72A8AE2D1A0B14BB80F7480D /* AccountDrinkProfileSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B866964D9A791117B58F5279 /* AccountDrinkProfileSectionView.swift */; };
 		757427749810EFBA285584BB /* RemoteMediaViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E40A7F919239CADCE5822F8 /* RemoteMediaViews.swift */; };
@@ -105,7 +103,6 @@
 		08814586BE355E671C0E5D85 /* VibePostCommentSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VibePostCommentSheetView.swift; sourceTree = "<group>"; };
 		0EBFE7F6902F6E7A6250404F /* Shop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shop.swift; sourceTree = "<group>"; };
 		123B065DFE9F28201B7A1798 /* ImageThumbGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageThumbGenerator.swift; sourceTree = "<group>"; };
-		1260580917E2BE2CA6B240D2 /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
 		18D17499A8B4D7782BE86CE5 /* PostComposeProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostComposeProgressView.swift; sourceTree = "<group>"; };
 		1C0C5D5DCD98EA3C091C5918 /* MazareAPIConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MazareAPIConfig.swift; sourceTree = "<group>"; };
 		225FBEB36145018632C0F529 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
@@ -145,9 +142,7 @@
 		78670C755B4911CB8F214318 /* PostGridThumbnailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostGridThumbnailView.swift; sourceTree = "<group>"; };
 		7A2C6A372B395DF65219D3C2 /* PostContactLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostContactLogic.swift; sourceTree = "<group>"; };
 		7B6F4B3F88090AAFB39A4ED7 /* StorageMediaUrls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageMediaUrls.swift; sourceTree = "<group>"; };
-		7CE83961AB7512BB5CA4AAB9 /* MazareSecrets.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = MazareSecrets.plist; sourceTree = "<group>"; };
 		7D008DCFF200017C3A96C514 /* ContactModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactModels.swift; sourceTree = "<group>"; };
-		7D73B9A2F8B23CC40C5BF34C /* mazare-logo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "mazare-logo.png"; sourceTree = "<group>"; };
 		808DDD7857B33A5ABC3D7DC2 /* InterestRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterestRepository.swift; sourceTree = "<group>"; };
 		844146FE69F7B49561729C12 /* MapExploreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapExploreView.swift; sourceTree = "<group>"; };
 		856A77A3A3F58E9E97A3BCB5 /* PostAudienceFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostAudienceFilter.swift; sourceTree = "<group>"; };
@@ -189,7 +184,7 @@
 		F39EC0485582D76EF4B5B151 /* PostMazaruSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostMazaruSettings.swift; sourceTree = "<group>"; };
 		F73EAED9DAE3A618259EA1DE /* DrinkLogStatsLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrinkLogStatsLogic.swift; sourceTree = "<group>"; };
 		FEC45EA05A960078D1AB70F1 /* SearchExploreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchExploreView.swift; sourceTree = "<group>"; };
-		"TEMP_48ABC809-3F16-4181-BBCA-AA8FF0628E54" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		"TEMP_B643F5A1-8BCB-4BF1-A06A-B8C0CF6E2D87" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -204,16 +199,6 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		0FDF2860016374F08C1E372B /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-				1260580917E2BE2CA6B240D2 /* .gitkeep */,
-				7D73B9A2F8B23CC40C5BF34C /* mazare-logo.png */,
-				7CE83961AB7512BB5CA4AAB9 /* MazareSecrets.plist */,
-			);
-			path = Resources;
-			sourceTree = "<group>";
-		};
 		1AA33678D41BAACD199D4B0E /* Auth */ = {
 			isa = PBXGroup;
 			children = (
@@ -421,7 +406,6 @@
 		CE2866A86B8CE8125B9BD1FF = {
 			isa = PBXGroup;
 			children = (
-				0FDF2860016374F08C1E372B /* Resources */,
 				B471E4EB1AD1C61E900CC2FF /* Sources */,
 				F0CBEF542FD07ECDBAD2EA64 /* Products */,
 			);
@@ -476,10 +460,10 @@
 			path = MyPage;
 			sourceTree = "<group>";
 		};
-		"TEMP_16DF0737-0A31-4732-9C99-45B5ABC0187F" /* mazare-ios */ = {
+		"TEMP_29BD57B8-8C7D-4B08-AC97-EF9E4A353479" /* mazare-ios */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_48ABC809-3F16-4181-BBCA-AA8FF0628E54" /* Config.xcconfig */,
+				"TEMP_B643F5A1-8BCB-4BF1-A06A-B8C0CF6E2D87" /* Config.xcconfig */,
 			);
 			path = "mazare-ios";
 			sourceTree = "<group>";
@@ -492,7 +476,6 @@
 			buildConfigurationList = BFD42125EEA6AEA4E7A2C43A /* Build configuration list for PBXNativeTarget "mazare" */;
 			buildPhases = (
 				E6769663766CFED2F777211C /* Sources */,
-				1D6BE0AFCBA7A17E12C9194E /* Resources */,
 				6E5B607F219B45869331C63F /* Frameworks */,
 			);
 			buildRules = (
@@ -543,18 +526,6 @@
 			);
 		};
 /* End PBXProject section */
-
-/* Begin PBXResourcesBuildPhase section */
-		1D6BE0AFCBA7A17E12C9194E /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				092F725B8747A6FA319BF912 /* MazareSecrets.plist in Resources */,
-				6B0C91F687FD7E3FA7D694CF /* mazare-logo.png in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		E6769663766CFED2F777211C /* Sources */ = {
@@ -655,7 +626,7 @@
 /* Begin XCBuildConfiguration section */
 		1A7F6817837D20B045C9BE50 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_48ABC809-3F16-4181-BBCA-AA8FF0628E54" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_B643F5A1-8BCB-4BF1-A06A-B8C0CF6E2D87" /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -724,7 +695,7 @@
 		};
 		33780C5B8AF3E59561C9B58D /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_48ABC809-3F16-4181-BBCA-AA8FF0628E54" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_B643F5A1-8BCB-4BF1-A06A-B8C0CF6E2D87" /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
@@ -750,7 +721,7 @@
 		};
 		F8242E22DFA63D102B264DE9 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_48ABC809-3F16-4181-BBCA-AA8FF0628E54" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_B643F5A1-8BCB-4BF1-A06A-B8C0CF6E2D87" /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
@@ -776,7 +747,7 @@
 		};
 		FCAC601096168E0F3C67E013 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_48ABC809-3F16-4181-BBCA-AA8FF0628E54" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_B643F5A1-8BCB-4BF1-A06A-B8C0CF6E2D87" /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;

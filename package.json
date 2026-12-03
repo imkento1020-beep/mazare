@@ -16,7 +16,8 @@
     "cap:copy": "cap copy",
     "ios:config": "bash scripts/prepare-ios-config.sh",
     "ios:gen": "xcodegen generate --spec apps/mazare-ios/project.yml",
-    "ios:prepare": "bash scripts/prepare-ios-config.sh && xcodegen generate --spec apps/mazare-ios/project.yml"
+    "ios:prepare": "bash scripts/prepare-ios-config.sh && xcodegen generate --spec apps/mazare-ios/project.yml",
+    "icons:sync": "bash scripts/sync-app-icons.sh"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.2",

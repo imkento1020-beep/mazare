@@ -50,20 +50,38 @@ final class ShopRepository {
         return nil
     }
 
-    private func fetchGuestPostsRaw(shopId: String, limit: Int = 60) async throws -> [VibePost] {
-        let select = """
-        id, shop_id, comment, moods, images, video_url, posted_at, hashtags, media_type, is_guest_post, author_id
+    private let guestPostSelectVariants = [
         """
-        return try await client
-            .from("vibe_posts")
-            .select(select)
-            .eq("shop_id", value: shopId)
-            .eq("is_guest_post", value: true)
-            .lte("posted_at", value: ISO8601DateFormatter().string(from: Date()))
-            .order("posted_at", ascending: false)
-            .limit(limit)
-            .execute()
-            .value
+        id, shop_id, comment, moods, images, video_url, posted_at, hashtags, media_type, is_guest_post, author_id,
+        stop_number, visit_order, drink_name, drink_cups, party_size, audience,
+        mazaru_mode, mazaru_details, author_merge_attitude, author_vibe_scale,
+        shops ( id, name, address, genre, open_hours, latitude, longitude, nearest_station, cached_photo_url, cover_image )
+        """,
+        """
+        id, shop_id, comment, moods, images, video_url, posted_at, hashtags, media_type, is_guest_post, author_id,
+        shops ( id, name, cached_photo_url, cover_image )
+        """,
+    ]
+
+    private func fetchGuestPostsRaw(shopId: String, limit: Int = 60) async throws -> [VibePost] {
+        var last: Error?
+        for select in guestPostSelectVariants {
+            do {
+                return try await client
+                    .from("vibe_posts")
+                    .select(select)
+                    .eq("shop_id", value: shopId)
+                    .eq("is_guest_post", value: true)
+                    .lte("posted_at", value: ISO8601DateFormatter().string(from: Date()))
+                    .order("posted_at", ascending: false)
+                    .limit(limit)
+                    .execute()
+                    .value
+            } catch {
+                last = error
+            }
+        }
+        throw last ?? URLError(.cannotLoadFromNetwork)
     }
 
     func fetchShopPostsTonight(shopId: String, limit: Int = 30) async throws -> [VibePost] {

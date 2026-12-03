@@ -34,6 +34,7 @@ targets:
     platform: iOS
     sources:
       - path: Sources
+    resources:
       - path: Resources
     settings:
       base:
