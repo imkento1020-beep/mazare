@@ -9,6 +9,11 @@ import {
   resolvePostAuthorSocialContext,
 } from "@/lib/profile/tonightSocialContext";
 import { supabase } from "@/lib/supabase";
+import {
+  type PostMazaruDetailFilters,
+  postMatchesMazaruDetailFilters,
+  resolvePostMergeAttitudeForSearch,
+} from "@/lib/search/postMazaruSearchFilters";
 
 export type PostSearchRow = VibePost & {
   author_merge_attitude: MergeAttitude | null;
@@ -86,6 +91,7 @@ export function filterPostSearchRows(
     mergeAttitudes: Set<MergeAttitude>;
     vibeScales: Set<VibeScale>;
     partySize: PartySizeFilter;
+    mazaruDetails?: PostMazaruDetailFilters;
   },
 ): PostSearchRow[] {
   const q = filters.search.trim().toLowerCase();
@@ -111,8 +117,15 @@ export function filterPostSearchRows(
     }
 
     if (filters.mergeAttitudes.size > 0) {
-      const merge = post.author_merge_attitude;
+      const merge = resolvePostMergeAttitudeForSearch(post);
       if (!merge || !filters.mergeAttitudes.has(merge)) return false;
+    }
+
+    if (
+      filters.mazaruDetails &&
+      !postMatchesMazaruDetailFilters(post, filters.mazaruDetails)
+    ) {
+      return false;
     }
 
     if (filters.vibeScales.size > 0) {

@@ -48,6 +48,20 @@ import SearchFilterSheet, {
   SearchFilterChip,
   SearchFilterGroup,
 } from "@/components/search/SearchFilterSheet";
+import {
+  GENDER_MIX_OPTIONS,
+  MERGE_MEETUP_OPTIONS,
+  MERGE_MOOD_OPTIONS,
+  type GenderMix,
+  type MergeMeetup,
+  type MergeMood,
+} from "@/lib/guest-post/mazaruSettings";
+import {
+  defaultPostMazaruDetailFilters,
+  MERGE_MAX_HEADCOUNT_FILTER_OPTIONS,
+  type MergeMaxHeadcountFilter,
+  type PostMazaruDetailFilters,
+} from "@/lib/search/postMazaruSearchFilters";
 
 export default function SearchPageClient() {
   const searchParams = useSearchParams();
@@ -67,6 +81,9 @@ export default function SearchPageClient() {
   );
   const [vibeFilters, setVibeFilters] = useState<Set<VibeScale>>(new Set());
   const [partySize, setPartySize] = useState<PartySizeFilter>("any");
+  const [mazaruDetails, setMazaruDetails] = useState<PostMazaruDetailFilters>(
+    defaultPostMazaruDetailFilters,
+  );
   const [interestCounts, setInterestCounts] = useState<Map<string, number>>(
     new Map(),
   );
@@ -132,8 +149,9 @@ export default function SearchPageClient() {
         mergeAttitudes: mergeFilters,
         vibeScales: vibeFilters,
         partySize,
+        mazaruDetails,
       }),
-    [postRows, search, areas, mergeFilters, vibeFilters, partySize],
+    [postRows, search, areas, mergeFilters, vibeFilters, partySize, mazaruDetails],
   );
 
   const tonightCupTotals = useMemo(
@@ -191,6 +209,37 @@ export default function SearchPageClient() {
       else next.add(id);
       return next;
     });
+  }
+
+  function toggleMazaruMood(id: MergeMood) {
+    setMazaruDetails((prev) => {
+      const next = new Set(prev.mergeMoods);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return { ...prev, mergeMoods: next };
+    });
+  }
+
+  function toggleMazaruMeetup(id: MergeMeetup) {
+    setMazaruDetails((prev) => {
+      const next = new Set(prev.mergeMeetups);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return { ...prev, mergeMeetups: next };
+    });
+  }
+
+  function toggleMazaruGenderMix(id: GenderMix) {
+    setMazaruDetails((prev) => {
+      const next = new Set(prev.mergeGenderMix);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return { ...prev, mergeGenderMix: next };
+    });
+  }
+
+  function setMergeMaxHeadcountFilter(id: MergeMaxHeadcountFilter) {
+    setMazaruDetails((prev) => ({ ...prev, mergeMaxHeadcount: id }));
   }
 
   if (loading) {
@@ -252,7 +301,67 @@ export default function SearchPageClient() {
         )}
 
         {mode === "posts" && (
-          <SearchFilterSheet>
+          <SearchFilterSheet title="今夜の気分で絞り込み">
+            <SearchFilterGroup label="合流ステータス">
+              {MERGE_ATTITUDES.map((m) => (
+                <SearchFilterChip
+                  key={m.id}
+                  active={mergeFilters.has(m.id)}
+                  accent="green"
+                  onClick={() => toggleMergeFilter(m.id)}
+                >
+                  {m.label}
+                </SearchFilterChip>
+              ))}
+            </SearchFilterGroup>
+            <SearchFilterGroup label="今夜の飲みの気分">
+              {MERGE_MOOD_OPTIONS.map((opt) => (
+                <SearchFilterChip
+                  key={opt.id}
+                  active={mazaruDetails.mergeMoods.has(opt.id)}
+                  accent="green"
+                  onClick={() => toggleMazaruMood(opt.id)}
+                >
+                  {opt.label}
+                </SearchFilterChip>
+              ))}
+            </SearchFilterGroup>
+            <SearchFilterGroup label="どこで合流？">
+              {MERGE_MEETUP_OPTIONS.map((opt) => (
+                <SearchFilterChip
+                  key={opt.id}
+                  active={mazaruDetails.mergeMeetups.has(opt.id)}
+                  accent="green"
+                  onClick={() => toggleMazaruMeetup(opt.id)}
+                >
+                  {opt.label}
+                </SearchFilterChip>
+              ))}
+            </SearchFilterGroup>
+            <SearchFilterGroup label="合流後の最大人数">
+              {MERGE_MAX_HEADCOUNT_FILTER_OPTIONS.map((opt) => (
+                <SearchFilterChip
+                  key={opt.id}
+                  active={mazaruDetails.mergeMaxHeadcount === opt.id}
+                  accent="green"
+                  onClick={() => setMergeMaxHeadcountFilter(opt.id)}
+                >
+                  {opt.label}
+                </SearchFilterChip>
+              ))}
+            </SearchFilterGroup>
+            <SearchFilterGroup label="求める人数（男女）">
+              {GENDER_MIX_OPTIONS.filter((o) => o.id !== "not_say").map((opt) => (
+                <SearchFilterChip
+                  key={opt.id}
+                  active={mazaruDetails.mergeGenderMix.has(opt.id)}
+                  accent="green"
+                  onClick={() => toggleMazaruGenderMix(opt.id)}
+                >
+                  {opt.label}
+                </SearchFilterChip>
+              ))}
+            </SearchFilterGroup>
             <SearchFilterGroup label="今の人数">
               {(
                 [
@@ -269,18 +378,6 @@ export default function SearchPageClient() {
                   onClick={() => setPartySize(id)}
                 >
                   {label}
-                </SearchFilterChip>
-              ))}
-            </SearchFilterGroup>
-            <SearchFilterGroup label="マザる（合流OK）">
-              {MERGE_ATTITUDES.map((m) => (
-                <SearchFilterChip
-                  key={m.id}
-                  active={mergeFilters.has(m.id)}
-                  accent="green"
-                  onClick={() => toggleMergeFilter(m.id)}
-                >
-                  {m.label}
                 </SearchFilterChip>
               ))}
             </SearchFilterGroup>
