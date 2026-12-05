@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo } from "react";
+import LandingHomeLink from "@/components/landing/LandingHomeLink";
 import GuestPostFeedCard from "@/components/posts/GuestPostFeedCard";
 import type { LandingGuestFeedItem } from "@/lib/landing/fetchLandingGuestFeed";
 import type { Shop } from "@/lib/home/types";
@@ -47,12 +47,9 @@ export default function LandingLiveFeed({
               今夜のmazare
             </h2>
           </div>
-          <Link
-            href="/home"
-            className="shrink-0 text-sm font-semibold text-[#9994a8] hover:text-[#eeeaf4]"
-          >
+          <LandingHomeLink className="shrink-0 text-sm font-semibold text-[#9994a8] hover:text-[#eeeaf4]">
             もっと見る →
-          </Link>
+          </LandingHomeLink>
         </div>
 
         <div className="scrollbar-hidden -mx-4 flex items-start gap-3 overflow-x-auto px-4 pb-1 snap-x snap-mandatory sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 xl:grid-cols-4 lg:gap-4">

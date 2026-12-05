@@ -52,7 +52,7 @@ export function resolvePostMedia(
       mode: "video",
       isVideo: true,
       videoUrl,
-      images: [],
+      images,
       hasMedia: true,
     };
   }

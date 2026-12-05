@@ -4,8 +4,18 @@ function normalizeSupabaseUrl(url: string) {
   return url.replace(/\/rest\/v1\/?$/, "").replace(/\/$/, "");
 }
 
-const supabaseUrl = normalizeSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL!);
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+const supabaseUrlRaw = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "";
+const supabaseAnonKeyRaw = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ?? "";
+
+export const isSupabaseConfigured =
+  supabaseUrlRaw.length > 0 && supabaseAnonKeyRaw.length > 0;
+
+const supabaseUrl = isSupabaseConfigured
+  ? normalizeSupabaseUrl(supabaseUrlRaw)
+  : "https://127.0.0.1:54321";
+const supabaseAnonKey = isSupabaseConfigured
+  ? supabaseAnonKeyRaw
+  : "supabase-anon-key-not-configured";
 
 const globalForSupabase = globalThis as typeof globalThis & {
   supabase?: SupabaseClient;

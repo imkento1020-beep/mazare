@@ -1,7 +1,28 @@
 import AVFoundation
 import SwiftUI
 
+enum VideoPosterDisplayCache {
+    private static let cache = NSCache<NSString, UIImage>()
+
+    static func image(forKey key: String) -> UIImage? {
+        cache.object(forKey: key as NSString)
+    }
+
+    static func store(_ image: UIImage, forKey key: String) {
+        cache.setObject(image, forKey: key as NSString)
+    }
+}
+
 enum RemoteImageLoader {
+    static func loadFirst(from urls: [URL]) async -> UIImage? {
+        for url in urls {
+            if let image = await load(from: url, fallback: nil) {
+                return image
+            }
+        }
+        return nil
+    }
+
     static func load(from url: URL, fallback: URL? = nil) async -> UIImage? {
         var request = URLRequest(url: url)
         request.cachePolicy = .returnCacheDataElseLoad
@@ -17,6 +38,42 @@ enum RemoteImageLoader {
         } catch {
             guard let fallback, fallback != url else { return nil }
             return await load(from: fallback, fallback: nil)
+        }
+    }
+}
+
+/// 保存ポスターが無い動画向け: リモート動画から 1 フレームを生成（メモリキャッシュ）
+struct RemoteVideoFrameFillImage: View {
+    let videoURL: URL
+    @State private var image: UIImage?
+    @State private var failed = false
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else if failed {
+                MazareTheme.card
+            } else {
+                ProgressView().tint(MazareTheme.accent)
+            }
+        }
+        .task(id: videoURL) {
+            failed = false
+            image = nil
+            let key = videoURL.absoluteString
+            if let cached = VideoPosterDisplayCache.image(forKey: key) {
+                image = cached
+                return
+            }
+            if let generated = await ImageThumbGenerator.posterUIImage(fromVideoURL: videoURL) {
+                VideoPosterDisplayCache.store(generated, forKey: key)
+                image = generated
+            } else {
+                failed = true
+            }
         }
     }
 }

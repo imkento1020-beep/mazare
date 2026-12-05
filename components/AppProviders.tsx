@@ -23,7 +23,7 @@ export default function AppProviders({
       swUrl="/serwist/sw.js"
       disable={nativeShell}
       register={!nativeShell}
-      cacheOnNavigation={!nativeShell}
+      cacheOnNavigation={false}
       reloadOnOnline={!nativeShell}
     >
       <NativeAppProvider>

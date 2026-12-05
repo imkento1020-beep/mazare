@@ -4,48 +4,20 @@ import SwiftUI
 struct PostGridThumbnailView: View {
     let post: VibePost
 
-    private func shopFallbackURL() -> URL? {
-        for raw in [post.shops?.cachedPhotoURL, post.shops?.coverImage].compactMap({ $0 }) {
-            let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard t.hasPrefix("http://") || t.hasPrefix("https://"),
-                  let url = URL(string: t) else { continue }
-            return url
-        }
-        return nil
-    }
-
     var body: some View {
-        let preview = PostMediaResolver.gridPreview(post: post)
-        let full = PostMediaResolver.resolve(post: post)
-        let shopFallback = shopFallbackURL()
+        let imageURLs = PostMediaResolver.gridThumbnailImageURLs(post: post)
+        let videoURL = PostMediaResolver.primaryVideoURL(post: post)
+        let showPlay = videoURL != nil
+
         Color.clear
             .aspectRatio(1, contentMode: .fit)
             .overlay {
                 ZStack {
-                    switch preview {
-                    case .image(let previewURL):
-                        let fullImage: URL? = {
-                            if case .image(let u) = full, u != previewURL { return u }
-                            return nil
-                        }()
-                        let fallback = fullImage ?? shopFallback
-                        RemoteFillImage(url: previewURL, fallbackURL: fallback)
-                    case .video(let url):
-                        if let poster = StorageMediaUrls.videoPosterURL(videoURLString: url.absoluteString) {
-                            RemoteFillImage(url: poster, fallbackURL: shopFallback)
-                        } else if let shopFallback {
-                            RemoteFillImage(url: shopFallback, fallbackURL: nil)
-                        } else {
-                            placeholder
-                        }
-                    case .none:
-                        if let shopFallback {
-                            RemoteFillImage(url: shopFallback, fallbackURL: nil)
-                        } else {
-                            placeholder
-                        }
-                    }
-                    if case .video = full {
+                    PostGridThumbnailImageLayer(
+                        imageURLs: imageURLs,
+                        videoFallbackURL: videoURL
+                    )
+                    if showPlay {
                         Image(systemName: "play.fill")
                             .font(.caption2)
                             .foregroundStyle(.white)
@@ -60,23 +32,50 @@ struct PostGridThumbnailView: View {
             }
             .clipped()
     }
+}
+
+private struct PostGridThumbnailImageLayer: View {
+    let imageURLs: [URL]
+    let videoFallbackURL: URL?
+
+    @State private var image: UIImage?
+    @State private var imageChainFailed = false
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else if imageChainFailed, let videoFallbackURL {
+                RemoteVideoFrameFillImage(videoURL: videoFallbackURL)
+            } else if imageChainFailed {
+                placeholder
+            } else {
+                ProgressView().tint(MazareTheme.accent)
+            }
+        }
+        .task(id: taskKey) {
+            image = nil
+            imageChainFailed = false
+            if let loaded = await RemoteImageLoader.loadFirst(from: imageURLs) {
+                image = loaded
+            } else {
+                imageChainFailed = true
+            }
+        }
+    }
+
+    private var taskKey: String {
+        (imageURLs.map(\.absoluteString) + [videoFallbackURL?.absoluteString ?? ""]).joined(separator: "|")
+    }
 
     private var placeholder: some View {
         ZStack {
             MazareTheme.background
-            VStack(spacing: 6) {
-                Image(systemName: "wineglass")
-                    .font(.title3)
-                    .foregroundStyle(MazareTheme.accent.opacity(0.6))
-                if let name = post.shops?.name {
-                    Text(name)
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(MazareTheme.muted)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 4)
-                }
-            }
+            Image(systemName: "wineglass")
+                .font(.title3)
+                .foregroundStyle(MazareTheme.accent.opacity(0.6))
         }
     }
 }

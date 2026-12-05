@@ -11,8 +11,41 @@ import { attachAuthorDisplayNames } from "@/lib/profile/publicProfile";
 import { parseNightOutFromRow } from "@/lib/guest-post/nightOut";
 import { vibePostMazaruFieldsFromRow } from "@/lib/guest-post/mazaruSettings";
 
-const SHOP_POST_SELECT =
-  "id, shop_id, comment, moods, images, posted_at, is_guest_post, hashtags, media_type, video_url, author_id, stop_number, visit_order, drink_name, drink_cups, drink_count, party_size, audience, mazaru_mode, mazaru_details, author_merge_attitude, author_vibe_scale";
+const SHOP_POST_SELECT_BASE =
+  "id, shop_id, comment, moods, images, posted_at, is_guest_post, hashtags, media_type, video_url, author_id, stop_number, visit_order, drink_name, drink_cups, drink_count, party_size";
+
+const SHOP_POST_SELECT_VARIANTS = [
+  `${SHOP_POST_SELECT_BASE}, audience, mazaru_mode, mazaru_details, author_merge_attitude, author_vibe_scale`,
+  `${SHOP_POST_SELECT_BASE}, author_merge_attitude, author_vibe_scale`,
+  SHOP_POST_SELECT_BASE,
+];
+
+async function queryShopPostRows(shopId: string, select: string) {
+  return supabase
+    .from("vibe_posts")
+    .select(select)
+    .eq("shop_id", shopId)
+    .lte("posted_at", new Date().toISOString())
+    .order("posted_at", { ascending: false });
+}
+
+async function loadShopPostRows(shopId: string) {
+  let lastError: { message: string } | null = null;
+  for (const select of SHOP_POST_SELECT_VARIANTS) {
+    const result = await queryShopPostRows(shopId, select);
+    if (!result.error) {
+      return {
+        data: (result.data ?? []) as unknown as Record<string, unknown>[],
+        error: null,
+      };
+    }
+    lastError = result.error;
+  }
+  return {
+    data: null,
+    error: lastError?.message ?? "Failed to load shop posts",
+  };
+}
 
 export async function fetchShopById(id: string): Promise<{
   data: Shop | null;
@@ -25,40 +58,10 @@ export async function fetchShopPosts(shopId: string): Promise<{
   data: VibePost[] | null;
   error: string | null;
 }> {
-  const { data, error } = await supabase
-    .from("vibe_posts")
-    .select(SHOP_POST_SELECT)
-    .eq("shop_id", shopId)
-    .lte("posted_at", new Date().toISOString())
-    .order("posted_at", { ascending: false });
+  const { data, error } = await loadShopPostRows(shopId);
+  if (error || !data) return { data: null, error };
 
-  if (error) return { data: null, error: error.message };
-
-  const posts = filterPostsPostedTonight(
-    excludeShopRegistrationPosts(
-      (data ?? []).map((post) => ({
-        id: post.id,
-        shop_id: post.shop_id,
-        comment: post.comment,
-        moods: normalizeMoods(post.moods),
-        images: Array.isArray(post.images) ? post.images.map(String) : [],
-        posted_at: post.posted_at ?? null,
-        is_guest_post: post.is_guest_post ?? true,
-        hashtags: Array.isArray(post.hashtags) ? post.hashtags.map(String) : [],
-        media_type:
-          post.media_type === "image" ||
-          post.media_type === "video" ||
-          post.media_type === "mixed"
-            ? post.media_type
-            : null,
-        video_url: typeof post.video_url === "string" ? post.video_url : null,
-        author_id: typeof post.author_id === "string" ? post.author_id : null,
-        shops: null,
-        ...parseNightOutFromRow(post as Record<string, unknown>),
-        ...vibePostMazaruFieldsFromRow(post as Record<string, unknown>),
-      })),
-    ),
-  );
+  const posts = filterPostsPostedTonight(mapShopPostRows(data));
 
   const withAuthors = await attachAuthorDisplayNames(posts as VibePost[]);
   return { data: withAuthors, error: null };
@@ -97,15 +100,9 @@ export async function fetchShopPostsAll(shopId: string): Promise<{
   data: VibePost[] | null;
   error: string | null;
 }> {
-  const { data, error } = await supabase
-    .from("vibe_posts")
-    .select(SHOP_POST_SELECT)
-    .eq("shop_id", shopId)
-    .lte("posted_at", new Date().toISOString())
-    .order("posted_at", { ascending: false });
-
-  if (error) return { data: null, error: error.message };
-  const posts = mapShopPostRows(data as Record<string, unknown>[]);
+  const { data, error } = await loadShopPostRows(shopId);
+  if (error || !data) return { data: null, error };
+  const posts = mapShopPostRows(data);
   const withAuthors = await attachAuthorDisplayNames(posts);
   return { data: withAuthors, error: null };
 }

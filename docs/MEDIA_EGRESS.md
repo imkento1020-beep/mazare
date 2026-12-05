@@ -23,7 +23,7 @@ Supabase Storage の **Cached Egress** は、同じオブジェクトを何度�
 
 ## 既存投稿（サムネなし）
 
-`GridMediaPreview` / iOS は **画像だけ** 本体 URL にフォールバックします。**動画はフォールバックしません**（プレースホルダー表示）。必要なら一度だけバックフィルでサムネを生成してください（バックフィル実行中も egress は発生します）。
+`GridMediaPreview` / iOS は サムネ・ポスター → 本体画像 → 店舗画像の順で試し、まだ無い場合は **動画 URL から 1 フレームを生成**して表示します（クライアント側キャッシュあり）。Storage に `-video-poster.jpg` を永続化したい場合は `node --env-file=.env.local scripts/backfill-video-posters.mjs`（ffmpeg 必須）を一度実行してください。
 
 ## 運用メモ
 
