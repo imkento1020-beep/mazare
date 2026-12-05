@@ -17,6 +17,11 @@ type MergeContextDetailSheetProps = {
   mazaru: Pick<PostMazaruSettings, "mode" | "details">;
   social: TonightSocialContext;
   partySize: number | null | undefined;
+  /** 合流OKの投稿で、視聴者が連絡可能なとき */
+  showContactButton?: boolean;
+  contacted?: boolean;
+  contactLoading?: boolean;
+  onContact?: () => void;
 };
 
 function DetailBlock({
@@ -71,9 +76,21 @@ export default function MergeContextDetailSheet({
   mazaru,
   social,
   partySize,
+  showContactButton = false,
+  contacted = false,
+  contactLoading = false,
+  onContact,
 }: MergeContextDetailSheetProps) {
   const mazaruRows =
     mazaru.mode === "mazaru" ? buildMazaruDetailRows(mazaru.details) : [];
+  const mergeOpen =
+    mazaru.mode === "mazaru" || social.mergeAttitude === "open";
+  const showContactCta = mergeOpen && showContactButton;
+
+  function handleContactClick() {
+    onClose();
+    onContact?.();
+  }
 
   return (
     <PostComposeSheet
@@ -117,13 +134,28 @@ export default function MergeContextDetailSheet({
           </DetailBlock>
         ) : null}
 
-        {(mazaru.mode === "mazaru" || social.mergeAttitude === "open") ? (
+        {mergeOpen ? (
           <p className="text-xs leading-relaxed text-[#9994a8]">
             <span className="font-bold text-[#eeeaf4]">{authorName}</span>
             さんと合流したい場合、「連絡する」ボタンからメッセージを送れます。
             <span className="font-bold text-[#eeeaf4]">{authorName}</span>
             さんがあなたからのメッセージを承認した場合、連絡ができるようになります。
           </p>
+        ) : null}
+
+        {showContactCta ? (
+          <button
+            type="button"
+            disabled={contactLoading || contacted}
+            onClick={handleContactClick}
+            className="mt-4 w-full rounded-[14px] bg-[#00e87a] py-3.5 text-sm font-black text-[#080810] transition active:scale-[0.99] disabled:opacity-50"
+          >
+            {contacted
+              ? "連絡済み"
+              : contactLoading
+                ? "送信中…"
+                : "連絡する"}
+          </button>
         ) : null}
       </div>
     </PostComposeSheet>

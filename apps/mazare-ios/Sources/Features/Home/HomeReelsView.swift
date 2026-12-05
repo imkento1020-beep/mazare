@@ -250,7 +250,13 @@ struct HomeReelPage: View {
                 }
             }
 
-            PostMergeContextChip(post: post)
+            PostMergeContextChip(
+                post: post,
+                contactAllowed: contactAllowed,
+                contacted: contacted,
+                contactBusy: contactBusy,
+                onContact: presentContactSheet
+            )
 
             if let party = post.partySize, party >= 1 {
                 Text("\(party)人で飲み中")
@@ -338,21 +344,25 @@ struct HomeReelPage: View {
         }
     }
 
+    private func presentContactSheet() {
+        if !appState.isRegisteredUser {
+            contactError = ContactError.requiresRegistration.localizedDescription
+            return
+        }
+        if contacted {
+            contactError = ContactError.alreadyContacted.localizedDescription
+            return
+        }
+        if post.authorId == appState.userId {
+            contactError = ContactError.cannotContactSelf.localizedDescription
+            return
+        }
+        contactOpen = true
+    }
+
     private var contactButton: some View {
         Button {
-            if !appState.isRegisteredUser {
-                contactError = ContactError.requiresRegistration.localizedDescription
-                return
-            }
-            if contacted {
-                contactError = ContactError.alreadyContacted.localizedDescription
-                return
-            }
-            if post.authorId == appState.userId {
-                contactError = ContactError.cannotContactSelf.localizedDescription
-                return
-            }
-            contactOpen = true
+            presentContactSheet()
         } label: {
             ReelsSideActionLabel(
                 systemImage: contacted ? "paperplane.fill" : "paperplane",

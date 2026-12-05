@@ -22,6 +22,7 @@ final class SearchExploreViewModel: ObservableObject {
     @Published var selectedTag: String?
     @Published var loading = false
     @Published var error: String?
+    @Published var postMazaruFilters = PostMazaruSearchFilterState()
 
     func load(userId: String?) async {
         loading = true
@@ -55,11 +56,47 @@ final class SearchExploreViewModel: ObservableObject {
 
     var filteredPosts: [VibePost] {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard !q.isEmpty else { return Array(posts.prefix(30)) }
-        return posts.filter {
-            $0.comment.lowercased().contains(q)
-                || ($0.hashtags ?? []).joined(separator: " ").lowercased().contains(q)
-                || ($0.shops?.name.lowercased().contains(q) ?? false)
+        var list = posts
+        if !q.isEmpty {
+            list = list.filter {
+                $0.comment.lowercased().contains(q)
+                    || ($0.hashtags ?? []).joined(separator: " ").lowercased().contains(q)
+                    || ($0.shops?.name.lowercased().contains(q) ?? false)
+            }
+        }
+        list = list.filter { PostSearchMazaruFilters.matches(post: $0, filters: postMazaruFilters) }
+        return Array(list.prefix(60))
+    }
+
+    func toggleMergeAttitudeFilter(_ id: String) {
+        if postMazaruFilters.mergeAttitudes.contains(id) {
+            postMazaruFilters.mergeAttitudes.remove(id)
+        } else {
+            postMazaruFilters.mergeAttitudes.insert(id)
+        }
+    }
+
+    func toggleMergeMoodFilter(_ id: String) {
+        if postMazaruFilters.mergeMoods.contains(id) {
+            postMazaruFilters.mergeMoods.remove(id)
+        } else {
+            postMazaruFilters.mergeMoods.insert(id)
+        }
+    }
+
+    func toggleMergeMeetupFilter(_ id: String) {
+        if postMazaruFilters.mergeMeetups.contains(id) {
+            postMazaruFilters.mergeMeetups.remove(id)
+        } else {
+            postMazaruFilters.mergeMeetups.insert(id)
+        }
+    }
+
+    func toggleMergeGenderMixFilter(_ id: String) {
+        if postMazaruFilters.mergeGenderMix.contains(id) {
+            postMazaruFilters.mergeGenderMix.remove(id)
+        } else {
+            postMazaruFilters.mergeGenderMix.insert(id)
         }
     }
 
@@ -140,6 +177,9 @@ struct SearchExploreView: View {
         } else {
             ScrollView {
                 LazyVStack(spacing: 10) {
+                    if model.mode == .posts {
+                        PostSearchFilterPanel(model: model)
+                    }
                     switch model.mode {
                     case .shops:
                         ForEach(model.filteredShops) { shop in
@@ -227,5 +267,106 @@ struct SearchExploreView: View {
                 PostListCard(post: post)
             }
         }
+    }
+}
+
+private struct PostSearchFilterPanel: View {
+    @ObservedObject var model: SearchExploreViewModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("今夜の気分で絞り込み")
+                .font(.subheadline.weight(.black))
+                .foregroundStyle(MazareTheme.foreground)
+
+            filterRow(title: "合流ステータス") {
+                chip("合流OK", active: model.postMazaruFilters.mergeAttitudes.contains("open")) {
+                    model.toggleMergeAttitudeFilter("open")
+                }
+                chip("今夜は自分のペース", active: model.postMazaruFilters.mergeAttitudes.contains("closed")) {
+                    model.toggleMergeAttitudeFilter("closed")
+                }
+            }
+
+            filterRow(title: "今夜の飲みの気分") {
+                chip("わいわい系", active: model.postMazaruFilters.mergeMoods.contains("lively")) {
+                    model.toggleMergeMoodFilter("lively")
+                }
+                chip("会話重視", active: model.postMazaruFilters.mergeMoods.contains("conversation")) {
+                    model.toggleMergeMoodFilter("conversation")
+                }
+            }
+
+            filterRow(title: "どこで合流？") {
+                chip("この店で合流", active: model.postMazaruFilters.mergeMeetups.contains("here")) {
+                    model.toggleMergeMeetupFilter("here")
+                }
+                chip("移動できる", active: model.postMazaruFilters.mergeMeetups.contains("can_move")) {
+                    model.toggleMergeMeetupFilter("can_move")
+                }
+                chip("どちらでも", active: model.postMazaruFilters.mergeMeetups.contains("either")) {
+                    model.toggleMergeMeetupFilter("either")
+                }
+            }
+
+            filterRow(title: "合流後の最大人数") {
+                ForEach(MergeMaxHeadcountSearchFilter.allCases) { opt in
+                    chip(opt.label, active: model.postMazaruFilters.mergeMaxHeadcount == opt) {
+                        model.postMazaruFilters.mergeMaxHeadcount = opt
+                    }
+                }
+            }
+
+            filterRow(title: "求める人数（男女）") {
+                chip("半々くらい", active: model.postMazaruFilters.mergeGenderMix.contains("balanced")) {
+                    model.toggleMergeGenderMixFilter("balanced")
+                }
+                chip("男性多め", active: model.postMazaruFilters.mergeGenderMix.contains("mostly_men")) {
+                    model.toggleMergeGenderMixFilter("mostly_men")
+                }
+                chip("女性多め", active: model.postMazaruFilters.mergeGenderMix.contains("mostly_women")) {
+                    model.toggleMergeGenderMixFilter("mostly_women")
+                }
+            }
+        }
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(MazareTheme.card)
+        )
+        .padding(.horizontal)
+        .padding(.bottom, 4)
+    }
+
+    private func filterRow(title: String, @ViewBuilder chips: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.caption.weight(.bold))
+                .foregroundStyle(MazareTheme.muted)
+            FlowLayout(spacing: 8) {
+                chips()
+            }
+        }
+    }
+
+    private func chip(_ label: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(label)
+                .font(.caption.weight(.bold))
+                .foregroundStyle(active ? Color(red: 0, green: 232 / 255, blue: 122 / 255) : MazareTheme.muted)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(
+                    Capsule()
+                        .fill(active ? Color.green.opacity(0.12) : Color.white.opacity(0.06))
+                        .overlay(
+                            Capsule().stroke(
+                                active ? Color.green.opacity(0.45) : Color.white.opacity(0.12),
+                                lineWidth: 1
+                            )
+                        )
+                )
+        }
+        .buttonStyle(.plain)
     }
 }

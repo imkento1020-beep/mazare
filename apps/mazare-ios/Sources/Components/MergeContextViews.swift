@@ -2,6 +2,10 @@ import SwiftUI
 
 struct PostMergeContextChip: View {
     let post: VibePost
+    var contactAllowed: Bool = false
+    var contacted: Bool = false
+    var contactBusy: Bool = false
+    var onContact: (() -> Void)?
     @State private var showDetail = false
 
     private var intentLabel: String? {
@@ -33,7 +37,16 @@ struct PostMergeContextChip: View {
             }
             .buttonStyle(.plain)
             .sheet(isPresented: $showDetail) {
-                MergeContextDetailSheet(post: post)
+                MergeContextDetailSheet(
+                    post: post,
+                    contactAllowed: contactAllowed,
+                    contacted: contacted,
+                    contactBusy: contactBusy,
+                    onContact: {
+                        showDetail = false
+                        onContact?()
+                    }
+                )
             }
         }
     }
@@ -62,7 +75,19 @@ struct PostMergeContextChip: View {
 
 struct MergeContextDetailSheet: View {
     let post: VibePost
+    var contactAllowed: Bool = false
+    var contacted: Bool = false
+    var contactBusy: Bool = false
+    var onContact: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
+
+    private var mergeOpen: Bool {
+        post.mazaruMode == "mazaru" || post.authorMergeAttitude == "open"
+    }
+
+    private var showContactCta: Bool {
+        mergeOpen && contactAllowed
+    }
 
     var body: some View {
         NavigationStack {
@@ -91,12 +116,43 @@ struct MergeContextDetailSheet: View {
                         Text(vibe)
                     }
                 }
+
+                if mergeOpen {
+                    Section {
+                        Text(
+                            "\(post.authorDisplayName ?? "ゲスト")さんと合流したい場合、「連絡する」からメッセージを送れます。相手が承認するとDMが始まります。"
+                        )
+                        .font(.footnote)
+                        .foregroundStyle(MazareTheme.muted)
+                    }
+                }
             }
             .navigationTitle("今夜の気分")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("閉じる") { dismiss() }
+                }
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if showContactCta {
+                    Button {
+                        dismiss()
+                        onContact?()
+                    } label: {
+                        Text(contacted ? "連絡済み" : contactBusy ? "送信中…" : "連絡する")
+                            .font(.subheadline.weight(.black))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color(red: 0, green: 232 / 255, blue: 122 / 255))
+                    .foregroundStyle(Color(hex: 0x080810))
+                    .disabled(contactBusy || contacted)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+                    .padding(.bottom, 12)
+                    .background(.ultraThinMaterial)
                 }
             }
         }
