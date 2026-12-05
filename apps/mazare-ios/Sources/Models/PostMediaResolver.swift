@@ -8,6 +8,61 @@ enum PostMediaKind: Equatable {
 
 enum PostMediaResolver {
     /// グリッド / 一覧用（軽量サムネ・ポスター URL）
+    /// 一覧・グリッド用の画像 URL 候補（順に試す）
+    static func gridThumbnailImageURLs(post: VibePost) -> [URL] {
+        var ordered: [String] = []
+        var seen = Set<String>()
+
+        func append(_ raw: String?) {
+            let t = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard isRenderable(t), !seen.contains(t) else { return }
+            seen.insert(t)
+            ordered.append(t)
+        }
+
+        switch resolve(post: post) {
+        case .image(let url):
+            if let thumb = StorageMediaUrls.imageThumbURL(fullURLString: url.absoluteString) {
+                append(thumb.absoluteString)
+            }
+            append(url.absoluteString)
+        case .video(let url):
+            if let poster = StorageMediaUrls.videoPosterURL(videoURLString: url.absoluteString) {
+                append(poster.absoluteString)
+            }
+        case .none:
+            break
+        }
+
+        for raw in (post.images ?? []).filter(isRenderable) {
+            if let thumb = StorageMediaUrls.imageThumbURL(fullURLString: raw) {
+                append(thumb.absoluteString)
+            }
+            append(raw)
+        }
+
+        if let videoRaw = post.videoURL?.trimmingCharacters(in: .whitespacesAndNewlines),
+           isRenderable(videoRaw),
+           let poster = StorageMediaUrls.videoPosterURL(videoURLString: videoRaw) {
+            append(poster.absoluteString)
+        }
+
+        for shopUrl in [post.shops?.cachedPhotoURL, post.shops?.coverImage].compactMap({ $0 }) {
+            append(shopUrl)
+        }
+
+        return ordered.compactMap { URL(string: $0) }
+    }
+
+    static func primaryVideoURL(post: VibePost) -> URL? {
+        if case .video(let url) = resolve(post: post) {
+            return url
+        }
+        let videoRaw = post.videoURL?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard isRenderable(videoRaw) else { return nil }
+        return URL(string: videoRaw)
+    }
+
     static func gridPreview(post: VibePost) -> PostMediaKind {
         let full = resolve(post: post)
         switch full {

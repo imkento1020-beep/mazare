@@ -59,6 +59,7 @@ export default function MyPostGrid({ posts }: MyPostGridProps) {
                 kind={media.kind}
                 src={media.url}
                 shopName={shopName}
+                post={post}
               />
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-2 px-2 text-center">

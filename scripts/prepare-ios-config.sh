@@ -47,3 +47,4 @@ EOF
 
 echo "Wrote $OUT"
 echo "Wrote $PLIST"
+echo "次: npm run ios:gen（または ios:prepare）で Xcode プロジェクトを更新してください"

@@ -46,6 +46,7 @@ export default function ShopGuestPostListItem({
             kind={media.kind}
             src={media.url}
             shopName={shopName}
+            post={post}
             className="h-full w-full object-cover"
           />
         ) : (

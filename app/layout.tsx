@@ -58,6 +58,22 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+const chunkLoadRecoveryScript = `
+(function () {
+  function shouldReload(reason) {
+    var text = String(reason || "");
+    return /ChunkLoadError|Loading chunk|Failed to fetch dynamically imported module/i.test(text);
+  }
+  window.addEventListener("unhandledrejection", function (event) {
+    var reason = event.reason;
+    var message = reason && reason.message ? reason.message : String(reason);
+    if (!shouldReload(message)) return;
+    event.preventDefault();
+    window.location.reload();
+  });
+})();
+`;
+
 const nativeSwPurgeScript = `
 (function () {
   var marker = ${JSON.stringify(NATIVE_UA_MARKER)};
@@ -98,12 +114,11 @@ export default async function RootLayout({
         className="flex min-h-dvh flex-col bg-[#080810] text-[#eeeaf4]"
         suppressHydrationWarning
       >
-        {nativeShell ? (
-          <script
-            // body 先頭の同期脚本（手動 <head> は Next の HTML hydration と競合するため避ける）
-            dangerouslySetInnerHTML={{ __html: nativeSwPurgeScript }}
-          />
-        ) : null}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: nativeShell ? nativeSwPurgeScript : chunkLoadRecoveryScript,
+          }}
+        />
         {nativeShell ? (
           <NativeShellRoot>{children}</NativeShellRoot>
         ) : (

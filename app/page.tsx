@@ -9,6 +9,7 @@ import {
   SparkFeatureIcon,
 } from "@/components/landing/LandingFeatureIcons";
 import LandingLiveFeed from "@/components/landing/LandingLiveFeed";
+import LandingHomeLink from "@/components/landing/LandingHomeLink";
 import { CheckCircleIcon } from "@/components/landing/LandingStepIcons";
 import { fetchLandingGuestFeed } from "@/lib/landing/fetchLandingGuestFeed";
 
@@ -118,12 +119,9 @@ export default async function LandingPage() {
                 >
                   今夜の飲みを投稿する
                 </LandingPostCta>
-                <Link
-                  href="/home"
-                  className="inline-flex w-full max-w-xs items-center justify-center rounded-[14px] border border-white/[0.12] bg-[#111118] px-8 py-4 text-sm font-bold text-[#eeeaf4] sm:w-auto"
-                >
+                <LandingHomeLink className="inline-flex w-full max-w-xs items-center justify-center rounded-[14px] border border-white/[0.12] bg-[#111118] px-8 py-4 text-sm font-bold text-[#eeeaf4] sm:w-auto">
                   今夜のフィードを見る
-                </Link>
+                </LandingHomeLink>
               </div>
 
               <p className="mt-3 text-xs text-[#5a5668]">

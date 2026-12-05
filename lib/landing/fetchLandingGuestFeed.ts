@@ -2,7 +2,6 @@ import { buildTonightCumulativeCupTotals } from "@/lib/guest-post/tonightCups";
 import { parseMediaTypeField } from "@/lib/guest-post/parseMediaTypeField";
 import { parseNightOutFromRow } from "@/lib/guest-post/nightOut";
 import { getPostCardLocationLabel } from "@/lib/geo/postCardLocation";
-import { ensureNearestStationsForShops } from "@/lib/shops/ensureNearestStation";
 import {
   POST_CARD_SHOP_RELATION,
   POST_CARD_SHOP_RELATION_LEGACY,
@@ -138,28 +137,6 @@ export async function fetchLandingGuestFeed(): Promise<LandingGuestFeedItem[]> {
       mapGuestPostRow(row as unknown as Record<string, unknown>),
     );
     posts = await attachAuthorDisplayNames(posts);
-
-    const uniqueShops = [
-      ...new Map(
-        posts
-          .map((post) => post.shops)
-          .filter((shop): shop is Shop => Boolean(shop))
-          .map((shop) => [shop.id, shop]),
-      ).values(),
-    ];
-    const stations = await ensureNearestStationsForShops(uniqueShops);
-    posts = posts.map((post) =>
-      post.shops
-        ? {
-            ...post,
-            shops: {
-              ...post.shops,
-              nearest_station:
-                stations[post.shops.id] ?? post.shops.nearest_station,
-            },
-          }
-        : post,
-    );
 
     const postIds = posts.map((post) => post.id);
     const interestByPost = new Map<string, number>();

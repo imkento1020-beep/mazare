@@ -28,6 +28,24 @@ enum ImageThumbGenerator {
         return rendered.jpegData(compressionQuality: jpegQuality)
     }
 
+    static func posterUIImage(fromVideoURL url: URL) async -> UIImage? {
+        let asset = AVURLAsset(url: url)
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: maxEdge, height: maxEdge)
+        let time = CMTime(seconds: 0.08, preferredTimescale: 600)
+
+        return await withCheckedContinuation { continuation in
+            generator.generateCGImageAsynchronously(for: time) { cgImage, _, error in
+                guard let cgImage, error == nil else {
+                    continuation.resume(returning: nil)
+                    return
+                }
+                continuation.resume(returning: UIImage(cgImage: cgImage))
+            }
+        }
+    }
+
     static func videoPosterData(from videoData: Data) async -> Data? {
         let temp = FileManager.default.temporaryDirectory
             .appendingPathComponent("mazare-poster-\(UUID().uuidString).mov")
