@@ -556,6 +556,10 @@ export default function GuestPostFeedCard({
               mazaru={mazaruDisplay}
               social={socialForBadges}
               partySize={post.party_size}
+              showContactButton={useContact}
+              contacted={contacted}
+              contactLoading={contactLoading}
+              onContact={openContactFlow}
             />
             {amberPill && (
               <span className="mt-1 inline-flex items-center rounded-[20px] border border-[rgba(255,170,0,0.3)] bg-[rgba(255,170,0,0.15)] px-2 py-0.5 text-[9px] font-bold leading-snug text-[#ffaa00]">

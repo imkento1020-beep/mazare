@@ -18,6 +18,10 @@ type PostMergeContextBlockProps = {
   social: TonightSocialContext;
   partySize?: number | null;
   className?: string;
+  showContactButton?: boolean;
+  contacted?: boolean;
+  contactLoading?: boolean;
+  onContact?: () => void;
 };
 
 const TONE_STYLES = {
@@ -44,6 +48,10 @@ export default function PostMergeContextBlock({
   social,
   partySize = null,
   className = "",
+  showContactButton = false,
+  contacted = false,
+  contactLoading = false,
+  onContact,
 }: PostMergeContextBlockProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -110,6 +118,10 @@ export default function PostMergeContextBlock({
         mazaru={mazaru}
         social={social}
         partySize={partySize}
+        showContactButton={showContactButton}
+        contacted={contacted}
+        contactLoading={contactLoading}
+        onContact={onContact}
       />
     </div>
   );

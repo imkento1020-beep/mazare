@@ -261,6 +261,10 @@ export default function HomeReelSlide({
             mazaru={mazaruDisplay}
             social={authorSocial}
             partySize={post.party_size}
+            showContactButton={contactAllowed}
+            contacted={contacted}
+            contactLoading={contactLoading}
+            onContact={openContactFlow}
           />
 
           {shop && (
