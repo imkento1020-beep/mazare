@@ -86,10 +86,19 @@ function metadataForSignup(
   userType: AppRole,
   existingUser?: User | null,
   displayName?: string,
+  complianceAt?: string,
 ) {
   const signupRoles = rolesForSignup(userType);
   const mergedRoles = mergeRoles(getUserRoles(existingUser ?? null), signupRoles);
-  const base = rolesToMetadata(mergedRoles);
+  const base = {
+    ...rolesToMetadata(mergedRoles),
+    ...(complianceAt
+      ? {
+          age_confirmed_at: complianceAt,
+          terms_accepted_at: complianceAt,
+        }
+      : {}),
+  };
 
   const trimmed = displayName?.trim();
   if (trimmed) {
@@ -109,6 +118,10 @@ export async function sendSignupConfirmation(input: {
   password: string;
   userType?: AppRole;
   displayName?: string;
+  ageConfirmed?: boolean;
+  termsAccepted?: boolean;
+  /** ログイン画面からの確認メール再送（同意チェックは不要） */
+  mode?: "signup" | "resend";
 }): Promise<{ ok: true } | { ok: false; message: string; code?: string }> {
   const email = normalizeEmail(input.email);
   const password = input.password;
@@ -127,9 +140,27 @@ export async function sendSignupConfirmation(input: {
     return { ok: false, message: displayNameResult.message };
   }
 
+  const isResend = input.mode === "resend";
+  if (
+    !isResend &&
+    (!input.ageConfirmed || !input.termsAccepted)
+  ) {
+    return {
+      ok: false,
+      message: "20歳以上の確認と利用規約への同意が必要です。",
+    };
+  }
+
+  const complianceAt = isResend ? undefined : new Date().toISOString();
+
   try {
     const admin = createSupabaseAdminClient();
-    const metadata = metadataForSignup(userType, null, displayNameResult.value);
+    const metadata = metadataForSignup(
+      userType,
+      null,
+      displayNameResult.value,
+      complianceAt,
+    );
 
     const { data: created, error: createError } = await admin.auth.admin.createUser({
       email,
@@ -172,6 +203,7 @@ export async function sendSignupConfirmation(input: {
             userType,
             existingUser,
             displayNameResult.value,
+            complianceAt,
           ),
         },
       );

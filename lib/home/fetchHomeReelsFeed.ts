@@ -12,6 +12,8 @@ import type {
 } from "@/lib/profile/tonightSocialContext";
 import { fetchAcceptedBuddyIds } from "@/lib/drinkBuddies/api";
 import { filterPostsByAudience } from "@/lib/drinkBuddies/visibility";
+import { filterPostsForViewer } from "@/lib/safety/feedVisibility";
+import { fetchMutualBlockUserIds } from "@/lib/safety/userBlocks";
 
 export type HomeReelsPost = VibePost & {
   author_profile_image?: string | null;
@@ -116,6 +118,7 @@ function mapRow(row: Record<string, unknown>): HomeReelsPost {
       row.audience === "buddies" || row.audience === "network"
         ? row.audience
         : "network",
+    is_hidden: row.is_hidden === true,
   };
 }
 
@@ -197,6 +200,13 @@ export async function fetchHomeReelsFeed(viewerId?: string | null): Promise<{
     buddyIds = new Set(buddies.ids);
   }
   posts = filterPostsByAudience(posts, viewerId ?? null, buddyIds);
+
+  if (viewerId) {
+    const blocked = await fetchMutualBlockUserIds(viewerId);
+    posts = filterPostsForViewer(posts, viewerId, blocked);
+  } else {
+    posts = filterPostsForViewer(posts, null, new Set());
+  }
 
   return { data: posts, error: null };
 }

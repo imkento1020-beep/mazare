@@ -22,6 +22,7 @@ export function nativeStackNavForPath(pathname: string): NativeStackNav | null {
   if (pathname.startsWith("/login")) return null;
   if (pathname.startsWith("/signup")) return null;
   if (pathname.startsWith("/auth/")) return null;
+  if (pathname.startsWith("/account/compliance")) return null;
 
   if (pathname.startsWith("/mypage/edit")) {
     return { title: "プロフィール編集", fallbackHref: "/mypage" };

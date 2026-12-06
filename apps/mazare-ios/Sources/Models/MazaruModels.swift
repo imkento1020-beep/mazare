@@ -75,7 +75,8 @@ enum MergeContextLogic {
             rows.append(("いまの人数（男女）", label))
         }
         if let n = details.mergeMaxHeadcount { rows.append(("合流後の最大人数", "\(n)人まで")) }
-        if let label = genderCountsDisplay(
+        if MazareFeatureFlags.mazaruGenderPreferenceEnabled,
+           let label = genderCountsDisplay(
             men: details.mergeMenCount,
             women: details.mergeWomenCount,
             legacy: details.mergeGenderMix

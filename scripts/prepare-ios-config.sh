@@ -17,6 +17,7 @@ web_base="$(grep -E '^MAZARE_WEB_BASE_URL=' "$ENV_FILE" | cut -d= -f2- | tr -d '
 if [[ -z "$web_base" ]]; then
   web_base="https://mazare.app"
 fi
+gender_pref="$(grep -E '^NEXT_PUBLIC_FEATURE_MAZARU_GENDER_PREFERENCE=' "$ENV_FILE" | cut -d= -f2- | tr -d '"' | tr -d "'" || true)"
 
 if [[ -z "$url" || -z "$key" ]]; then
   echo "NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY required in .env.local"
@@ -28,6 +29,7 @@ cat >"$OUT" <<EOF
 SUPABASE_URL = $url
 SUPABASE_ANON_KEY = $key
 MAZARE_WEB_BASE_URL = $web_base
+FEATURE_MAZARU_GENDER_PREFERENCE = ${gender_pref:-}
 EOF
 
 cat >"$PLIST" <<EOF
@@ -41,6 +43,8 @@ cat >"$PLIST" <<EOF
   <string>$(printf '%s' "$key" | sed 's/&/\&amp;/g')</string>
   <key>MAZARE_WEB_BASE_URL</key>
   <string>$(printf '%s' "$web_base" | sed 's/&/\&amp;/g')</string>
+  <key>FEATURE_MAZARU_GENDER_PREFERENCE</key>
+  <string>$(printf '%s' "${gender_pref:-}" | sed 's/&/\&amp;/g')</string>
 </dict>
 </plist>
 EOF

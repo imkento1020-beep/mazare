@@ -8,6 +8,7 @@ import {
   type PostMazaruSettings,
 } from "@/lib/guest-post/mazaruSettings";
 import { MazaranaiIcon, MazaruIcon } from "@/components/icons/MazaruModeIcons";
+import { isMazaruGenderPreferenceEnabled } from "@/lib/featureFlags/mazaruGenderPreference";
 
 type PostMazaruPickerProps = {
   value: PostMazaruSettings;
@@ -273,25 +274,27 @@ export default function PostMazaruPicker({
                 disabled={disabled}
                 onChange={(n) => patchDetails({ mergeMaxHeadcount: n })}
               />
-              <GenderCountPicker
-                label="求める人数（男女）"
-                men={value.details.mergeMenCount}
-                women={value.details.mergeWomenCount}
-                disabled={disabled}
-                onChange={(patch) =>
-                  patchDetails({
-                    mergeMenCount:
-                      patch.men !== undefined
-                        ? patch.men
-                        : value.details.mergeMenCount,
-                    mergeWomenCount:
-                      patch.women !== undefined
-                        ? patch.women
-                        : value.details.mergeWomenCount,
-                    mergeGenderMix: null,
-                  })
-                }
-              />
+              {isMazaruGenderPreferenceEnabled() ? (
+                <GenderCountPicker
+                  label="求める人数（男女）"
+                  men={value.details.mergeMenCount}
+                  women={value.details.mergeWomenCount}
+                  disabled={disabled}
+                  onChange={(patch) =>
+                    patchDetails({
+                      mergeMenCount:
+                        patch.men !== undefined
+                          ? patch.men
+                          : value.details.mergeMenCount,
+                      mergeWomenCount:
+                        patch.women !== undefined
+                          ? patch.women
+                          : value.details.mergeWomenCount,
+                      mergeGenderMix: null,
+                    })
+                  }
+                />
+              ) : null}
               <p className="text-xs font-bold text-[#eeeaf4]">今夜の飲みの気分</p>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {MERGE_MOOD_OPTIONS.map((opt) => (

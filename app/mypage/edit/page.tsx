@@ -15,6 +15,7 @@ import type { User } from "@supabase/supabase-js";
 import { isRegisteredUser } from "@/lib/auth/anonymous";
 import { getLoginPathWithReturn } from "@/lib/auth/authPaths";
 import { useNativeApp } from "@/hooks/useNativeApp";
+import DeleteAccountSection from "@/components/mypage/DeleteAccountSection";
 
 export default function MyPageEditPage() {
   const router = useRouter();
@@ -226,6 +227,8 @@ export default function MyPageEditPage() {
             {submitting ? "保存中..." : "保存する"}
           </button>
         </form>
+
+        <DeleteAccountSection />
       </div>
     </GuestLayout>
   );

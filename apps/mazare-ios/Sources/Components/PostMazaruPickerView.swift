@@ -38,14 +38,16 @@ struct PostMazaruPickerView: View {
                         label: "合流後の最大人数（目安）",
                         value: settings.details.mergeMaxHeadcount
                     ) { settings.details.mergeMaxHeadcount = toggleHeadcount(settings.details.mergeMaxHeadcount, $0) }
-                    genderCountPicker(
-                        label: "求める人数（男女）",
-                        men: settings.details.mergeMenCount,
-                        women: settings.details.mergeWomenCount
-                    ) { men, women in
-                        settings.details.mergeMenCount = men
-                        settings.details.mergeWomenCount = women
-                        settings.details.mergeGenderMix = nil
+                    if MazareFeatureFlags.mazaruGenderPreferenceEnabled {
+                        genderCountPicker(
+                            label: "求める人数（男女）",
+                            men: settings.details.mergeMenCount,
+                            women: settings.details.mergeWomenCount
+                        ) { men, women in
+                            settings.details.mergeMenCount = men
+                            settings.details.mergeWomenCount = women
+                            settings.details.mergeGenderMix = nil
+                        }
                     }
 
                     Text("今夜の飲みの気分")

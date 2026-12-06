@@ -25,4 +25,12 @@ enum MazareAPIConfig {
     }
 
     static let nativeUserAgent = "MazareNative/iOS"
+
+    static func featureFlag(_ key: String) -> String {
+        if let value = secrets[key], !value.isEmpty { return value }
+        if let value = Bundle.main.object(forInfoDictionaryKey: key) as? String {
+            return value
+        }
+        return ""
+    }
 }

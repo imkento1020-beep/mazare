@@ -9,6 +9,8 @@ export async function POST(request: Request) {
     password?: string;
     userType?: AppRole;
     displayName?: string;
+    ageConfirmed?: boolean;
+    termsAccepted?: boolean;
   };
 
   try {
@@ -25,6 +27,9 @@ export async function POST(request: Request) {
     password: body.password ?? "",
     userType: body.userType === "owner" ? "owner" : "guest",
     displayName: body.displayName ?? "",
+    ageConfirmed: body.ageConfirmed === true,
+    termsAccepted: body.termsAccepted === true,
+    mode: "resend",
   });
 
   if (!result.ok) {

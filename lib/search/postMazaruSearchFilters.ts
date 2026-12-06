@@ -11,6 +11,7 @@ import {
 } from "@/lib/guest-post/postFeedMergeContext";
 import type { MergeAttitude } from "@/lib/profile/tonightSocialContext";
 import type { VibePost } from "@/lib/home/types";
+import { isMazaruGenderPreferenceEnabled } from "@/lib/featureFlags/mazaruGenderPreference";
 
 export type MergeMaxHeadcountFilter = "any" | "up_to_4" | "5_to_8" | "9_plus";
 
@@ -43,10 +44,12 @@ export function defaultPostMazaruDetailFilters(): PostMazaruDetailFilters {
 export function hasActiveMazaruDetailFilters(
   filters: PostMazaruDetailFilters,
 ): boolean {
+  const genderActive =
+    isMazaruGenderPreferenceEnabled() && filters.mergeGenderMix.size > 0;
   return (
     filters.mergeMoods.size > 0 ||
     filters.mergeMeetups.size > 0 ||
-    filters.mergeGenderMix.size > 0 ||
+    genderActive ||
     filters.mergeMaxHeadcount !== "any"
   );
 }
@@ -103,7 +106,7 @@ export function postMatchesMazaruDetailFilters(
     }
   }
 
-  if (filters.mergeGenderMix.size > 0) {
+  if (isMazaruGenderPreferenceEnabled() && filters.mergeGenderMix.size > 0) {
     const mix = effectiveMergeGenderMix(details);
     if (!mix || !filters.mergeGenderMix.has(mix)) return false;
   }
