@@ -16,7 +16,7 @@ enum UserRole: String, CaseIterable, Identifiable {
 
     var subtitle: String {
         switch self {
-        case .guest: return "今夜、最高に盛り上がれる場所を探す"
+        case .guest: return "盛り上がるお店を探す"
         case .owner: return "お店の盛り上がりを発信する"
         }
     }

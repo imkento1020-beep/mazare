@@ -7,9 +7,9 @@ enum PlacesAPIError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidURL: return "API の URL が不正です"
+        case .invalidURL: return "うまくつながれなかった"
         case .server(let message): return message
-        case .empty: return "近くに飲食店が見つかりませんでした。検索でお店を選んでください。"
+        case .empty: return "近くに見つからない → 名前で検索してね"
         }
     }
 }
@@ -40,17 +40,21 @@ final class PlacesAPIClient {
     func searchPlaces(query: String) async throws -> [PlaceSummary] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.count >= 2 else {
-            throw PlacesAPIError.server("2文字以上で検索してください")
+            throw PlacesAPIError.server("2文字以上で検索してね")
         }
         return try await postPlaces(path: "api/places/search", body: ["query": trimmed])
     }
 
     private func postPlaces(path: String, body: [String: Any]) async throws -> [PlaceSummary] {
         guard var components = URLComponents(url: MazareAPIConfig.webBaseURL, resolvingAgainstBaseURL: false) else {
+            print("[PlacesAPIClient] invalid web base URL")
             throw PlacesAPIError.invalidURL
         }
         components.path = components.path.hasSuffix("/") ? components.path + path : components.path + "/" + path
-        guard let url = components.url else { throw PlacesAPIError.invalidURL }
+        guard let url = components.url else {
+            print("[PlacesAPIClient] failed to build places URL")
+            throw PlacesAPIError.invalidURL
+        }
 
         var request = URLRequest(url: url)
         request.httpMethod = "POST"

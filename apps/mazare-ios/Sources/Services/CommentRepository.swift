@@ -97,7 +97,7 @@ enum CommentError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .empty: return "コメントを入力してください"
+        case .empty: return "コメントを書いてね"
         }
     }
 }

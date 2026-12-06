@@ -12,17 +12,11 @@ struct SignupView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("アカウント作成")
+                Text("はじめよう")
                     .font(.title.bold())
                     .foregroundStyle(MazareTheme.foreground)
-                Text("mazareへようこそ。アカウントを作成して始めましょう。")
-                    .font(.subheadline)
-                    .foregroundStyle(MazareTheme.muted)
 
                 MazareTextField(title: "ユーザー名", text: $form.username)
-                Text("マイページや来店記録などに表示されます（32文字以内）")
-                    .font(.caption)
-                    .foregroundStyle(MazareTheme.muted)
 
                 MazareTextField(title: "メールアドレス", text: $form.email, keyboard: .emailAddress)
                 MazareSecureField(title: "パスワード", text: $form.password, visible: $showPassword)
@@ -68,7 +62,7 @@ struct SignupView: View {
                     if loading {
                         ProgressView().tint(.white)
                     } else {
-                        Text("アカウントを作成")
+                        Text("登録する")
                     }
                 }
                 .buttonStyle(MazarePrimaryButtonStyle())
@@ -82,7 +76,7 @@ struct SignupView: View {
 
     private func submit() async {
         guard ageConfirmed, termsAccepted else {
-            errorText = "20歳以上の確認と規約への同意が必要です。"
+            errorText = "20歳以上と規約にチェックを入れてね"
             return
         }
         loading = true

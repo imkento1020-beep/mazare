@@ -6,7 +6,7 @@ enum AccountAPIError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notSignedIn: return "ログインが必要です"
+        case .notSignedIn: return "ログインしてね"
         case .server(let message): return message
         }
     }
@@ -25,14 +25,16 @@ final class AccountAPIClient {
 
     func deleteAccount(accessToken: String) async throws {
         guard var components = URLComponents(url: MazareAPIConfig.webBaseURL, resolvingAgainstBaseURL: false) else {
-            throw AccountAPIError.server("API の URL が不正です")
+            print("[AccountAPIClient] invalid web base URL")
+            throw AccountAPIError.server("うまくつながれなかった")
         }
         let path = "api/account/delete"
         components.path = components.path.hasSuffix("/")
             ? components.path + path
             : components.path + "/" + path
         guard let url = components.url else {
-            throw AccountAPIError.server("API の URL が不正です")
+            print("[AccountAPIClient] failed to build delete URL")
+            throw AccountAPIError.server("うまくつながれなかった")
         }
 
         var request = URLRequest(url: url)

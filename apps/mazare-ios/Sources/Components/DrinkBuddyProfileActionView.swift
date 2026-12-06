@@ -36,7 +36,7 @@ struct DrinkBuddyProfileActionView: View {
                 .foregroundStyle(Color(hex: 0x00E87A))
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         case .pendingOut:
-            Text("飲み友申請を送信済み")
+            Text("申請済み")
                 .font(.caption.weight(.bold))
                 .foregroundStyle(MazareTheme.muted)
                 .frame(maxWidth: .infinity)

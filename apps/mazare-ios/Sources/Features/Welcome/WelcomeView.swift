@@ -12,20 +12,13 @@ struct WelcomeView: View {
                 Spacer(minLength: 24)
                 MazareLogoView(size: .lg)
                     .padding(.top, 8)
-                Text("今夜のいちばん熱い場所へ")
+                Text("いちばん熱い場所へ")
                     .font(.title2.bold())
                     .foregroundStyle(MazareTheme.foreground)
                     .multilineTextAlignment(.center)
                     .padding(.top, 16)
-                Text("アカウントを作成するか、ログインして mazare をはじめましょう。")
-                    .font(.subheadline)
-                    .foregroundStyle(MazareTheme.muted)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
-                    .padding(.top, 8)
-
                 VStack(spacing: 12) {
-                    Button("新規アカウントを作成") { showSignup = true }
+                    Button("登録する") { showSignup = true }
                         .buttonStyle(MazarePrimaryButtonStyle())
                     Button("ログイン") { showLogin = true }
                         .buttonStyle(MazareSecondaryButtonStyle())
@@ -35,7 +28,7 @@ struct WelcomeView: View {
                         if guestLoading {
                             ProgressView().tint(MazareTheme.muted)
                         } else {
-                            Text("あとで登録（ゲストで見る）")
+                            Text("ゲストで見る")
                         }
                     }
                     .font(.subheadline.weight(.medium))

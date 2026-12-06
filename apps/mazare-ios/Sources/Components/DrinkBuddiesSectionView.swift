@@ -12,10 +12,6 @@ struct DrinkBuddiesSectionView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("飲み友")
                 .font(.headline)
-            Text("相互承認した相手だけに「飲み友だけ」投稿が届きます。")
-                .font(.caption)
-                .foregroundStyle(MazareTheme.muted)
-
             if let error {
                 Text(error)
                     .font(.caption2)
@@ -51,7 +47,7 @@ struct DrinkBuddiesSectionView: View {
             }
 
             if buddies.isEmpty {
-                Text("まだ飲み友はいません")
+                Text("まだない → 気になる人を飲み友にしよう")
                     .font(.caption)
                     .foregroundStyle(MazareTheme.muted)
             } else {

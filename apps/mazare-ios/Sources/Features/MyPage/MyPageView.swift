@@ -130,7 +130,7 @@ struct MyPageView: View {
                 }
                 Button("キャンセル", role: .cancel) {}
             } message: {
-                Text("プロフィールや投稿など、アカウントに紐づくデータは削除されます。この操作は取り消せません。")
+                Text("投稿やプロフィールは消えて、戻せないよ")
             }
         }
     }
@@ -161,7 +161,7 @@ struct MyPageView: View {
                         .lineLimit(2)
                 }
                 if !appState.isRegisteredUser {
-                    Text("連絡・メッセージにはアカウント登録が必要です")
+                    Text("連絡には登録がいるよ")
                         .font(.caption2)
                         .foregroundStyle(.orange)
                 }
@@ -205,7 +205,7 @@ struct MyPageView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 if model.tonightInterests.isEmpty {
-                    Text("今夜の「行くかも」はまだありません")
+                    Text("まだない → お店で行くかもを足してみよう")
                         .foregroundStyle(MazareTheme.muted)
                         .font(.footnote)
                         .padding()

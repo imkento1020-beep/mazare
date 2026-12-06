@@ -151,7 +151,7 @@ struct ShopDetailView: View {
             Button {
                 Task { await model.toggleInterest(userId: appState.userId) }
             } label: {
-                Text(model.userInterested ? "行くかも済み" : "今夜行くかも")
+                Text(model.userInterested ? "行くかも済み" : "行くかも")
                     .font(.subheadline.weight(.bold))
             }
             .buttonStyle(MazarePrimaryButtonStyle())
@@ -174,7 +174,7 @@ struct ShopDetailView: View {
         .pickerStyle(.segmented)
 
         if model.displayedPosts.isEmpty {
-            Text(model.postScope == .tonight ? "今夜の投稿はまだありません" : "投稿はまだありません")
+            Text("まだない → 最初に投稿しよう")
                 .font(.footnote)
                 .foregroundStyle(MazareTheme.muted)
         } else {

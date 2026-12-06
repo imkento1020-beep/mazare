@@ -68,7 +68,7 @@ struct AccountDrinkProfileSectionView: View {
       Text("飲みプロフィール")
         .font(.headline)
       if model.migrationRequired {
-        Text("データベースに列がありません。supabase/profile-drink-prefs.sql の実行が必要です。")
+        Text("いまは保存できない（準備中）")
           .font(.caption2)
           .foregroundStyle(.orange)
           .padding(10)
@@ -96,9 +96,6 @@ struct AccountDrinkProfileSectionView: View {
                 Text("\(level.rawValue). \(level.label)")
                   .font(.subheadline.weight(.bold))
                   .foregroundStyle(active ? Color(hex: 0x00E87A) : MazareTheme.foreground)
-                Text(level.hint)
-                  .font(.caption2)
-                  .foregroundStyle(MazareTheme.muted)
               }
               .frame(maxWidth: .infinity, alignment: .leading)
               .padding(12)
@@ -127,7 +124,7 @@ struct AccountDrinkProfileSectionView: View {
         Button {
           Task { await model.save() }
         } label: {
-          Text(model.saving ? "保存中…" : "飲みプロフィールを保存")
+          Text(model.saving ? "保存中…" : "保存する")
         }
         .buttonStyle(MazarePrimaryButtonStyle())
         .disabled(model.saving || model.migrationRequired)

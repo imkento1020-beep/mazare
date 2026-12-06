@@ -5,7 +5,7 @@ struct ProfileDrinkSummaryView: View {
 
   var body: some View {
     if !profile.hasDrinkProfile {
-      Text("まだ飲みプロフィールは未設定です。")
+      Text("まだない → マイページで書いてみよう")
         .font(.footnote)
         .foregroundStyle(MazareTheme.muted)
     } else {

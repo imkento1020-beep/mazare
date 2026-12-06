@@ -14,7 +14,8 @@ final class HomeReelsViewModel: ObservableObject {
             posts = try await HomeFeedRepository.shared.fetchFeed(viewerUserId: userId)
             await social.refresh(posts: posts, userId: userId)
         } catch {
-            self.error = error.localizedDescription
+            print("[HomeReelsViewModel] load failed: \(error.localizedDescription)")
+            self.error = "communication_failed"
         }
     }
 }
@@ -43,11 +44,10 @@ struct HomeReelsView: View {
                 ProgressView().tint(MazareTheme.accent)
             } else if let error = model.error, model.posts.isEmpty {
                 VStack(spacing: 12) {
-                    Text("読み込みに失敗しました")
+                    Text("読み込めなかった")
                         .font(.headline)
                         .foregroundStyle(MazareTheme.foreground)
-                    Text(error).font(.footnote).foregroundStyle(MazareTheme.muted)
-                    Button("再試行") {
+                    Button("もう一度読む") {
                         Task { await model.load(social: social, userId: appState.userId) }
                     }
                         .buttonStyle(MazarePrimaryButtonStyle())
@@ -366,7 +366,7 @@ struct HomeReelPage: View {
         } label: {
             ReelsSideActionLabel(
                 systemImage: contacted ? "paperplane.fill" : "paperplane",
-                title: contacted ? "連絡済" : "連絡",
+                title: contacted ? "送った" : "合流したい",
                 count: contactCount > 0 ? contactCount : nil,
                 accent: contacted ? Color(hex: 0x00E87A) : .white
             )

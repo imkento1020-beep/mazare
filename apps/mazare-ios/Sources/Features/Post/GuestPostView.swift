@@ -1,10 +1,11 @@
+import AVKit
+import CoreLocation
 import PhotosUI
 import SwiftUI
-import AVKit
 
 @MainActor
 final class GuestPostViewModel: ObservableObject {
-    @Published var step: PostComposeStep = .shop
+    @Published var step: PostComposeStep = .shopSearch
     @Published var places: [PlaceSummary] = []
     @Published var shopQuery = ""
     @Published var selectedShopId: String?
@@ -34,27 +35,34 @@ final class GuestPostViewModel: ObservableObject {
         return places.first(where: { $0.shopId == selectedShopId })?.name
     }
 
-    var canGoNext: Bool {
+    var canAdvance: Bool {
         switch step {
-        case .shop: return selectedShopId != nil
-        case .media: return !imageDatas.isEmpty || videoData != nil
-        case .finish: return true
+        case .shopSearch:
+            return true
+        case .shopPick:
+            return selectedShopId != nil
+        case .media:
+            return !imageDatas.isEmpty || videoData != nil
+        case .comment, .merge, .party, .audience, .preview:
+            return true
         }
-    }
-
-    func goNext() {
-        guard let next = PostComposeStep(rawValue: step.rawValue + 1) else { return }
-        step = next
     }
 
     func goBack() {
         guard let prev = PostComposeStep(rawValue: step.rawValue - 1) else { return }
         step = prev
+        error = nil
+    }
+
+    func goNext() {
+        guard let next = PostComposeStep(rawValue: step.rawValue + 1) else { return }
+        step = next
+        error = nil
     }
 
     func selectPlace(_ place: PlaceSummary) {
         guard let shopId = place.shopId else {
-            error = "店舗情報を準備中です。別の候補を選ぶか、検索し直してください。"
+            error = "この店はまだ準備中 → 別の店を選んでね"
             return
         }
         selectedShopId = shopId
@@ -81,6 +89,7 @@ final class GuestPostViewModel: ObservableObject {
                 longitude: coord.longitude
             )
             places = found
+            step = .shopPick
         } catch {
             if let placesError = error as? PlacesAPIError, case .empty = placesError {
                 self.error = placesError.localizedDescription
@@ -88,13 +97,14 @@ final class GuestPostViewModel: ObservableObject {
             } else {
                 self.error = error.localizedDescription
             }
+            step = .shopPick
         }
     }
 
     func searchPlaces() async {
         let query = shopQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard query.count >= 2 else {
-            error = "2文字以上で検索してください"
+            error = "2文字以上で検索してね"
             return
         }
 
@@ -106,7 +116,9 @@ final class GuestPostViewModel: ObservableObject {
             let found = try await PlacesAPIClient.shared.searchPlaces(query: query)
             places = found
             if found.isEmpty {
-                error = "該当するお店が見つかりませんでした。店名や住所でもう一度試してください。"
+                error = "見つからない → 店名でもう一度検索してね"
+            } else {
+                step = .shopPick
             }
         } catch {
             self.error = error.localizedDescription
@@ -177,24 +189,13 @@ final class GuestPostViewModel: ObservableObject {
         videoPlayer = nil
     }
 
-    func removeImage(at index: Int) {
-        guard imageDatas.indices.contains(index) else { return }
-        imageDatas.remove(at: index)
-        if imagePreviews.indices.contains(index) {
-            imagePreviews.remove(at: index)
-        }
-        if imageItems.indices.contains(index) {
-            imageItems.remove(at: index)
-        }
-    }
-
     func submit(userId: String?) async {
         guard let userId else {
-            error = "投稿にはログインが必要です"
+            error = "ログインしてから投稿しよう"
             return
         }
         guard let shopId = selectedShopId else {
-            error = "お店を選んでください"
+            error = "お店を選んでね"
             return
         }
 
@@ -223,7 +224,7 @@ final class GuestPostViewModel: ObservableObject {
                 audience: postAudience.rawValue
             )
             _ = try await GuestPostRepository.shared.createPost(userId: userId, draft: draft)
-            message = "投稿しました。ホームに反映されます。"
+            message = "投稿したよ"
             resetFlow()
         } catch {
             self.error = error.localizedDescription
@@ -241,7 +242,7 @@ final class GuestPostViewModel: ObservableObject {
     }
 
     private func resetFlow() {
-        step = .shop
+        step = .shopSearch
         selectedShopId = nil
         selectedPlace = nil
         shopQuery = ""
@@ -255,66 +256,53 @@ final class GuestPostViewModel: ObservableObject {
     }
 }
 
-private enum FinishToolSheet: String, Identifiable {
-    case comment
-    case mood
-    case party
-    case audience
-
-    var id: String { rawValue }
-}
-
 struct GuestPostView: View {
     @EnvironmentObject private var appState: AppState
     @StateObject private var model = GuestPostViewModel()
     @ObservedObject private var location = LocationService.shared
-    @State private var activeSheet: FinishToolSheet?
+    @State private var showLocationIntro = false
+    @State private var showMazaruDetails = false
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                PostComposeProgressView(current: model.step)
+            ZStack {
+                MazareTheme.background.ignoresSafeArea()
 
-                Group {
-                    switch model.step {
-                    case .shop, .media:
-                        ScrollView {
-                            VStack(alignment: .leading, spacing: 16) {
-                                switch model.step {
-                                case .shop: shopStep
-                                case .media: mediaStep
-                                case .finish: EmptyView()
-                                }
-                            }
-                            .padding()
-                        }
-                    case .finish:
-                        finishStep
-                    }
+                VStack(spacing: 0) {
+                    PostComposeProgressView(current: model.step)
+
+                    stepContent
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-
-                footerBar
             }
-            .background(MazareTheme.background)
             .navigationTitle("投稿")
             .navigationBarTitleDisplayMode(.inline)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                composeFooter
+            }
             .task {
+                #if DEBUG
+                applyDebugSnapshotFixtureIfNeeded()
+                #endif
                 if let userId = appState.userId {
                     model.checkinShop = await CheckinRepository.shared.fetchActiveCheckinShopId(userId: userId)
                 }
             }
-            .sheet(item: $activeSheet) { sheet in
+            .fullScreenCover(isPresented: $showLocationIntro) {
+                locationIntroSheet
+            }
+            .sheet(isPresented: $showMazaruDetails) {
                 NavigationStack {
                     ScrollView {
-                        sheetContent(sheet)
+                        PostMazaruPickerView(settings: $model.mazaruSettings)
                             .padding()
                     }
                     .background(MazareTheme.background)
-                    .navigationTitle(sheetTitle(sheet))
+                    .navigationTitle("合流の詳細")
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
-                            Button("完了") { activeSheet = nil }
+                            Button("閉じる") { showMazaruDetails = false }
                         }
                     }
                 }
@@ -323,529 +311,716 @@ struct GuestPostView: View {
         }
     }
 
-    private var shopStep: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("どこのお店？")
-                .font(.title3.weight(.black))
-            Text("今夜シェアするお店を選んでください")
-                .font(.footnote)
-                .foregroundStyle(MazareTheme.muted)
+    @ViewBuilder
+    private var stepContent: some View {
+        switch model.step {
+        case .shopSearch:
+            shopSearchStep
+        case .shopPick:
+            shopPickStep
+        case .media:
+            mediaStep
+        case .comment:
+            commentStep
+        case .merge:
+            mergeStep
+        case .party:
+            partyStep
+        case .audience:
+            audienceStep
+        case .preview:
+            previewStep
+        }
+    }
 
-            if let checkin = model.checkinShop, checkin.shopId != model.selectedShopId {
-                Button {
-                    model.useCheckinShop()
-                } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("チェックイン中: \(checkin.name)")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(Color(hex: 0x00E87A))
-                        Text("タップしてこの店で続ける")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(MazareTheme.muted)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(14)
-                    .background(Color(hex: 0x00E87A).opacity(0.1))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(hex: 0x00E87A).opacity(0.35)))
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    // MARK: - Shop search
+
+    private var shopSearchStep: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            Text("どこで飲んでる？")
+                .font(.title.bold())
+                .foregroundStyle(MazareTheme.foreground)
+
+            TextField("お店名・エリア", text: $model.shopQuery)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .font(.body)
+                .foregroundStyle(MazareTheme.foreground)
+                .padding(.vertical, 14)
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(MazareTheme.muted.opacity(0.35)).frame(height: 1)
                 }
-                .buttonStyle(.plain)
-            }
-
-            HStack(spacing: 8) {
-                HStack {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundStyle(MazareTheme.muted)
-                    TextField("お店名・エリアで検索", text: $model.shopQuery)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .onSubmit { Task { await model.searchPlaces() } }
-                }
-                .padding(12)
-                .background(MazareTheme.card)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-
-                Button {
-                    Task { await model.searchPlaces() }
-                } label: {
-                    Text(model.loadingPlaces ? "…" : "検索")
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(MazareTheme.accent)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 12)
-                        .background(MazareTheme.card)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                }
-                .disabled(model.loadingPlaces)
-            }
-
-            Button {
-                Task { await model.loadNearby(location: location) }
-            } label: {
-                Label("現在地から近くのお店", systemImage: "mappin.and.ellipse")
-                    .font(.subheadline.weight(.bold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-            }
-            .buttonStyle(MazareSecondaryButtonStyle())
-            .disabled(model.loadingPlaces)
-
-            if model.locationDenied {
-                Text("位置情報の利用が許可されていません。設定アプリからオンにしてください。")
-                    .font(.caption)
-                    .foregroundStyle(MazareTheme.muted)
-            }
+                .onSubmit { Task { await model.searchPlaces() } }
 
             if model.loadingPlaces {
                 HStack(spacing: 8) {
-                    ProgressView()
-                    Text("お店を検索しています")
-                        .font(.caption)
+                    ProgressView().tint(MazareTheme.muted)
+                    Text("探してる…")
+                        .font(.subheadline)
                         .foregroundStyle(MazareTheme.muted)
                 }
-                .padding(.vertical, 8)
             }
 
-            if let name = model.selectedShopName, model.selectedShopId != nil {
-                HStack {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(MazareTheme.accent)
-                    Text("選択中: \(name)")
-                        .font(.subheadline.weight(.bold))
-                    Spacer()
-                    Button("解除") {
-                        model.selectedShopId = nil
-                        model.selectedPlace = nil
-                    }
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(MazareTheme.accent)
-                }
-                .padding(12)
-                .background(MazareTheme.accent.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            Button("近くのお店を見る") {
+                beginNearbyFlow()
             }
-
-            if !model.places.isEmpty {
-                ForEach(model.places) { place in
-                    let active = place.shopId == model.selectedShopId
-                    Button {
-                        model.selectPlace(place)
-                    } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(place.name)
-                                .font(.subheadline.weight(.bold))
-                                .foregroundStyle(MazareTheme.foreground)
-                            Text(place.address.isEmpty ? "店舗情報を準備中…" : place.address)
-                                .font(.caption)
-                                .foregroundStyle(MazareTheme.muted)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(14)
-                        .background(active ? MazareTheme.accent.opacity(0.12) : MazareTheme.card)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .stroke(active ? MazareTheme.accent.opacity(0.5) : Color.white.opacity(0.1), lineWidth: 1)
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(place.shopId == nil)
-                    .opacity(place.shopId == nil ? 0.7 : 1)
-                }
-            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(MazareTheme.accent)
 
             if let error = model.error {
-                Text(error).font(.footnote).foregroundStyle(.red.opacity(0.9))
+                Text(error)
+                    .font(.footnote)
+                    .foregroundStyle(.red.opacity(0.9))
             }
+
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+    }
+
+    // MARK: - Shop pick
+
+    private var shopPickStep: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text("この中どこ？")
+                    .font(.title.bold())
+                    .foregroundStyle(MazareTheme.foreground)
+
+                if let checkin = model.checkinShop {
+                    composeChip(
+                        emoji: "📍",
+                        title: checkin.name,
+                        subtitle: "いまここ · チェックイン中",
+                        selected: model.selectedShopId == checkin.shopId
+                    ) {
+                        model.useCheckinShop()
+                    }
+                }
+
+                if model.places.isEmpty && !model.loadingPlaces {
+                    Text("まだ候補がない → 検索に戻って探してね")
+                        .font(.subheadline)
+                        .foregroundStyle(MazareTheme.muted)
+                } else {
+                    FlowLayout(spacing: 10) {
+                        ForEach(model.places) { place in
+                            let active = place.shopId == model.selectedShopId
+                            composeChip(
+                                emoji: "🍻",
+                                title: place.name,
+                                subtitle: placeDistanceSubtitle(place),
+                                selected: active,
+                                enabled: place.shopId != nil
+                            ) {
+                                model.selectPlace(place)
+                            }
+                        }
+                    }
+                }
+
+                if model.locationDenied {
+                    Text("位置情報をオンにすると近くのお店が出るよ")
+                        .font(.footnote)
+                        .foregroundStyle(MazareTheme.muted)
+                }
+
+                if let name = model.selectedShopName, model.selectedShopId != nil {
+                    HStack {
+                        Text("選択中 · \(name)")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(MazareTheme.foreground)
+                        Spacer()
+                        Button("選び直す") {
+                            model.selectedShopId = nil
+                            model.selectedPlace = nil
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(MazareTheme.muted)
+                    }
+                }
+
+                if let error = model.error {
+                    Text(error).font(.footnote).foregroundStyle(.red.opacity(0.9))
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
         }
     }
+
+    // MARK: - Media
 
     private var mediaStep: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("今夜の1枚")
-                .font(.title3.weight(.black))
-            if let name = model.selectedShopName {
-                Text(name)
-                    .font(.footnote)
-                    .foregroundStyle(MazareTheme.muted)
-                    .lineLimit(1)
-            }
-
-            HStack {
-                Spacer()
-                mediaBadge(
-                    title: "動画 \(model.videoData == nil ? 0 : 1)/1",
-                    active: model.videoData != nil,
-                    activeColor: MazareTheme.accent
-                )
-                mediaBadge(
-                    title: "写真 \(model.imageDatas.count)/3",
-                    active: !model.imageDatas.isEmpty,
-                    activeColor: Color(hex: 0xFFAA00)
-                )
-            }
-
-            HStack(spacing: 10) {
-                PhotosPicker(selection: $model.imageItems, maxSelectionCount: 3, matching: .images) {
-                    mediaTile(title: "ライブラリ", systemImage: "photo.on.rectangle", accent: false)
-                }
-                .onChange(of: model.imageItems) { _, _ in
-                    Task { await model.loadImages() }
-                }
-
-                PhotosPicker(
-                    selection: Binding(
-                        get: { model.videoItem.map { [$0] } ?? [] },
-                        set: { model.videoItem = $0.first }
-                    ),
-                    maxSelectionCount: 1,
-                    matching: .videos
-                ) {
-                    mediaTile(title: "動画", systemImage: "video.fill", accent: true)
-                }
-                .onChange(of: model.videoItem) { _, _ in
-                    Task { await model.loadVideo() }
-                }
-            }
-
-            Text("写真は最大3枚 · 動画は1本 · 選び直すときは下の×または「すべて削除」")
-                .font(.caption2)
-                .foregroundStyle(MazareTheme.muted)
-                .multilineTextAlignment(.center)
+        VStack(spacing: 0) {
+            mediaHero
                 .frame(maxWidth: .infinity)
+                .frame(height: mediaHeroHeight)
 
-            if model.videoData != nil || !model.imageDatas.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text("選択中のメディア")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(MazareTheme.muted)
-                        Spacer()
-                        Button("すべて削除") {
-                            model.clearImages()
-                            model.clearVideo()
-                        }
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(MazareTheme.accent)
+            VStack(alignment: .leading, spacing: 20) {
+                Text("写真や動画は？")
+                    .font(.title.bold())
+                    .foregroundStyle(MazareTheme.foreground)
+
+                if let name = model.selectedShopName {
+                    Text(name)
+                        .font(.subheadline)
+                        .foregroundStyle(MazareTheme.muted)
+                        .lineLimit(1)
+                }
+
+                HStack(spacing: 10) {
+                    PhotosPicker(selection: $model.imageItems, maxSelectionCount: 3, matching: .images) {
+                        composeChipLabel(
+                            emoji: "📷",
+                            title: "写真",
+                            subtitle: "\(model.imageDatas.count)/3",
+                            selected: !model.imageDatas.isEmpty
+                        )
+                    }
+                    .onChange(of: model.imageItems) { _, _ in
+                        Task { await model.loadImages() }
                     }
 
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 10) {
-                            if let player = model.videoPlayer {
-                                ZStack(alignment: .topTrailing) {
-                                    VideoPlayer(player: player)
-                                        .frame(width: 120, height: 140)
-                                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                    removeButton { model.clearVideo() }
-                                }
-                            }
-
-                            ForEach(Array(model.imagePreviews.enumerated()), id: \.offset) { index, image in
-                                ZStack(alignment: .topTrailing) {
-                                    Image(uiImage: image)
-                                        .resizable()
-                                        .scaledToFill()
-                                        .frame(width: 120, height: 140)
-                                        .clipped()
-                                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                    removeButton { model.removeImage(at: index) }
-                                }
-                            }
-                        }
+                    PhotosPicker(
+                        selection: Binding(
+                            get: { model.videoItem.map { [$0] } ?? [] },
+                            set: { model.videoItem = $0.first }
+                        ),
+                        maxSelectionCount: 1,
+                        matching: .videos
+                    ) {
+                        composeChipLabel(
+                            emoji: "🎬",
+                            title: "動画",
+                            subtitle: model.videoData == nil ? "0/1" : "1/1",
+                            selected: model.videoData != nil
+                        )
+                    }
+                    .onChange(of: model.videoItem) { _, _ in
+                        Task { await model.loadVideo() }
                     }
                 }
-            } else {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [6]))
-                    .foregroundStyle(Color.white.opacity(0.15))
-                    .frame(height: 100)
-                    .overlay {
-                        Text("まだメディアが選択されていません")
-                            .font(.caption)
-                            .foregroundStyle(MazareTheme.muted)
+
+                if model.videoData != nil || !model.imageDatas.isEmpty {
+                    Button("すべて削除") {
+                        model.clearImages()
+                        model.clearVideo()
                     }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(MazareTheme.muted)
+                }
+
+                if let error = model.error {
+                    Text(error).font(.footnote).foregroundStyle(.red.opacity(0.9))
+                }
             }
+            .padding(20)
+
+            Spacer(minLength: 0)
         }
     }
 
-    private var finishStep: some View {
+  @ViewBuilder
+    private var mediaHero: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
-
             if let preview = model.imagePreviews.first {
                 Image(uiImage: preview)
                     .resizable()
                     .scaledToFill()
-                    .ignoresSafeArea()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipped()
             } else if let player = model.videoPlayer {
                 VideoPlayer(player: player)
-                    .ignoresSafeArea()
-            }
-
-            LinearGradient(
-                colors: [.clear, MazareTheme.background.opacity(0.9)],
-                startPoint: .center,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
-
-            VStack {
-                if let name = model.selectedShopName {
-                    Text(name)
-                        .font(.caption.weight(.bold))
-                        .lineLimit(1)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(.black.opacity(0.45))
-                        .clipShape(Capsule())
-                        .padding(.top, 8)
-                }
-                Spacer()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal)
-
-            VStack(spacing: 12) {
-                finishRailButton(
-                    label: "コメント",
-                    systemImage: "text.bubble",
-                    active: activeSheet == .comment || !model.bodyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                ) {
-                    activeSheet = .comment
-                }
-                finishRailButton(
-                    label: "マザる",
-                    systemImage: model.mazaruSettings.mode == "mazaru" ? "person.2.fill" : "person.2",
-                    active: activeSheet == .mood || model.mazaruSettings.hasSelection
-                ) {
-                    activeSheet = .mood
-                }
-                finishRailButton(
-                    label: "公開",
-                    systemImage: "globe",
-                    active: activeSheet == .audience || model.postAudience == .buddies,
-                    badge: model.postAudience == .buddies ? "友" : "全"
-                ) {
-                    activeSheet = .audience
-                }
-                finishRailButton(
-                    label: "誰と",
-                    systemImage: "person.3",
-                    active: activeSheet == .party || model.partySize != nil,
-                    badge: model.partySize.map(String.init)
-                ) {
-                    activeSheet = .party
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-            .padding(.trailing, 12)
-
-            if let message = model.message {
-                Text(message)
-                    .font(.footnote)
-                    .foregroundStyle(.green)
-                    .padding(.bottom, 80)
-                    .frame(maxHeight: .infinity, alignment: .bottom)
-            }
-            if let error = model.error {
-                Text(error)
-                    .font(.footnote)
-                    .foregroundStyle(.red.opacity(0.95))
-                    .padding(.horizontal)
-                    .padding(.bottom, 80)
-                    .frame(maxHeight: .infinity, alignment: .bottom)
-            }
-        }
-    }
-
-    private var footerBar: some View {
-        HStack(spacing: 12) {
-            if model.step != .shop {
-                Button("戻る") { model.goBack() }
-                    .buttonStyle(MazareSecondaryButtonStyle())
-            }
-            if model.step == .finish {
-                Button {
-                    Task { await model.submit(userId: appState.userId) }
-                } label: {
-                    Text(model.submitting ? "送信中…" : "投稿する")
-                }
-                .buttonStyle(MazarePrimaryButtonStyle())
-                .disabled(model.submitting || !model.canGoNext)
+                    .disabled(true)
             } else {
-                Button("次へ") { model.goNext() }
-                    .buttonStyle(MazarePrimaryButtonStyle())
-                    .disabled(!model.canGoNext)
-            }
-        }
-        .padding()
-        .background(MazareTheme.card.opacity(0.95))
-    }
-
-    @ViewBuilder
-    private func sheetContent(_ sheet: FinishToolSheet) -> some View {
-        switch sheet {
-        case .comment:
-            Text("今夜のひとこと（任意）")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(MazareTheme.muted)
-            TextField("今夜のひとこと… #タグもこの欄に", text: $model.bodyText, axis: .vertical)
-                .lineLimit(4 ... 8)
-                .padding(12)
-                .background(MazareTheme.card)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        case .mood:
-            PostMazaruPickerView(settings: $model.mazaruSettings)
-        case .party:
-            Text("一緒にいる人数がわかると、雰囲気が伝わりやすくなります。未設定でも投稿できます。")
-                .font(.caption)
-                .foregroundStyle(MazareTheme.muted)
-            partySizePicker
-        case .audience:
-            Text("知らない人とつながりたいときは「みんなに公開」、身内だけには「飲み友だけ」を選んでください。")
-                .font(.caption)
-                .foregroundStyle(MazareTheme.muted)
-            audiencePicker
-        }
-    }
-
-    private var audiencePicker: some View {
-        VStack(spacing: 10) {
-            ForEach([PostAudience.network, PostAudience.buddies], id: \.rawValue) { item in
-                Button {
-                    model.postAudience = item
-                } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(item == .network ? "みんなに公開" : "飲み友だけ")
-                            .font(.subheadline.weight(.bold))
-                        Text(item == .network ? "ネットワーク全体に届きます" : "相互承認した飲み友にだけ表示")
-                            .font(.caption)
-                            .foregroundStyle(MazareTheme.muted)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(12)
-                    .background(model.postAudience == item ? Color(hex: 0x00E87A).opacity(0.12) : MazareTheme.card)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(model.postAudience == item ? Color(hex: 0x00E87A).opacity(0.5) : Color.white.opacity(0.08))
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-
-    private var partySizePicker: some View {
-        HStack(spacing: 16) {
-            Button {
-                if let current = model.partySize {
-                    model.partySize = max(1, current - 1)
-                }
-            } label: {
-                Text("−")
-                    .font(.title3.weight(.bold))
-                    .frame(width: 44, height: 44)
-                    .background(MazareTheme.card)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            }
-            Text(model.partySize.map { "\($0)" } ?? "—")
-                .font(.title2.weight(.black))
-                .foregroundStyle(Color(hex: 0x00E87A))
-                .frame(minWidth: 48)
-            Button {
-                model.partySize = min(10, (model.partySize ?? 0) + 1)
-                if model.partySize == 0 { model.partySize = 1 }
-            } label: {
-                Text("+")
-                    .font(.title3.weight(.bold))
-                    .frame(width: 44, height: 44)
-                    .background(MazareTheme.card)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            }
-            if model.partySize != nil {
-                Button("クリア") { model.partySize = nil }
-                    .font(.caption.weight(.bold))
+                MazareTheme.card
+                Text("写真か動画を選んでね")
+                    .font(.subheadline)
                     .foregroundStyle(MazareTheme.muted)
             }
         }
-    }
-
-    private func sheetTitle(_ sheet: FinishToolSheet) -> String {
-        switch sheet {
-        case .comment: return "コメント・タグ"
-        case .mood: return "今夜マザる？"
-        case .party: return "誰と？（任意）"
-        case .audience: return "公開範囲"
+        .overlay(alignment: .bottomLeading) {
+            if !model.imageDatas.isEmpty || model.videoData != nil {
+                Text("プレビュー")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.75), radius: 6, y: 2)
+                    .padding(12)
+            }
         }
     }
 
-    private func mediaBadge(title: String, active: Bool, activeColor: Color) -> some View {
-        Text(title)
-            .font(.caption2.weight(.bold))
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(active ? activeColor.opacity(0.15) : MazareTheme.card)
-            .foregroundStyle(active ? activeColor : MazareTheme.muted)
-            .clipShape(Capsule())
+    private var mediaHeroHeight: CGFloat {
+        MazareTheme.palette == .refreshed ? 360 : 320
     }
 
-    private func mediaTile(title: String, systemImage: String, accent: Bool) -> some View {
-        VStack(spacing: 8) {
-            Image(systemName: systemImage)
-                .font(.title2)
-            Text(title)
-                .font(.caption.weight(.bold))
+    // MARK: - Comment
+
+    private var commentStep: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            Text("ひとこと足す？")
+                .font(.title.bold())
+                .foregroundStyle(MazareTheme.foreground)
+
+            TextField("ひとこと… #タグもここに", text: $model.bodyText, axis: .vertical)
+                .lineLimit(4 ... 8)
+                .font(.body)
+                .foregroundStyle(MazareTheme.foreground)
+                .padding(.vertical, 12)
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(MazareTheme.muted.opacity(0.35)).frame(height: 1)
+                }
+
+            Button("スキップ") {
+                model.bodyText = ""
+                model.goNext()
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(MazareTheme.muted)
+
+            Spacer(minLength: 0)
         }
-        .foregroundStyle(accent ? MazareTheme.accent : MazareTheme.foreground)
-        .frame(maxWidth: .infinity)
-        .frame(minHeight: 120)
-        .background(accent ? MazareTheme.accent.opacity(0.1) : MazareTheme.card)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(accent ? MazareTheme.accent.opacity(0.35) : Color.white.opacity(0.15))
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
     }
 
-    private func removeButton(action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: "xmark")
-                .font(.caption2.weight(.bold))
-                .foregroundStyle(.white)
-                .padding(6)
-                .background(.black.opacity(0.7))
-                .clipShape(Circle())
+    // MARK: - Merge
+
+    private var mergeStep: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            Text("誰かと合流する？")
+                .font(.title.bold())
+                .foregroundStyle(MazareTheme.foreground)
+
+            HStack(spacing: 10) {
+                composeChip(
+                    emoji: "🙌",
+                    title: "マザる",
+                    subtitle: "合流歓迎",
+                    selected: model.mazaruSettings.mode == "mazaru"
+                ) {
+                    model.mazaruSettings.mode = "mazaru"
+                }
+                composeChip(
+                    emoji: "🌙",
+                    title: "マザらない",
+                    subtitle: "身内だけ",
+                    selected: model.mazaruSettings.mode == "mazaranai"
+                ) {
+                    model.mazaruSettings.mode = "mazaranai"
+                    model.mazaruSettings.details = MazaruDetails()
+                }
+            }
+
+            if model.mazaruSettings.mode == "mazaru" {
+                Button("合流の詳細を設定") {
+                    showMazaruDetails = true
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(MazareTheme.muted)
+            }
+
+            Spacer(minLength: 0)
         }
-        .padding(6)
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
     }
 
-    private func finishRailButton(
-        label: String,
-        systemImage: String,
-        active: Bool,
-        badge: String? = nil,
+    // MARK: - Party
+
+    private var partyStep: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            Text("何人？")
+                .font(.title.bold())
+                .foregroundStyle(MazareTheme.foreground)
+
+            FlowLayout(spacing: 10) {
+                ForEach(1 ... 10, id: \.self) { n in
+                    let label = n == 10 ? "10人+" : "\(n)人"
+                    composeChip(
+                        emoji: "👥",
+                        title: label,
+                        subtitle: nil,
+                        selected: model.partySize == n
+                    ) {
+                        model.partySize = model.partySize == n ? nil : n
+                    }
+                }
+            }
+
+            Button("未設定のまま") {
+                model.partySize = nil
+                model.goNext()
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(MazareTheme.muted)
+
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+    }
+
+    // MARK: - Audience
+
+    private var audienceStep: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            Text("誰に見せる？")
+                .font(.title.bold())
+                .foregroundStyle(MazareTheme.foreground)
+
+            HStack(spacing: 10) {
+                composeChip(
+                    emoji: "🌍",
+                    title: "みんなに公開",
+                    subtitle: nil,
+                    selected: model.postAudience == .network
+                ) {
+                    model.postAudience = .network
+                }
+                composeChip(
+                    emoji: "🍻",
+                    title: "飲み友だけ",
+                    subtitle: nil,
+                    selected: model.postAudience == .buddies
+                ) {
+                    model.postAudience = .buddies
+                }
+            }
+
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+    }
+
+    // MARK: - Preview
+
+    private var previewStep: some View {
+        ZStack(alignment: .bottom) {
+            Group {
+                if let preview = model.imagePreviews.first {
+                    Image(uiImage: preview)
+                        .resizable()
+                        .scaledToFill()
+                } else if let player = model.videoPlayer {
+                    VideoPlayer(player: player)
+                        .disabled(true)
+                } else {
+                    MazareTheme.card
+                }
+            }
+            .ignoresSafeArea()
+
+            VStack(alignment: .leading, spacing: 12) {
+                if let name = model.selectedShopName {
+                    Text(name)
+                        .font(.headline.bold())
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.8), radius: 6, y: 2)
+                }
+
+                previewFactLine
+
+                FlowLayout(spacing: 8) {
+                    if let mode = model.mazaruSettings.mode {
+                        miniChip(mode == "mazaru" ? "🙌 合流歓迎" : "🌙 身内だけ")
+                    }
+                    if let party = model.partySize {
+                        miniChip("👥 \(party)人で飲み中")
+                    }
+                    miniChip(model.postAudience == .buddies ? "🍻 飲み友だけ" : "🌍 みんなに公開")
+                }
+
+                if let message = model.message {
+                    Text(message)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.green)
+                }
+                if let error = model.error {
+                    Text(error)
+                        .font(.footnote)
+                        .foregroundStyle(.red.opacity(0.95))
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.ultraThinMaterial)
+        }
+    }
+
+    private var previewFactLine: some View {
+        let partyText = model.partySize.map { "\($0)人で飲み中" } ?? "人数は未設定"
+        let mergeText = model.mazaruSettings.mode == "mazaru" ? "合流OK" : "合流なし"
+        return Text("\(partyText) · \(mergeText)")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.white)
+            .shadow(color: .black.opacity(0.75), radius: 6, y: 2)
+    }
+
+    // MARK: - Location intro
+
+    private var locationIntroSheet: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 28) {
+                Spacer(minLength: 40)
+                Text("近くのお店を見る？")
+                    .font(.title.bold())
+                    .foregroundStyle(MazareTheme.foreground)
+                Text("許可すると 0.8km くらいのお店が出るよ")
+                    .font(.subheadline)
+                    .foregroundStyle(MazareTheme.muted)
+                Spacer()
+            }
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(MazareTheme.background)
+            .safeAreaInset(edge: .bottom) {
+                Button("次へ") {
+                    showLocationIntro = false
+                    Task { await model.loadNearby(location: location) }
+                }
+                .buttonStyle(MazarePrimaryButtonStyle())
+                .padding(20)
+                .background(MazareTheme.background)
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("閉じる") { showLocationIntro = false }
+                }
+            }
+        }
+    }
+
+    // MARK: - Footer
+
+    private var composeFooter: some View {
+        VStack(spacing: 12) {
+            if model.step != .shopSearch {
+                Button("戻る") {
+                    model.goBack()
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(MazareTheme.muted)
+            }
+
+            Button {
+                Task { await primaryAction() }
+            } label: {
+                Text(primaryButtonTitle)
+            }
+            .buttonStyle(MazarePrimaryButtonStyle())
+            .disabled(!model.canAdvance || model.submitting)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
+        .background(MazareTheme.background)
+    }
+
+    private var primaryButtonTitle: String {
+        if model.submitting { return "送信中…" }
+        switch model.step {
+        case .shopSearch: return "検索する"
+        case .shopPick: return "次へ"
+        case .media: return "次へ"
+        case .comment: return "次へ"
+        case .merge, .party, .audience: return "次へ"
+        case .preview: return "投稿する"
+        }
+    }
+
+    private func primaryAction() async {
+        switch model.step {
+        case .shopSearch:
+            await model.searchPlaces()
+        case .shopPick, .media, .comment, .merge, .party, .audience:
+            model.goNext()
+        case .preview:
+            await model.submit(userId: appState.userId)
+        }
+    }
+
+    private func beginNearbyFlow() {
+        let status = location.authorization
+        if status == .notDetermined {
+            showLocationIntro = true
+            return
+        }
+        Task { await model.loadNearby(location: location) }
+    }
+
+    private func placeDistanceSubtitle(_ place: PlaceSummary) -> String? {
+        if place.latitude == 0, place.longitude == 0 {
+            if let text = place.openHoursText, !text.isEmpty { return text }
+            return place.address.isEmpty ? nil : place.address
+        }
+        guard let coord = location.coordinate else { return nil }
+        let from = CLLocation(latitude: coord.latitude, longitude: coord.longitude)
+        let to = CLLocation(latitude: place.latitude, longitude: place.longitude)
+        let meters = from.distance(from: to)
+        if meters < 1000 {
+            return String(format: "%.0fm", meters)
+        }
+        return String(format: "%.1fkm", meters / 1000)
+    }
+
+    // MARK: - Chips
+
+    private func composeChip(
+        emoji: String,
+        title: String,
+        subtitle: String?,
+        selected: Bool,
+        enabled: Bool = true,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            ZStack {
-                Image(systemName: systemImage)
-                    .font(.body.weight(.semibold))
-                if let badge {
-                    Text(badge)
-                        .font(.caption2.weight(.black))
-                }
-            }
-            .foregroundStyle(.white)
-            .frame(width: 44, height: 44)
-            .background(active ? MazareTheme.accent.opacity(0.35) : Color.black.opacity(0.45))
-            .overlay(Circle().stroke(active ? MazareTheme.accent.opacity(0.6) : Color.white.opacity(0.15)))
-            .clipShape(Circle())
-            .accessibilityLabel(label)
+            composeChipLabel(emoji: emoji, title: title, subtitle: subtitle, selected: selected)
         }
         .buttonStyle(.plain)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.45)
+    }
+
+    private func composeChipLabel(emoji: String, title: String, subtitle: String?, selected: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text(emoji)
+                Text(title)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(MazareTheme.foreground)
+            }
+            if let subtitle {
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundStyle(MazareTheme.muted)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(selected ? MazareTheme.card : Color.clear)
+        .overlay(
+            RoundedRectangle(cornerRadius: MazareTheme.cornerRadius, style: .continuous)
+                .stroke(selected ? MazareTheme.accent : MazareTheme.muted.opacity(0.45), lineWidth: selected ? 2 : 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: MazareTheme.cornerRadius, style: .continuous))
+    }
+
+    #if DEBUG
+    private func applyDebugSnapshotFixtureIfNeeded() {
+        let args = ProcessInfo.processInfo.arguments
+        guard args.contains("-GuestPostSnapshotMedia") || args.contains("-GuestPostSnapshotPreview") else { return }
+        model.selectedShopId = "snapshot-shop"
+        model.selectedPlace = PlaceSummary(
+            googlePlaceId: "snapshot",
+            name: "渋谷の立ち飲み 0.8km",
+            address: "東京都渋谷区",
+            latitude: 35.659,
+            longitude: 139.700,
+            types: [],
+            openHoursText: nil,
+            photoUrl: nil,
+            shopId: "snapshot-shop"
+        )
+        let size = CGSize(width: 800, height: 1000)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { ctx in
+            UIColor(red: 0.15, green: 0.12, blue: 0.1, alpha: 1).setFill()
+            ctx.fill(CGRect(origin: .zero, size: size))
+        }
+        model.imagePreviews = [image]
+        model.imageDatas = [image.jpegData(compressionQuality: 0.85) ?? Data()]
+        model.partySize = 3
+        model.mazaruSettings.mode = "mazaru"
+        model.bodyText = "いい感じ🍻"
+        if args.contains("-GuestPostSnapshotMedia") {
+            model.step = .media
+        } else {
+            model.step = .preview
+        }
+    }
+    #endif
+
+    private func miniChip(_ text: String) -> some View {
+        Text(text)
+            .font(.caption.weight(.bold))
+            .foregroundStyle(MazareTheme.foreground)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(MazareTheme.card.opacity(0.9))
+            .clipShape(Capsule())
     }
 }
+
+// MARK: - Before / After 比較用プレビュー
+
+#if DEBUG
+struct GuestPostLegacyShopReferenceView: View {
+    @State private var query = "渋谷"
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("どこで飲んでる？")
+                .font(.title3.weight(.black))
+            HStack {
+                TextField("お店名・エリアで検索", text: $query)
+                Button("検索") {}
+                    .foregroundStyle(Color(red: 1, green: 61 / 255, blue: 0))
+            }
+            .padding(12)
+            .background(Color(red: 17 / 255, green: 17 / 255, blue: 24 / 255))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            Button("現在地から近くのお店") {}
+                .buttonStyle(MazareSecondaryButtonStyle())
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color.white.opacity(0.1))
+                .frame(height: 56)
+                .overlay(Text("リスト形式の店候補").font(.caption).foregroundStyle(.gray))
+        }
+        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(red: 8 / 255, green: 8 / 255, blue: 16 / 255))
+    }
+}
+
+private struct GuestPostVisualComparisonView: View {
+    var body: some View {
+        HStack(spacing: 0) {
+            VStack(spacing: 4) {
+                Text("Before · legacy").font(.caption2).foregroundStyle(.secondary)
+                GuestPostLegacyShopReferenceView()
+            }
+            VStack(spacing: 4) {
+                Text("After · refreshed").font(.caption2).foregroundStyle(.secondary)
+                GuestPostView()
+                    .environmentObject(AppState())
+                    .onAppear { MazareTheme.palette = .refreshed }
+            }
+        }
+        .frame(width: 780, height: 480)
+    }
+}
+
+#Preview("GuestPost — After (shop search)") {
+    GuestPostView()
+        .environmentObject(AppState())
+        .onAppear { MazareTheme.palette = .refreshed }
+}
+
+#Preview("GuestPost — Before (legacy reference)") {
+    GuestPostLegacyShopReferenceView()
+        .onAppear { MazareTheme.palette = .legacy }
+}
+
+#Preview("GuestPost — Before / After") {
+    GuestPostVisualComparisonView()
+        .environmentObject(AppState())
+}
+#endif
 
 private extension Color {
     init(hex: UInt32) {
