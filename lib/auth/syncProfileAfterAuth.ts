@@ -13,6 +13,8 @@ export async function syncProfileAfterAuth(user: User) {
     id: string;
     user_type: string;
     display_name?: string;
+    age_confirmed_at?: string;
+    terms_accepted_at?: string;
   } = {
     id: user.id,
     user_type: userType,
@@ -22,7 +24,19 @@ export async function syncProfileAfterAuth(user: User) {
     row.display_name = displayName;
   }
 
-  const { error } = await supabase.from("profiles").upsert(row, {
+  const meta = user.user_metadata ?? {};
+  const ageConfirmedAt =
+    typeof meta.age_confirmed_at === "string" ? meta.age_confirmed_at : null;
+  const termsAcceptedAt =
+    typeof meta.terms_accepted_at === "string" ? meta.terms_accepted_at : null;
+
+  const rowWithCompliance = {
+    ...row,
+    ...(ageConfirmedAt ? { age_confirmed_at: ageConfirmedAt } : {}),
+    ...(termsAcceptedAt ? { terms_accepted_at: termsAcceptedAt } : {}),
+  };
+
+  const { error } = await supabase.from("profiles").upsert(rowWithCompliance, {
     onConflict: "id",
   });
 

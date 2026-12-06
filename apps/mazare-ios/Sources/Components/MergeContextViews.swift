@@ -180,20 +180,8 @@ struct NightOutMetaRow: View {
     }
 
     private var nightOutChips: [String] {
-        var out: [String] = []
-        if let stop = post.stopNumber, stop >= 1 {
-            out.append("今夜\(stop)軒目")
-        }
-        if let cups = post.drinkCups, cups >= 1 {
-            out.append("トータル\(cups)杯")
-        }
-        if let drink = post.drinkName, !drink.isEmpty {
-            out.append(drink)
-        }
-        if let party = post.partySize, party >= 1 {
-            out.append("\(party)人で飲み中")
-        }
-        return out
+        guard let party = post.partySize, party >= 1 else { return [] }
+        return ["\(party)人で飲み中"]
     }
 }
 

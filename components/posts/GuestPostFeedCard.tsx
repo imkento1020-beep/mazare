@@ -7,10 +7,6 @@ import { formatRelativePostedAt } from "@/lib/home/formatRelativePostedAt";
 import ReelCaption from "@/components/home/reels/ReelCaption";
 import { getPostCardLocationLabel, type GeoPoint } from "@/lib/geo/postCardLocation";
 import { formatGuestPostBodyForDisplay } from "@/lib/guest-post/composeBody";
-import {
-  getTonightCupDisplay,
-  getVisitOrder,
-} from "@/lib/guest-post/nightOut";
 import PostMergeContextBlock from "@/components/posts/PostMergeContextBlock";
 import ContactPostSheet from "@/components/matching/ContactPostSheet";
 import type { TonightSocialContext } from "@/lib/profile/tonightSocialContext";
@@ -33,6 +29,7 @@ import {
 import { fetchCommentCountsByPostIds } from "@/lib/comments/api";
 import { resolvePostMedia } from "@/lib/guest-post/resolvePostMedia";
 import { supabase } from "@/lib/supabase";
+import SafetyActionMenu from "@/components/safety/SafetyActionMenu";
 
 type GuestPostFeedCardProps = {
   post: VibePost;
@@ -394,8 +391,6 @@ export default function GuestPostFeedCard({
     };
   }, [post.id]);
   const shop = post.shops;
-  const visitOrder = getVisitOrder(post);
-  const cupTotal = getTonightCupDisplay(post, tonightTotalCups);
   const comment = formatGuestPostBodyForDisplay(post.comment, post.hashtags);
   const displayName = post.author_display_name?.trim() || "ゲスト";
   const locationLabel = getPostCardLocationLabel(userLocation, shop);
@@ -454,7 +449,7 @@ export default function GuestPostFeedCard({
           aria-hidden
         />
 
-        <div className="absolute left-3 top-3 z-[3] flex items-center gap-2">
+        <div className="absolute inset-x-3 top-3 z-[3] flex items-center gap-2">
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#ff3d00] text-[11px] font-extrabold leading-none text-white">
             {authorInitial(post.author_display_name)}
           </span>
@@ -462,15 +457,23 @@ export default function GuestPostFeedCard({
             <Link
               href={`/user/${post.author_id}`}
               onClick={(e) => e.stopPropagation()}
-              className="pointer-events-auto text-xs font-semibold leading-none text-[#eeeaf4] hover:underline"
+              className="pointer-events-auto min-w-0 flex-1 truncate text-xs font-semibold leading-none text-[#eeeaf4] hover:underline"
             >
               {displayName}
             </Link>
           ) : (
-            <span className="text-xs font-semibold leading-none text-[#eeeaf4]">
+            <span className="min-w-0 flex-1 truncate text-xs font-semibold leading-none text-[#eeeaf4]">
               {displayName}
             </span>
           )}
+          {showActions && post.author_id ? (
+            <SafetyActionMenu
+              targetUserId={post.author_id}
+              targetPostId={post.id}
+              userLabel={displayName}
+              className="pointer-events-auto -mr-1"
+            />
+          ) : null}
         </div>
 
         {showActions && (

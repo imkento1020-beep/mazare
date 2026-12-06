@@ -8,7 +8,9 @@ struct RootView: View {
             if !appState.isReady {
                 LaunchLoadingView()
             } else if appState.isSignedIn {
-                MainTabView()
+                AccountComplianceGate {
+                    MainTabView()
+                }
             } else {
                 WelcomeView()
             }

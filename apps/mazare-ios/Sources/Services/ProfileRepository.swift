@@ -285,4 +285,42 @@ final class ProfileRepository {
             return 0
         }
     }
+
+    func hasAccountCompliance(userId: String) async -> Bool {
+        struct Row: Decodable {
+            let ageConfirmedAt: String?
+            let termsAcceptedAt: String?
+
+            enum CodingKeys: String, CodingKey {
+                case ageConfirmedAt = "age_confirmed_at"
+                case termsAcceptedAt = "terms_accepted_at"
+            }
+        }
+
+        do {
+            let row: Row = try await client
+                .from("profiles")
+                .select("age_confirmed_at, terms_accepted_at")
+                .eq("id", value: userId)
+                .single()
+                .execute()
+                .value
+            return row.ageConfirmedAt != nil && row.termsAcceptedAt != nil
+        } catch {
+            return false
+        }
+    }
+
+    func recordAccountCompliance(userId: String) async throws {
+        struct Row: Encodable {
+            let id: String
+            let age_confirmed_at: String
+            let terms_accepted_at: String
+        }
+        let now = ISO8601DateFormatter().string(from: Date())
+        try await client
+            .from("profiles")
+            .upsert(Row(id: userId, age_confirmed_at: now, terms_accepted_at: now))
+            .execute()
+    }
 }

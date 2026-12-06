@@ -76,6 +76,8 @@ struct MyPageView: View {
     @StateObject private var model = MyPageViewModel()
     @State private var tab: MyPageTab = .messages
     @State private var drinkLogMode: DrinkLogDisplayMode = .grid
+    @State private var showDeleteAccountConfirm = false
+    @State private var deletingAccount = false
 
     var body: some View {
         NavigationStack {
@@ -121,6 +123,14 @@ struct MyPageView: View {
             .onChange(of: tab) { _, newTab in
                 guard newTab == .tonight, let userId = appState.userId else { return }
                 Task { await model.reloadTonightInterests(userId: userId) }
+            }
+            .alert("アカウントを削除しますか？", isPresented: $showDeleteAccountConfirm) {
+                Button("削除する", role: .destructive) {
+                    Task { await deleteAccount() }
+                }
+                Button("キャンセル", role: .cancel) {}
+            } message: {
+                Text("プロフィールや投稿など、アカウントに紐づくデータは削除されます。この操作は取り消せません。")
             }
         }
     }
@@ -250,6 +260,21 @@ struct MyPageView: View {
         }
     }
 
+    private func deleteAccount() async {
+        deletingAccount = true
+        defer { deletingAccount = false }
+        do {
+            guard let session = try? await SupabaseService.shared.client.auth.session else {
+                model.error = "ログインが必要です"
+                return
+            }
+            try await AccountAPIClient.shared.deleteAccount(accessToken: session.accessToken)
+            await appState.signOut()
+        } catch {
+            model.error = error.localizedDescription
+        }
+    }
+
     private var accountTab: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -316,6 +341,15 @@ struct MyPageView: View {
                     Task { await appState.signOut() }
                 }
                 .buttonStyle(MazareSecondaryButtonStyle())
+
+                if appState.isRegisteredUser {
+                    Button("アカウントを削除") {
+                        showDeleteAccountConfirm = true
+                    }
+                    .font(.caption)
+                    .foregroundStyle(MazareTheme.muted)
+                    .padding(.top, 4)
+                }
 
                 if let error = model.error {
                     Text(error)

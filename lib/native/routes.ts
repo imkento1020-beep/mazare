@@ -6,6 +6,7 @@ export function isNativePublicPath(pathname: string): boolean {
     pathname.startsWith("/login") ||
     pathname.startsWith("/signup") ||
     pathname.startsWith("/auth/") ||
+    pathname.startsWith("/account/compliance") ||
     pathname.startsWith("/terms") ||
     pathname.startsWith("/privacy") ||
     pathname.startsWith("/contact") ||

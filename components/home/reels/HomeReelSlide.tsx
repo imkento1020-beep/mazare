@@ -7,10 +7,6 @@ import { formatRelativePostedAt } from "@/lib/home/formatRelativePostedAt";
 import { isWithinRecentPostsWindow } from "@/lib/home/recentWindow";
 import { getPostCardLocationLabel, type GeoPoint } from "@/lib/geo/postCardLocation";
 import { formatGuestPostBodyForDisplay } from "@/lib/guest-post/composeBody";
-import {
-  getTonightCupDisplay,
-  getVisitOrder,
-} from "@/lib/guest-post/nightOut";
 import PostMediaCarousel from "@/components/posts/PostMediaCarousel";
 import VibePostCommentSheet from "@/components/comments/VibePostCommentSheet";
 import { usePostViewTracking } from "@/lib/home/usePostViewTracking";
@@ -23,6 +19,7 @@ import {
 } from "@/components/icons/FeedActionIcons";
 import PostMergeContextBlock from "@/components/posts/PostMergeContextBlock";
 import ContactPostSheet from "@/components/matching/ContactPostSheet";
+import SafetyActionMenu from "@/components/safety/SafetyActionMenu";
 import {
   effectiveMazaruOnPost,
   resolvePostFeedSocialContext,
@@ -126,8 +123,6 @@ export default function HomeReelSlide({
   const authorSocial = resolvePostFeedSocialContext(post);
 
   const shop = post.shops;
-  const visitOrder = getVisitOrder(post);
-  const cups = getTonightCupDisplay(post, tonightTotalCups);
   const caption = formatGuestPostBodyForDisplay(post.comment, post.hashtags);
   const name = post.author_display_name?.trim() || "ゲスト";
   const locationLabel = getPostCardLocationLabel(userLocation, shop);
@@ -203,15 +198,23 @@ export default function HomeReelSlide({
               <Link
                 href={`/user/${post.author_id}`}
                 onClick={(e) => e.stopPropagation()}
-                className="pointer-events-auto truncate text-[13px] font-bold leading-none text-[#eeeaf4] [text-shadow:0_1px_6px_rgba(0,0,0,0.85)]"
+                className="pointer-events-auto min-w-0 truncate text-[13px] font-bold leading-none text-[#eeeaf4] [text-shadow:0_1px_6px_rgba(0,0,0,0.85)]"
               >
                 {name}
               </Link>
             ) : (
-              <p className="truncate text-[13px] font-bold leading-none text-[#eeeaf4] [text-shadow:0_1px_6px_rgba(0,0,0,0.85)]">
+              <p className="min-w-0 truncate text-[13px] font-bold leading-none text-[#eeeaf4] [text-shadow:0_1px_6px_rgba(0,0,0,0.85)]">
                 {name}
               </p>
             )}
+            {post.author_id ? (
+              <SafetyActionMenu
+                targetUserId={post.author_id}
+                targetPostId={post.id}
+                userLabel={name}
+                className="pointer-events-auto shrink-0"
+              />
+            ) : null}
           </div>
           {when ? (
             <p className="mt-1 pl-10 text-[10px] font-medium leading-none text-white/55">
@@ -219,11 +222,11 @@ export default function HomeReelSlide({
             </p>
           ) : null}
         </div>
-        {isRecentTonight && (
+        {isRecentTonight ? (
           <span className="shrink-0 rounded-full border border-[#ff3d00]/40 bg-[#ff3d00]/15 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-[#ff3d00]">
             Tonight
           </span>
-        )}
+        ) : null}
       </div>
 
       <div className="absolute bottom-[22%] right-3 z-10 flex flex-col items-center gap-3">

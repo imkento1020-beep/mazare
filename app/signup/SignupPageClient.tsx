@@ -17,6 +17,10 @@ import {
   validateDisplayName,
 } from "@/lib/auth/displayName";
 import { syncProfileAfterAuth } from "@/lib/auth/syncProfileAfterAuth";
+import AccountComplianceFields, {
+  accountComplianceFormValid,
+} from "@/components/auth/AccountComplianceFields";
+import { recordAccountCompliance } from "@/lib/auth/accountCompliance";
 
 type UserType = "guest" | "owner";
 
@@ -42,6 +46,8 @@ async function resendSignupConfirmation(input: {
   password: string;
   userType: UserType;
   displayName: string;
+  ageConfirmed: boolean;
+  termsAccepted: boolean;
 }) {
   return fetch("/api/auth/resend-confirmation", {
     method: "POST",
@@ -64,6 +70,8 @@ export default function SignupPageClient() {
   const [emailSent, setEmailSent] = useState(false);
   const [showResend, setShowResend] = useState(false);
   const [resending, setResending] = useState(false);
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
 
   useEffect(() => {
     if (searchParams.get("type") === "owner") {
@@ -104,11 +112,19 @@ export default function SignupPageClient() {
       return;
     }
 
+    if (!accountComplianceFormValid(ageConfirmed, termsAccepted)) {
+      setResending(false);
+      setError("20歳以上の確認と利用規約への同意が必要です。");
+      return;
+    }
+
     const response = await resendSignupConfirmation({
       email,
       password,
       userType,
       displayName: nameCheck.value,
+      ageConfirmed,
+      termsAccepted,
     });
     const data = (await response.json()) as { message?: string };
 
@@ -137,6 +153,12 @@ export default function SignupPageClient() {
       return;
     }
 
+    if (!accountComplianceFormValid(ageConfirmed, termsAccepted)) {
+      setLoading(false);
+      setError("20歳以上の確認と利用規約への同意が必要です。");
+      return;
+    }
+
     const {
       data: { user: currentUser },
     } = await supabase.auth.getUser();
@@ -160,6 +182,7 @@ export default function SignupPageClient() {
       } = await supabase.auth.getUser();
       if (upgradedUser) {
         await syncProfileAfterAuth(upgradedUser);
+        await recordAccountCompliance(upgradedUser.id);
       }
 
       setEmailSent(true);
@@ -175,6 +198,8 @@ export default function SignupPageClient() {
         password,
         userType,
         displayName: nameCheck.value,
+        ageConfirmed,
+        termsAccepted,
       }),
     });
 
@@ -360,6 +385,14 @@ export default function SignupPageClient() {
               </div>
             </fieldset>
 
+            <AccountComplianceFields
+              idPrefix="signup"
+              ageConfirmed={ageConfirmed}
+              termsAccepted={termsAccepted}
+              onAgeConfirmedChange={setAgeConfirmed}
+              onTermsAcceptedChange={setTermsAccepted}
+            />
+
             {emailSent && (
               <div className="space-y-2 rounded-lg border border-[#00e87a]/30 bg-[#00e87a]/10 px-4 py-3 text-sm text-[#00e87a]">
                 <p>
@@ -396,7 +429,10 @@ export default function SignupPageClient() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={
+                loading ||
+                !accountComplianceFormValid(ageConfirmed, termsAccepted)
+              }
               className="w-full rounded-lg bg-[#ff3d00] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#e63600] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "作成中..." : "サインアップ"}

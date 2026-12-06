@@ -62,6 +62,10 @@ import {
   type MergeMaxHeadcountFilter,
   type PostMazaruDetailFilters,
 } from "@/lib/search/postMazaruSearchFilters";
+import { isMazaruGenderPreferenceEnabled } from "@/lib/featureFlags/mazaruGenderPreference";
+import { filterPostsForViewer } from "@/lib/safety/feedVisibility";
+import { fetchMutualBlockUserIds } from "@/lib/safety/userBlocks";
+import { supabase } from "@/lib/supabase";
 
 export default function SearchPageClient() {
   const searchParams = useSearchParams();
@@ -91,6 +95,22 @@ export default function SearchPageClient() {
     new Map(),
   );
   const countsRequestRef = useRef(0);
+  const [viewerId, setViewerId] = useState<string | null>(null);
+  const [blockedUserIds, setBlockedUserIds] = useState<Set<string>>(
+    () => new Set(),
+  );
+
+  useEffect(() => {
+    void supabase.auth.getSession().then(async ({ data: { session } }) => {
+      const id = session?.user?.id ?? null;
+      setViewerId(id);
+      if (id) {
+        setBlockedUserIds(await fetchMutualBlockUserIds(id));
+      } else {
+        setBlockedUserIds(new Set());
+      }
+    });
+  }, []);
 
   useEffect(() => {
     const query = searchParams.get("q");
@@ -141,18 +161,27 @@ export default function SearchPageClient() {
     return sortShopSearchItemsByActivity(filteredShops);
   }, [filteredShops, shopFilters, userLocation]);
 
-  const filteredPosts = useMemo(
-    () =>
-      filterPostSearchRows(postRows, {
-        search,
-        areas,
-        mergeAttitudes: mergeFilters,
-        vibeScales: vibeFilters,
-        partySize,
-        mazaruDetails,
-      }),
-    [postRows, search, areas, mergeFilters, vibeFilters, partySize, mazaruDetails],
-  );
+  const filteredPosts = useMemo(() => {
+    const rows = filterPostSearchRows(postRows, {
+      search,
+      areas,
+      mergeAttitudes: mergeFilters,
+      vibeScales: vibeFilters,
+      partySize,
+      mazaruDetails,
+    });
+    return filterPostsForViewer(rows, viewerId, blockedUserIds);
+  }, [
+    postRows,
+    search,
+    areas,
+    mergeFilters,
+    vibeFilters,
+    partySize,
+    mazaruDetails,
+    viewerId,
+    blockedUserIds,
+  ]);
 
   const tonightCupTotals = useMemo(
     () => buildTonightCumulativeCupTotals(filteredPosts),
@@ -350,18 +379,22 @@ export default function SearchPageClient() {
                 </SearchFilterChip>
               ))}
             </SearchFilterGroup>
-            <SearchFilterGroup label="求める人数（男女）">
-              {GENDER_MIX_OPTIONS.filter((o) => o.id !== "not_say").map((opt) => (
-                <SearchFilterChip
-                  key={opt.id}
-                  active={mazaruDetails.mergeGenderMix.has(opt.id)}
-                  accent="green"
-                  onClick={() => toggleMazaruGenderMix(opt.id)}
-                >
-                  {opt.label}
-                </SearchFilterChip>
-              ))}
-            </SearchFilterGroup>
+            {isMazaruGenderPreferenceEnabled() ? (
+              <SearchFilterGroup label="求める人数（男女）">
+                {GENDER_MIX_OPTIONS.filter((o) => o.id !== "not_say").map(
+                  (opt) => (
+                    <SearchFilterChip
+                      key={opt.id}
+                      active={mazaruDetails.mergeGenderMix.has(opt.id)}
+                      accent="green"
+                      onClick={() => toggleMazaruGenderMix(opt.id)}
+                    >
+                      {opt.label}
+                    </SearchFilterChip>
+                  ),
+                )}
+              </SearchFilterGroup>
+            ) : null}
             <SearchFilterGroup label="今の人数">
               {(
                 [

@@ -6,6 +6,8 @@ struct SignupView: View {
     @State private var loading = false
     @State private var errorText: String?
     @State private var showPassword = false
+    @State private var ageConfirmed = false
+    @State private var termsAccepted = false
 
     var body: some View {
         ScrollView {
@@ -35,6 +37,27 @@ struct SignupView: View {
                     }
                 }
 
+                VStack(alignment: .leading, spacing: 12) {
+                    Toggle(isOn: $ageConfirmed) {
+                        Text("私は20歳以上です")
+                            .font(.subheadline)
+                            .foregroundStyle(MazareTheme.foreground)
+                    }
+                    .toggleStyle(.switch)
+                    .tint(MazareTheme.accent)
+
+                    Toggle(isOn: $termsAccepted) {
+                        Text("利用規約とプライバシーポリシーに同意します")
+                            .font(.subheadline)
+                            .foregroundStyle(MazareTheme.foreground)
+                    }
+                    .toggleStyle(.switch)
+                    .tint(MazareTheme.accent)
+                }
+                .padding(16)
+                .background(MazareTheme.card)
+                .clipShape(RoundedRectangle(cornerRadius: MazareTheme.cornerRadius))
+
                 if let errorText {
                     Text(errorText).font(.footnote).foregroundStyle(.red)
                 }
@@ -49,7 +72,7 @@ struct SignupView: View {
                     }
                 }
                 .buttonStyle(MazarePrimaryButtonStyle())
-                .disabled(loading)
+                .disabled(loading || !ageConfirmed || !termsAccepted)
             }
             .padding(24)
         }
@@ -58,11 +81,18 @@ struct SignupView: View {
     }
 
     private func submit() async {
+        guard ageConfirmed, termsAccepted else {
+            errorText = "20歳以上の確認と規約への同意が必要です。"
+            return
+        }
         loading = true
         errorText = nil
         defer { loading = false }
         do {
             try await AuthRepository.shared.signUp(form: form)
+            if let userId = try? await SupabaseService.shared.client.auth.session.user.id.uuidString {
+                try? await ProfileRepository.shared.recordAccountCompliance(userId: userId)
+            }
             dismiss()
         } catch {
             errorText = error.localizedDescription

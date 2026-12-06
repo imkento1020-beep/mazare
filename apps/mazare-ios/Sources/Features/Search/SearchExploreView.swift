@@ -317,15 +317,17 @@ private struct PostSearchFilterPanel: View {
                 }
             }
 
-            filterRow(title: "求める人数（男女）") {
-                chip("半々くらい", active: model.postMazaruFilters.mergeGenderMix.contains("balanced")) {
-                    model.toggleMergeGenderMixFilter("balanced")
-                }
-                chip("男性多め", active: model.postMazaruFilters.mergeGenderMix.contains("mostly_men")) {
-                    model.toggleMergeGenderMixFilter("mostly_men")
-                }
-                chip("女性多め", active: model.postMazaruFilters.mergeGenderMix.contains("mostly_women")) {
-                    model.toggleMergeGenderMixFilter("mostly_women")
+            if MazareFeatureFlags.mazaruGenderPreferenceEnabled {
+                filterRow(title: "求める人数（男女）") {
+                    chip("半々くらい", active: model.postMazaruFilters.mergeGenderMix.contains("balanced")) {
+                        model.toggleMergeGenderMixFilter("balanced")
+                    }
+                    chip("男性多め", active: model.postMazaruFilters.mergeGenderMix.contains("mostly_men")) {
+                        model.toggleMergeGenderMixFilter("mostly_men")
+                    }
+                    chip("女性多め", active: model.postMazaruFilters.mergeGenderMix.contains("mostly_women")) {
+                        model.toggleMergeGenderMixFilter("mostly_women")
+                    }
                 }
             }
         }

@@ -5,6 +5,7 @@ import {
   type MazaruDetails,
   type PostMazaruSettings,
 } from "@/lib/guest-post/mazaruSettings";
+import { isMazaruGenderPreferenceEnabled } from "@/lib/featureFlags/mazaruGenderPreference";
 import {
   labelForMergeAttitude,
   MERGE_ATTITUDES,
@@ -44,16 +45,18 @@ export function buildMazaruDetailRows(
     });
   }
 
-  const mergeGender = displayGenderMixField({
-    men: details.mergeMenCount,
-    women: details.mergeWomenCount,
-    legacy: details.mergeGenderMix,
-  });
-  if (mergeGender) {
-    rows.push({
-      label: "求める人数（男女）",
-      value: mergeGender,
+  if (isMazaruGenderPreferenceEnabled()) {
+    const mergeGender = displayGenderMixField({
+      men: details.mergeMenCount,
+      women: details.mergeWomenCount,
+      legacy: details.mergeGenderMix,
     });
+    if (mergeGender) {
+      rows.push({
+        label: "求める人数（男女）",
+        value: mergeGender,
+      });
+    }
   }
 
   if (details.mergeMood) {

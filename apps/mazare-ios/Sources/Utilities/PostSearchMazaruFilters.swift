@@ -26,9 +26,10 @@ struct PostMazaruSearchFilterState: Equatable {
     var mergeMaxHeadcount: MergeMaxHeadcountSearchFilter = .any
 
     var hasMazaruDetailFilters: Bool {
-        !mergeMoods.isEmpty
+        let gender = MazareFeatureFlags.mazaruGenderPreferenceEnabled && !mergeGenderMix.isEmpty
+        return !mergeMoods.isEmpty
             || !mergeMeetups.isEmpty
-            || !mergeGenderMix.isEmpty
+            || gender
             || mergeMaxHeadcount != .any
     }
 }
@@ -82,7 +83,7 @@ enum PostSearchMazaruFilters {
         if !filters.mergeMeetups.isEmpty {
             guard let meet = details.mergeMeetup, filters.mergeMeetups.contains(meet) else { return false }
         }
-        if !filters.mergeGenderMix.isEmpty {
+        if MazareFeatureFlags.mazaruGenderPreferenceEnabled, !filters.mergeGenderMix.isEmpty {
             guard let mix = effectiveMergeGenderMix(details), filters.mergeGenderMix.contains(mix) else {
                 return false
             }
