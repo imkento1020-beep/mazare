@@ -19,9 +19,9 @@ struct ContactPostSheetView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("\(authorName)さん（\(shopName)）に、今夜の合流の意思を送ります。相手は通知で受け取れます。")
-                        .font(.caption)
-                        .foregroundStyle(MazareTheme.muted)
+                    Text("\(authorName)さん（\(shopName)）に連絡します")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(MazareTheme.foreground)
 
                     FlowLayout(spacing: 8) {
                         ForEach(contactTemplates, id: \.self) { tpl in

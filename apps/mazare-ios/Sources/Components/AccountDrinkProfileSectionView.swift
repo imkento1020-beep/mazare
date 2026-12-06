@@ -68,7 +68,7 @@ struct AccountDrinkProfileSectionView: View {
       Text("飲みプロフィール")
         .font(.headline)
       if model.migrationRequired {
-        Text("データベースに列がありません。supabase/profile-drink-prefs.sql の実行が必要です。")
+        Text("いまは保存できません。しばらくしてからお試しください。")
           .font(.caption2)
           .foregroundStyle(.orange)
           .padding(10)

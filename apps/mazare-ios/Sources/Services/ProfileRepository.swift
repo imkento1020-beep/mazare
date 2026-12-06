@@ -26,9 +26,10 @@ final class ProfileRepository {
         var errorDescription: String? {
             switch self {
             case .migrationRequired:
-                return "飲みプロフィールの保存に新しい列が必要です。supabase/profile-drink-prefs.sql を実行してください。"
+                return "いまは飲みプロフィールを保存できません。しばらくしてからもう一度お試しください。"
             case .saveFailed(let message):
-                return message
+                print("[ProfileRepository] saveFailed: \(message)")
+                return "保存できませんでした。もう一度お試しください。"
             }
         }
     }

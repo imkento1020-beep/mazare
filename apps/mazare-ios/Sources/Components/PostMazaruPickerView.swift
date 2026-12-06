@@ -5,13 +5,9 @@ struct PostMazaruPickerView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("今夜、近くの人と合流したいかどうかを選べます。")
-                .font(.caption)
-                .foregroundStyle(MazareTheme.muted)
-
             HStack(spacing: 10) {
-                modeCard(mode: "mazaru", title: "マザる", subtitle: "近くにいる人に合流できることを伝えます", accent: Color(hex: 0x00E87A))
-                modeCard(mode: "mazaranai", title: "マザらない", subtitle: "今夜は内輪で飲みます（投稿のみ）", accent: MazareTheme.muted)
+                modeCard(mode: "mazaru", title: "マザる", subtitle: "合流を希望する", accent: Color(hex: 0x00E87A))
+                modeCard(mode: "mazaranai", title: "マザらない", subtitle: "身内だけで飲む", accent: MazareTheme.muted)
             }
 
             if settings.mode == "mazaru" {
@@ -50,7 +46,7 @@ struct PostMazaruPickerView: View {
                         }
                     }
 
-                    Text("今夜の飲みの気分")
+                    Text("どんなノリ？")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(MazareTheme.foreground)
                     HStack(spacing: 8) {

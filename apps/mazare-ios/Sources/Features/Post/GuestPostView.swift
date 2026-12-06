@@ -325,11 +325,8 @@ struct GuestPostView: View {
 
     private var shopStep: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("どこのお店？")
+            Text("どこのお店で飲みますか？")
                 .font(.title3.weight(.black))
-            Text("今夜シェアするお店を選んでください")
-                .font(.footnote)
-                .foregroundStyle(MazareTheme.muted)
 
             if let checkin = model.checkinShop, checkin.shopId != model.selectedShopId {
                 Button {
@@ -339,7 +336,7 @@ struct GuestPostView: View {
                         Text("チェックイン中: \(checkin.name)")
                             .font(.subheadline.weight(.bold))
                             .foregroundStyle(Color(hex: 0x00E87A))
-                        Text("タップしてこの店で続ける")
+                        Text("このお店で続ける")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(MazareTheme.muted)
                     }
@@ -391,7 +388,7 @@ struct GuestPostView: View {
             .disabled(model.loadingPlaces)
 
             if model.locationDenied {
-                Text("位置情報の利用が許可されていません。設定アプリからオンにしてください。")
+                Text("近くのお店を探すには、設定で位置情報をオンにしてください。")
                     .font(.caption)
                     .foregroundStyle(MazareTheme.muted)
             }
@@ -462,7 +459,7 @@ struct GuestPostView: View {
 
     private var mediaStep: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("今夜の1枚")
+            Text("写真や動画はありますか？")
                 .font(.title3.weight(.black))
             if let name = model.selectedShopName {
                 Text(name)
@@ -507,12 +504,6 @@ struct GuestPostView: View {
                     Task { await model.loadVideo() }
                 }
             }
-
-            Text("写真は最大3枚 · 動画は1本 · 選び直すときは下の×または「すべて削除」")
-                .font(.caption2)
-                .foregroundStyle(MazareTheme.muted)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
 
             if model.videoData != nil || !model.imageDatas.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
@@ -686,10 +677,10 @@ struct GuestPostView: View {
     private func sheetContent(_ sheet: FinishToolSheet) -> some View {
         switch sheet {
         case .comment:
-            Text("今夜のひとこと（任意）")
+            Text("ひとこと・タグ（任意）")
                 .font(.caption.weight(.bold))
                 .foregroundStyle(MazareTheme.muted)
-            TextField("今夜のひとこと… #タグもこの欄に", text: $model.bodyText, axis: .vertical)
+            TextField("コメントや #タグ", text: $model.bodyText, axis: .vertical)
                 .lineLimit(4 ... 8)
                 .padding(12)
                 .background(MazareTheme.card)
@@ -697,14 +688,8 @@ struct GuestPostView: View {
         case .mood:
             PostMazaruPickerView(settings: $model.mazaruSettings)
         case .party:
-            Text("一緒にいる人数がわかると、雰囲気が伝わりやすくなります。未設定でも投稿できます。")
-                .font(.caption)
-                .foregroundStyle(MazareTheme.muted)
             partySizePicker
         case .audience:
-            Text("知らない人とつながりたいときは「みんなに公開」、身内だけには「飲み友だけ」を選んでください。")
-                .font(.caption)
-                .foregroundStyle(MazareTheme.muted)
             audiencePicker
         }
     }
@@ -773,9 +758,9 @@ struct GuestPostView: View {
 
     private func sheetTitle(_ sheet: FinishToolSheet) -> String {
         switch sheet {
-        case .comment: return "コメント・タグ"
-        case .mood: return "今夜マザる？"
-        case .party: return "誰と？（任意）"
+        case .comment: return "コメント"
+        case .mood: return "合流の希望"
+        case .party: return "人数"
         case .audience: return "公開範囲"
         }
     }

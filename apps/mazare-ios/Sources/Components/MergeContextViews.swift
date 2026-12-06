@@ -119,9 +119,7 @@ struct MergeContextDetailSheet: View {
 
                 if mergeOpen {
                     Section {
-                        Text(
-                            "\(post.authorDisplayName ?? "ゲスト")さんと合流したい場合、「連絡する」からメッセージを送れます。相手が承認するとDMが始まります。"
-                        )
+                        Text("合流したいときは「連絡する」からメッセージを送れます")
                         .font(.footnote)
                         .foregroundStyle(MazareTheme.muted)
                     }
