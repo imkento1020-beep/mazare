@@ -43,6 +43,8 @@
 		ACCOUNTAPI002BUILD00001 /* AccountAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACCOUNTAPI001CLIENT0001 /* AccountAPIClient.swift */; };
 		ACCCOMPVIEW004BUILD001 /* AccountComplianceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACCCOMPVIEW003FILE0001 /* AccountComplianceView.swift */; };
 		ACCCOMPGATE006BUILD001 /* AccountComplianceGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACCCOMPGATE005FILE0001 /* AccountComplianceGate.swift */; };
+		MAZFEATFLAGS002BUILD01 /* MazareFeatureFlags.swift in Sources */ = {isa = PBXBuildFile; fileRef = MAZFEATFLAGS001FILE0001 /* MazareFeatureFlags.swift */; };
+		POSTSEARCHMF002BUILD01 /* PostSearchMazaruFilters.swift in Sources */ = {isa = PBXBuildFile; fileRef = POSTSEARCHMF001FILE001 /* PostSearchMazaruFilters.swift */; };
 		50BEEB3235638B9CB539DF85 /* Color+Hex.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFB008C945280D1805D50E69 /* Color+Hex.swift */; };
 		50C97A4938710A3E2EA5C1B1 /* ProfileDrinkSummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95238D29BACF306B9A660B19 /* ProfileDrinkSummaryView.swift */; };
 		54B79E2191545F12D98F2602 /* NotificationsInboxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4AD3862F18ADBC3E40D2F9 /* NotificationsInboxView.swift */; };
@@ -144,6 +146,8 @@
 		ACCOUNTAPI001CLIENT0001 /* AccountAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountAPIClient.swift; sourceTree = "<group>"; };
 		ACCCOMPVIEW003FILE0001 /* AccountComplianceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountComplianceView.swift; sourceTree = "<group>"; };
 		ACCCOMPGATE005FILE0001 /* AccountComplianceGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountComplianceGate.swift; sourceTree = "<group>"; };
+		MAZFEATFLAGS001FILE0001 /* MazareFeatureFlags.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MazareFeatureFlags.swift; sourceTree = "<group>"; };
+		POSTSEARCHMF001FILE001 /* PostSearchMazaruFilters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostSearchMazaruFilters.swift; sourceTree = "<group>"; };
 		6A859E2B3EA68983A38CEFAA /* DrinkBuddyRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrinkBuddyRepository.swift; sourceTree = "<group>"; };
 		6DDAFB6304442B3D6536340E /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		6F24DE1E1F47C20B2C6AB034 /* MapActivityRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapActivityRepository.swift; sourceTree = "<group>"; };
@@ -331,7 +335,9 @@
 				123B065DFE9F28201B7A1798 /* ImageThumbGenerator.swift */,
 				65CB53D836D367C5E5A722DE /* MapActivityLogic.swift */,
 				2B19F7EEF4F3E3004FC8CCE5 /* MazareDates.swift */,
+				MAZFEATFLAGS001FILE0001 /* MazareFeatureFlags.swift */,
 				856A77A3A3F58E9E97A3BCB5 /* PostAudienceFilter.swift */,
+				POSTSEARCHMF001FILE001 /* PostSearchMazaruFilters.swift */,
 				BFFF3973B802E84E60A7EF7F /* PostBodyFormatting.swift */,
 				7A2C6A372B395DF65219D3C2 /* PostContactLogic.swift */,
 				3B3D1F6DCA028FC8189E1757 /* PostFormatters.swift */,
@@ -594,6 +600,8 @@
 				208169EAAF7A3E43B5CAD1C6 /* DrinkLogCalendarView.swift in Sources */,
 				456D94D6762F3A90F04A65A6 /* DrinkLogStatsCardView.swift in Sources */,
 				A08DB6ABCA204F3FF4C9F938 /* DrinkLogStatsLogic.swift in Sources */,
+				MAZFEATFLAGS002BUILD01 /* MazareFeatureFlags.swift in Sources */,
+				POSTSEARCHMF002BUILD01 /* PostSearchMazaruFilters.swift in Sources */,
 				AE1052CEDE3C47082CF51DB9 /* DrinkProfile.swift in Sources */,
 				1BC2A39BC8933B1A77100E04 /* FeaturePlaceholders.swift in Sources */,
 				312552AE4D68CAAFBC669782 /* FeedCaptionAndHashtagsBlock.swift in Sources */,
