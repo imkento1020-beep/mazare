@@ -72,7 +72,7 @@ struct UserPublicProfileView: View {
                     Text("投稿 \(model.posts.count)")
                         .font(.headline)
                     if model.posts.isEmpty {
-                        Text("まだ投稿がないよ")
+                        Text("まだ投稿がありません")
                             .font(.footnote)
                             .foregroundStyle(MazareTheme.muted)
                     } else {
@@ -83,7 +83,7 @@ struct UserPublicProfileView: View {
                         }
                     }
                 } else {
-                    Text("プロフィールが見つからない")
+                    Text("プロフィールが見つかりませんでした")
                         .foregroundStyle(MazareTheme.muted)
                 }
                 if let error = model.error {

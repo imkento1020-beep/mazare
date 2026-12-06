@@ -27,7 +27,7 @@ final class VibePostCommentSheetModel: ObservableObject {
 
     func send(userId: String?) async -> Int? {
         guard let userId else {
-            error = "ログインしてコメントしよう"
+            error = "コメントにはログインが必要です"
             return nil
         }
         sending = true

@@ -8,7 +8,7 @@ struct VisitedShopsSheetView: View {
         NavigationStack {
             List {
                 if shops.isEmpty {
-                    Text("まだない → 投稿すると並ぶよ")
+                    Text("まだ記録がありません")
                         .foregroundStyle(MazareTheme.muted)
                 } else {
                     ForEach(shops) { shop in

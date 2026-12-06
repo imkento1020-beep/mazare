@@ -44,11 +44,14 @@ struct ContactInboxSection: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("届いた連絡")
                 .font(.subheadline.weight(.black))
+            Text("あなたの投稿に送られた合流の申請です。承諾するとDMでやり取りできます。")
+                .font(.caption)
+                .foregroundStyle(MazareTheme.muted)
 
             if model.loading {
                 ProgressView().tint(MazareTheme.accent)
             } else if model.items.isEmpty {
-                Text("まだない → 投稿すると届くよ")
+                Text("今夜はまだ届いていません")
                     .font(.caption)
                     .foregroundStyle(MazareTheme.muted)
                     .frame(maxWidth: .infinity)

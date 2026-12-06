@@ -26,9 +26,9 @@ final class ProfileRepository {
         var errorDescription: String? {
             switch self {
             case .migrationRequired:
-                return "いまは保存できない。あとでもう一度試してね"
-            case .saveFailed(_):
-                return "保存できなかった。もう一度試してね"
+                return "飲みプロフィールの保存に新しい列が必要です。supabase/profile-drink-prefs.sql を実行してください。"
+            case .saveFailed(let message):
+                return message
             }
         }
     }
@@ -121,7 +121,6 @@ final class ProfileRepository {
         } catch {
             let message = error.localizedDescription
             if message.contains("favorite_drink") {
-                print("[ProfileRepository] Drink profile columns missing; run supabase/profile-drink-prefs.sql")
                 return DrinkProfileFetch(
                     profile: GuestDrinkProfileFields(),
                     migrationRequired: true
@@ -158,10 +157,8 @@ final class ProfileRepository {
         } catch {
             let message = error.localizedDescription
             if message.contains("favorite_drink") {
-                print("[ProfileRepository] Drink profile columns missing; run supabase/profile-drink-prefs.sql")
                 throw DrinkProfileError.migrationRequired
             }
-            print("[ProfileRepository] updateDrinkProfile failed: \(message)")
             throw DrinkProfileError.saveFailed(message)
         }
     }

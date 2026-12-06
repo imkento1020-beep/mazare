@@ -5,24 +5,24 @@ struct PostMazaruPickerView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("誰かと合流する？")
-                .font(.subheadline.weight(.black))
-                .foregroundStyle(MazareTheme.foreground)
+            Text("今夜、近くの人と合流したいかどうかを選べます。")
+                .font(.caption)
+                .foregroundStyle(MazareTheme.muted)
 
             HStack(spacing: 10) {
-                modeCard(mode: "mazaru", title: "マザる", subtitle: "合流歓迎", accent: Color(hex: 0x00E87A))
-                modeCard(mode: "mazaranai", title: "マザらない", subtitle: "身内だけ", accent: MazareTheme.muted)
+                modeCard(mode: "mazaru", title: "マザる", subtitle: "近くにいる人に合流できることを伝えます", accent: Color(hex: 0x00E87A))
+                modeCard(mode: "mazaranai", title: "マザらない", subtitle: "今夜は内輪で飲みます（投稿のみ）", accent: MazareTheme.muted)
             }
 
             if settings.mode == "mazaru" {
                 VStack(alignment: .leading, spacing: 16) {
-                    sectionLabel("何人？")
+                    sectionLabel("今の状況")
                     headcountPicker(
-                        label: "いまの人数",
+                        label: "いまの人数（トータル）",
                         value: settings.details.currentHeadcount
                     ) { settings.details.currentHeadcount = toggleHeadcount(settings.details.currentHeadcount, $0) }
                     genderCountPicker(
-                        label: "男女の内訳",
+                        label: "いまの人数（男女）",
                         men: settings.details.currentMenCount,
                         women: settings.details.currentWomenCount
                     ) { men, women in
@@ -33,14 +33,14 @@ struct PostMazaruPickerView: View {
 
                     Divider().overlay(Color.white.opacity(0.08))
 
-                    sectionLabel("合流後は？")
+                    sectionLabel("合流のイメージ")
                     headcountPicker(
-                        label: "最大人数",
+                        label: "合流後の最大人数（目安）",
                         value: settings.details.mergeMaxHeadcount
                     ) { settings.details.mergeMaxHeadcount = toggleHeadcount(settings.details.mergeMaxHeadcount, $0) }
                     if MazareFeatureFlags.mazaruGenderPreferenceEnabled {
                         genderCountPicker(
-                            label: "男女の希望",
+                            label: "求める人数（男女）",
                             men: settings.details.mergeMenCount,
                             women: settings.details.mergeWomenCount
                         ) { men, women in
@@ -50,7 +50,7 @@ struct PostMazaruPickerView: View {
                         }
                     }
 
-                    Text("どんなノリ？")
+                    Text("今夜の飲みの気分")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(MazareTheme.foreground)
                     HStack(spacing: 8) {
@@ -61,6 +61,7 @@ struct PostMazaruPickerView: View {
                             } label: {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(mood.label).font(.caption.weight(.bold))
+                                    Text(mood.hint).font(.caption2).foregroundStyle(MazareTheme.muted)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(10)

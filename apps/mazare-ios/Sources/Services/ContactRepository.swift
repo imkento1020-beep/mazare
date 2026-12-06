@@ -317,11 +317,11 @@ enum ContactError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .messageRequired: return "メッセージを書いてね"
-        case .cannotContactSelf: return "自分には送れないよ"
-        case .alreadyContacted: return "もう送ってあるよ"
-        case .notOpenForContact: return "合流は受け付けてないみたい"
-        case .requiresRegistration: return "ログインしてから送ろう"
+        case .messageRequired: return "メッセージを入力してください"
+        case .cannotContactSelf: return "自分の投稿には連絡できません"
+        case .alreadyContacted: return "このユーザーにはすでに連絡済みです"
+        case .notOpenForContact: return "この投稿者は今夜の合流・連絡を受け付けていません"
+        case .requiresRegistration: return "連絡するにはログイン（正式登録）が必要です"
         }
     }
 }

@@ -199,7 +199,7 @@ enum GuestPostError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .mediaRequired: return "写真か動画を足してね"
+        case .mediaRequired: return "写真または動画を追加してください"
         }
     }
 }

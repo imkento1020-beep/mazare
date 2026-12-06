@@ -8,7 +8,7 @@ struct MyPostGridView: View {
 
     var body: some View {
         if posts.isEmpty {
-            Text("まだない → 今夜いちばん乗りで投稿しよう")
+            Text("まだ投稿がありません")
                 .font(.footnote)
                 .foregroundStyle(MazareTheme.muted)
                 .frame(maxWidth: .infinity)

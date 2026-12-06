@@ -1,26 +1,17 @@
 import SwiftUI
 
 enum PostComposeStep: Int, CaseIterable, Identifiable {
-    case shopSearch
-    case shopPick
+    case shop
     case media
-    case comment
-    case merge
-    case party
-    case audience
-    case preview
+    case finish
 
     var id: Int { rawValue }
 
     var title: String {
         switch self {
-        case .shopSearch, .shopPick: return "お店"
-        case .media: return "写真"
-        case .comment: return "ひとこと"
-        case .merge: return "合流"
-        case .party: return "人数"
-        case .audience: return "公開"
-        case .preview: return "確認"
+        case .shop: return "お店"
+        case .media: return "写真・動画"
+        case .finish: return "詳細"
         }
     }
 }
@@ -28,28 +19,38 @@ enum PostComposeStep: Int, CaseIterable, Identifiable {
 struct PostComposeProgressView: View {
     let current: PostComposeStep
 
-    private var progress: CGFloat {
-        CGFloat(current.rawValue + 1) / CGFloat(PostComposeStep.allCases.count)
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule()
-                        .fill(MazareTheme.muted.opacity(0.25))
-                    Capsule()
-                        .fill(MazareTheme.accent)
-                        .frame(width: max(8, geo.size.width * progress))
+        HStack(spacing: 8) {
+            ForEach(PostComposeStep.allCases) { step in
+                HStack(spacing: 8) {
+                    Text(step.title)
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(stepForeground(step))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(
+                            Capsule().fill(stepBackground(step))
+                        )
+                    if step != .finish {
+                        Rectangle()
+                            .fill(step.rawValue < current.rawValue ? MazareTheme.accent.opacity(0.5) : Color.white.opacity(0.12))
+                            .frame(width: 16, height: 1)
+                    }
                 }
             }
-            .frame(height: 4)
-
-            Text(current.title)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(MazareTheme.muted)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
+        .padding(.vertical, 8)
+    }
+
+    private func stepForeground(_ step: PostComposeStep) -> Color {
+        if step == current { return .white }
+        if step.rawValue < current.rawValue { return MazareTheme.accent }
+        return MazareTheme.muted
+    }
+
+    private func stepBackground(_ step: PostComposeStep) -> Color {
+        if step == current { return MazareTheme.accent }
+        if step.rawValue < current.rawValue { return MazareTheme.accent.opacity(0.2) }
+        return Color.white.opacity(0.06)
     }
 }

@@ -209,11 +209,11 @@ struct SearchExploreView: View {
     @ViewBuilder
     private var tonightList: some View {
         if appState.userId == nil {
-            Text("ログインすると行くかもが見れるよ")
+            Text("ログインすると今夜の行くかもを表示できます")
                 .font(.footnote)
                 .foregroundStyle(MazareTheme.muted)
         } else if model.tonight.isEmpty {
-            Text("まだない → お店で行くかもを足してみよう")
+            Text("今夜の行くかもはまだありません")
                 .font(.footnote)
                 .foregroundStyle(MazareTheme.muted)
         } else {
@@ -230,7 +230,7 @@ struct SearchExploreView: View {
 
     @ViewBuilder
     private var trendingList: some View {
-        Text("話題のタグ")
+        Text("今夜のトレンドタグ")
             .font(.headline)
             .foregroundStyle(MazareTheme.foreground)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -275,7 +275,7 @@ private struct PostSearchFilterPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("どんな投稿を見る？")
+            Text("今夜の気分で絞り込み")
                 .font(.subheadline.weight(.black))
                 .foregroundStyle(MazareTheme.foreground)
 
@@ -283,12 +283,12 @@ private struct PostSearchFilterPanel: View {
                 chip("合流OK", active: model.postMazaruFilters.mergeAttitudes.contains("open")) {
                     model.toggleMergeAttitudeFilter("open")
                 }
-                chip("自分のペース", active: model.postMazaruFilters.mergeAttitudes.contains("closed")) {
+                chip("今夜は自分のペース", active: model.postMazaruFilters.mergeAttitudes.contains("closed")) {
                     model.toggleMergeAttitudeFilter("closed")
                 }
             }
 
-            filterRow(title: "ノリは？") {
+            filterRow(title: "今夜の飲みの気分") {
                 chip("わいわい系", active: model.postMazaruFilters.mergeMoods.contains("lively")) {
                     model.toggleMergeMoodFilter("lively")
                 }

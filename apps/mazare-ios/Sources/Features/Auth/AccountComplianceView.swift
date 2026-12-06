@@ -11,9 +11,12 @@ struct AccountComplianceView: View {
   var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("20歳以上？")
+                Text("ご利用前の確認")
                     .font(.title.bold())
                     .foregroundStyle(MazareTheme.foreground)
+                Text("mazare は酒類に関連するサービスです。続行する前に以下をご確認ください。")
+                    .font(.subheadline)
+                    .foregroundStyle(MazareTheme.muted)
 
                 VStack(alignment: .leading, spacing: 14) {
                     Toggle(isOn: $ageConfirmed) {

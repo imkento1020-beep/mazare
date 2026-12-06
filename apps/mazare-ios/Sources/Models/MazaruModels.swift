@@ -46,7 +46,7 @@ enum MergeContextLogic {
         if mazaru.mode == "mazaranai" { return nil }
         switch mergeAttitude {
         case "open": return "合流OK"
-        case "closed": return "自分のペース"
+        case "closed": return "今夜は自分のペース"
         default: return nil
         }
     }
@@ -83,7 +83,7 @@ enum MergeContextLogic {
         ) {
             rows.append(("求める人数（男女）", label))
         }
-        if let m = details.mergeMood { rows.append(("ノリ", mergeMoodLabel(m))) }
+        if let m = details.mergeMood { rows.append(("今夜の飲みの気分", mergeMoodLabel(m))) }
         if let m = details.mergeMeetup { rows.append(("どこで合流する？", mergeMeetupLabel(m))) }
         return rows.filter { !$0.1.isEmpty }
     }

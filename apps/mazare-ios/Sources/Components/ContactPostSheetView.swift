@@ -19,9 +19,9 @@ struct ContactPostSheetView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("\(authorName)さんに送る")
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(MazareTheme.foreground)
+                    Text("\(authorName)さん（\(shopName)）に、今夜の合流の意思を送ります。相手は通知で受け取れます。")
+                        .font(.caption)
+                        .foregroundStyle(MazareTheme.muted)
 
                     FlowLayout(spacing: 8) {
                         ForEach(contactTemplates, id: \.self) { tpl in
@@ -40,7 +40,11 @@ struct ContactPostSheetView: View {
                         }
                     }
 
-                    TextField("ひとこと書く", text: $message, axis: .vertical)
+                    Text("メッセージ")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(MazareTheme.muted)
+
+                    TextField("メッセージ", text: $message, axis: .vertical)
                         .lineLimit(4 ... 8)
                         .padding(12)
                         .background(MazareTheme.card)
@@ -58,7 +62,7 @@ struct ContactPostSheetView: View {
                 .padding()
             }
             .background(MazareTheme.background)
-            .navigationTitle("合流の連絡")
+            .navigationTitle("連絡する")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

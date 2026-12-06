@@ -59,4 +59,3 @@ android/local.properties
 # Xcode user state
 *.xcuserstate
 **/xcuserdata/
-apps/mazare-ios/.derivedData/

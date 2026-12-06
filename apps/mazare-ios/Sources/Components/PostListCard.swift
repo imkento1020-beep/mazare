@@ -37,7 +37,7 @@ struct PostListCard: View {
                         .foregroundStyle(MazareTheme.accent.opacity(0.9))
                 }
                 if onSelect != nil {
-                    Text("投稿を開く")
+                    Text("タップで投稿を表示")
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(MazareTheme.accent)
                 }

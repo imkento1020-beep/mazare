@@ -27,15 +27,18 @@ struct MessagesInboxView: View {
         Group {
             if !appState.isRegisteredUser {
                 VStack(spacing: 12) {
-                    Text("メッセージは登録すると見れるよ")
+                    Text("メッセージには正式登録が必要です")
                         .font(.subheadline.weight(.bold))
+                    Text("メールまたは Google で登録・ログインしてください。")
+                        .font(.caption)
+                        .foregroundStyle(MazareTheme.muted)
                         .multilineTextAlignment(.center)
                 }
                 .padding()
             } else if model.loading && model.threads.isEmpty {
                 ProgressView().tint(MazareTheme.accent)
             } else if model.threads.isEmpty {
-                Text("まだない → 連絡を受け入れると並ぶよ")
+                Text("承諾した連絡の会話がここに表示されます")
                     .font(.footnote)
                     .foregroundStyle(MazareTheme.muted)
                     .multilineTextAlignment(.center)

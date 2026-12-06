@@ -27,12 +27,12 @@ struct NotificationsInboxView: View {
     var body: some View {
         Group {
             if !appState.isRegisteredUser {
-                Text("ログインすると通知が見れるよ")
+                Text("通知を見るにはログインが必要です")
                     .foregroundStyle(MazareTheme.muted)
             } else if model.loading && model.items.isEmpty {
                 ProgressView().tint(MazareTheme.accent)
             } else if model.items.isEmpty {
-                Text("まだない → 投稿や連絡が来たら届くよ")
+                Text("通知はまだありません")
                     .foregroundStyle(MazareTheme.muted)
             } else {
                 List(model.items) { item in

@@ -28,7 +28,7 @@ struct PostMergeContextChip: View {
 
     var body: some View {
         if post.mazaruMode == "mazaranai" {
-            statusCapsule(label: "身内だけ", isOpen: false)
+            statusCapsule(label: "今夜は身内だけ", isOpen: false)
         } else if MergeContextLogic.shouldShowMergeChip(post: post), let label = intentLabel {
             Button {
                 showDetail = true
@@ -119,13 +119,15 @@ struct MergeContextDetailSheet: View {
 
                 if mergeOpen {
                     Section {
-                        Text("気になったら連絡しよう")
+                        Text(
+                            "\(post.authorDisplayName ?? "ゲスト")さんと合流したい場合、「連絡する」からメッセージを送れます。相手が承認するとDMが始まります。"
+                        )
                         .font(.footnote)
                         .foregroundStyle(MazareTheme.muted)
                     }
                 }
             }
-            .navigationTitle("どんな感じ？")
+            .navigationTitle("今夜の気分")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -138,7 +140,7 @@ struct MergeContextDetailSheet: View {
                         dismiss()
                         onContact?()
                     } label: {
-                        Text(contacted ? "送ったよ" : contactBusy ? "送信中…" : "合流したい")
+                        Text(contacted ? "連絡済み" : contactBusy ? "送信中…" : "連絡する")
                             .font(.subheadline.weight(.black))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
