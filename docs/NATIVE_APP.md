@@ -52,7 +52,7 @@ npx cap copy ios
 
 シミュレータ / 実機で Run。アプリは `https://www.mazare.app/native/welcome` から起動し、ログイン or 新規登録の選択画面を表示します（ブラウザ版のランディング `/` は表示しません）。
 
-**ホーム画面アイコンが青い Capacitor ロゴのままの場合:** リポジトリルートで `npm run icons:sync` のあと `npm run cap:sync`、Xcode / Android Studio でクリーンビルドし、既存のショートカットを削除して入れ直してください。マスターは `apps/mazare-ios/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` です。
+**ホーム画面アイコンが青い Capacitor ロゴのままの場合:** リポジトリルートで `npm run icons:sync` のあと `npm run cap:sync`、Xcode / Android Studio でクリーンビルドし、既存のショートカットを削除して入れ直してください。公式キットは `brand/mazare-icon-kit/`。Xcode に載せる実体は `apps/mazare-ios/Resources/Assets.xcassets/AppIcon.appiconset/`（1024 通常・ダーク・ティント）です。
 
 **真っ暗な画面だけ出る場合:** 古い `capacitor.config` で `https://mazare.app` を開いていると、www へのリダイレクトが Capacitor にブロックされ真っ黒になることがあります。`npx cap sync ios` 後に Xcode でクリーンビルドしてください。
 
