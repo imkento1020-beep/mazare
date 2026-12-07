@@ -138,15 +138,15 @@ struct HomeReelPage: View {
                 VStack(spacing: 0) {
                     topOverlay
                         .padding(.horizontal, 14)
-                        .safeAreaPadding(.top, 10)
+                        .safeAreaPadding(.top, 4)
                     Spacer(minLength: 0)
-                    HStack(alignment: .bottom, spacing: 8) {
+                    HStack(alignment: .bottom, spacing: 6) {
                         bottomMeta
                             .frame(maxWidth: .infinity, alignment: .leading)
                         actionRail
                     }
                     .padding(.horizontal, 14)
-                    .padding(.bottom, max(12, geo.safeAreaInsets.bottom + 8))
+                    .padding(.bottom, 10)
                 }
             }
         }

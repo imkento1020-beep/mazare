@@ -5,9 +5,10 @@ import RegisteredOnlyLink from "@/components/auth/RegisteredOnlyLink";
 import type { HomeReelsPost } from "@/lib/home/fetchHomeReelsFeed";
 import type { GeoPoint } from "@/lib/geo/haversine";
 import HomeReelSlide from "@/components/home/reels/HomeReelSlide";
+import { MOBILE_REEL_VIEWPORT_HEIGHT } from "@/lib/layout/nav";
 
 const SLIDE_CLASS =
-  "relative h-[calc(100dvh-84px)] shrink-0 snap-start snap-always";
+  "relative shrink-0 snap-start snap-always";
 
 type HomeReelsScrollerProps = {
   posts: HomeReelsPost[];
@@ -79,7 +80,10 @@ export default function HomeReelsScroller({
 
   if (posts.length === 0) {
     return (
-      <div className="flex h-[calc(100dvh-84px)] flex-col items-center justify-center bg-[#080810] px-8 text-center">
+      <div
+        className="flex flex-col items-center justify-center bg-[#080810] px-8 text-center"
+        style={{ height: MOBILE_REEL_VIEWPORT_HEIGHT }}
+      >
         <p className="text-lg font-bold text-[#eeeaf4]">
           今夜の様子を、最初に投稿しよう
         </p>
@@ -99,10 +103,16 @@ export default function HomeReelsScroller({
   return (
     <div
       ref={scrollRef}
-      className="scrollbar-hidden mx-auto h-[calc(100dvh-84px)] w-full max-w-[480px] snap-y snap-mandatory scroll-smooth overflow-y-scroll bg-[#080810]"
+      className="scrollbar-hidden mx-auto w-full max-w-[480px] snap-y snap-mandatory scroll-smooth overflow-y-scroll bg-[#080810]"
+      style={{ height: MOBILE_REEL_VIEWPORT_HEIGHT }}
     >
       {posts.map((post) => (
-        <section key={post.id} data-reel-id={post.id} className={SLIDE_CLASS}>
+        <section
+          key={post.id}
+          data-reel-id={post.id}
+          className={SLIDE_CLASS}
+          style={{ height: MOBILE_REEL_VIEWPORT_HEIGHT }}
+        >
           <HomeReelSlide
             post={post}
             isActive={activeId === post.id}

@@ -34,6 +34,7 @@ import {
 import type { Shop } from "@/lib/home/types";
 import { attachAuthorTonightMoods } from "@/lib/search/postSearch";
 import { userFacingMessage } from "@/lib/errors/userFacing";
+import { MOBILE_TAB_BAR_STACK_HEIGHT } from "@/lib/layout/nav";
 
 export default function HomeMobileReelsFeed() {
   const { isNative } = useNativeApp();
@@ -323,7 +324,7 @@ export default function HomeMobileReelsFeed() {
       />
 
       <BottomNav />
-      <div className="h-[84px]" aria-hidden />
+      <div style={{ height: MOBILE_TAB_BAR_STACK_HEIGHT }} aria-hidden />
     </div>
   );
 }

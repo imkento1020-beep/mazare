@@ -79,6 +79,10 @@ export const MOBILE_TAB_BAR_INSET =
 export const MOBILE_TAB_BAR_STACK_HEIGHT =
   "calc(5.25rem + env(safe-area-inset-bottom, 0px))";
 
+/** Home reels scroller — viewport minus floating tab bar (incl. center FAB). */
+export const MOBILE_REEL_VIEWPORT_HEIGHT =
+  "calc(100dvh - 5.25rem - env(safe-area-inset-bottom, 0px))";
+
 /** Sticky compose action row (py-3 + 52px buttons). */
 export const MOBILE_COMPOSE_ACTION_HEIGHT = "4.75rem";
 
