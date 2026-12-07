@@ -15,8 +15,8 @@ struct PostMazaruPickerView: View {
                     sectionLabel("今の状況")
                     headcountPicker(
                         label: "いまの人数（トータル）",
-                        value: settings.details.currentHeadcount
-                    ) { settings.details.currentHeadcount = toggleHeadcount(settings.details.currentHeadcount, $0) }
+                        value: detailsBinding(\.currentHeadcount)
+                    )
                     genderCountPicker(
                         label: "いまの人数（男女）",
                         men: settings.details.currentMenCount,
@@ -32,8 +32,8 @@ struct PostMazaruPickerView: View {
                     sectionLabel("合流のイメージ")
                     headcountPicker(
                         label: "合流後の最大人数（目安）",
-                        value: settings.details.mergeMaxHeadcount
-                    ) { settings.details.mergeMaxHeadcount = toggleHeadcount(settings.details.mergeMaxHeadcount, $0) }
+                        value: detailsBinding(\.mergeMaxHeadcount)
+                    )
                     if MazareFeatureFlags.mazaruGenderPreferenceEnabled {
                         genderCountPicker(
                             label: "求める人数（男女）",
@@ -139,25 +139,19 @@ struct PostMazaruPickerView: View {
             .foregroundStyle(MazareTheme.muted)
     }
 
-    private func headcountPicker(label: String, value: Int?, onPick: @escaping (Int) -> Void) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(label).font(.caption.weight(.bold))
-            FlexibleChipRow {
-                ForEach(MazaruPicklists.headcounts, id: \.self) { n in
-                    let active = value == n
-                    Button {
-                        onPick(n)
-                    } label: {
-                        Text("\(n)人\(n == 10 ? "+" : "")")
-                            .font(.caption.weight(.bold))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(Capsule().fill(active ? MazareTheme.accent.opacity(0.2) : MazareTheme.card))
-                            .overlay(Capsule().stroke(active ? MazareTheme.accent.opacity(0.55) : Color.white.opacity(0.1)))
-                    }
-                    .buttonStyle(.plain)
+    private func headcountPicker(label: String, value: Binding<Int?>) -> some View {
+        Menu {
+            Button("未設定") { value.wrappedValue = nil }
+            ForEach(MazaruPicklists.headcounts, id: \.self) { n in
+                Button(headcountLabel(n)) {
+                    value.wrappedValue = n
                 }
             }
+        } label: {
+            menuRowLabel(
+                title: label,
+                value: value.wrappedValue.map(headcountLabel) ?? "未設定"
+            )
         }
     }
 
@@ -169,59 +163,95 @@ struct PostMazaruPickerView: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(label).font(.caption.weight(.bold))
-            genderCountRow(title: "男性", value: men) { next in
-                onUpdate(next, women)
-            }
-            genderCountRow(title: "女性", value: women) { next in
-                onUpdate(men, next)
+            HStack(spacing: 10) {
+                genderCountMenu(title: "男性", value: men) { onUpdate($0, women) }
+                genderCountMenu(title: "女性", value: women) { onUpdate(men, $0) }
             }
         }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(MazareTheme.card)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(Color.white.opacity(0.1), lineWidth: 1)
+        )
     }
 
-    private func genderCountRow(
+    private func genderCountMenu(
         title: String,
         value: Int?,
         onPick: @escaping (Int?) -> Void
     ) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(MazareTheme.muted)
-            FlexibleChipRow {
-                ForEach(0 ... 10, id: \.self) { n in
-                    let active = value == n
-                    Button {
-                        onPick(active ? nil : n)
-                    } label: {
-                        Text("\(n)人")
-                            .font(.caption.weight(.bold))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(Capsule().fill(active ? MazareTheme.accent.opacity(0.2) : MazareTheme.card))
-                            .overlay(Capsule().stroke(active ? MazareTheme.accent.opacity(0.55) : Color.white.opacity(0.1)))
-                    }
-                    .buttonStyle(.plain)
+        Menu {
+            Button("未設定") { onPick(nil) }
+            ForEach(0 ... 10, id: \.self) { n in
+                Button("\(n)人") { onPick(n) }
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(MazareTheme.muted)
+                HStack {
+                    Text(value.map { "\($0)人" } ?? "—")
+                        .font(.caption.weight(.bold))
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(MazareTheme.muted)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(10)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(MazareTheme.background.opacity(0.65))
+            )
         }
     }
 
-    private func toggleHeadcount(_ current: Int?, _ next: Int) -> Int? {
-        current == next ? nil : next
-    }
-
-    private func toggleString(_ current: String?, _ next: String) -> String? {
-        current == next ? nil : next
-    }
-}
-
-private struct FlexibleChipRow<Content: View>: View {
-    @ViewBuilder var content: () -> Content
-
-    var body: some View {
-        FlowLayout(spacing: 8) {
-            content()
+    private func menuRowLabel(title: String, value: String) -> some View {
+        HStack {
+            Text(title)
+                .font(.caption.weight(.bold))
+                .foregroundStyle(MazareTheme.foreground)
+            Spacer(minLength: 8)
+            Text(value)
+                .font(.caption.weight(.bold))
+                .foregroundStyle(MazareTheme.accent.opacity(0.9))
+            Image(systemName: "chevron.up.chevron.down")
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(MazareTheme.muted)
         }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 11)
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(MazareTheme.card)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(Color.white.opacity(0.1), lineWidth: 1)
+        )
+    }
+
+    private func headcountLabel(_ n: Int) -> String {
+        "\(n)人\(n == 10 ? "+" : "")"
+    }
+
+    private func detailsBinding<T>(_ keyPath: WritableKeyPath<MazaruDetails, T>) -> Binding<T> {
+        Binding(
+            get: { settings.details[keyPath: keyPath] },
+            set: { new in
+                var next = settings
+                next.details[keyPath: keyPath] = new
+                settings = next
+            }
+        )
     }
 }
 
@@ -231,7 +261,7 @@ private struct FlowChipRow: View {
     let onTap: (String) -> Void
 
     var body: some View {
-        FlexibleChipRow {
+        FlowLayout(spacing: 8) {
             ForEach(options, id: \.self) { label in
                 let active = selected == label
                 Button {

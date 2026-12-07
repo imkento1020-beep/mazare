@@ -538,7 +538,7 @@ struct GuestPostView: View {
             VStack(alignment: .leading, spacing: 20) {
             mediaHero
                 .frame(maxWidth: .infinity)
-                .frame(height: ComposeLayout.heroHeight)
+                .aspectRatio(3 / 4, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: MazareTheme.cornerRadius, style: .continuous))
 
                 Text("写真または動画を追加してください")
@@ -606,22 +606,24 @@ struct GuestPostView: View {
     @ViewBuilder
     private var mediaHero: some View {
         ZStack {
+            MazareTheme.card
             if let preview = model.imagePreviews.first {
                 Image(uiImage: preview)
                     .resizable()
-                    .scaledToFill()
+                    .scaledToFit()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .clipped()
             } else if let player = model.videoPlayer {
                 VideoPlayer(player: player)
                     .disabled(true)
+                    .aspectRatio(3 / 4, contentMode: .fit)
             } else {
-                MazareTheme.card
                 Text("写真または動画を選んでください")
                     .font(.subheadline)
                     .foregroundStyle(MazareTheme.muted)
+                    .padding()
             }
         }
+        .clipShape(RoundedRectangle(cornerRadius: MazareTheme.cornerRadius, style: .continuous))
     }
 
     // MARK: - Details (comment + merge + party)

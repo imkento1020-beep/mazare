@@ -25,6 +25,11 @@ import {
   resolvePostFeedSocialContext,
 } from "@/lib/guest-post/postFeedMergeContext";
 import { isPostOpenForContact } from "@/lib/profile/buildPostSocialContext";
+import { MOBILE_TAB_BAR_STACK_HEIGHT } from "@/lib/layout/nav";
+
+const REEL_BOTTOM_PAD = `calc(${MOBILE_TAB_BAR_STACK_HEIGHT} + 0.625rem)`;
+const REEL_ACTIONS_BOTTOM = `calc(${MOBILE_TAB_BAR_STACK_HEIGHT} + 6.75rem)`;
+
 type HomeReelSlideProps = {
   post: HomeReelsPost;
   tonightTotalCups: number | null;
@@ -179,7 +184,7 @@ export default function HomeReelSlide({
         aria-hidden
       />
 
-      <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 p-4 pt-[max(16px,env(safe-area-inset-top))]">
+      <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 px-4 pb-2 pt-[max(3.25rem,calc(env(safe-area-inset-top)+2rem))]">
         <div className="min-w-0">
           <div className="flex max-w-[min(100%,14rem)] items-center gap-2">
             {post.author_profile_image ? (
@@ -229,7 +234,10 @@ export default function HomeReelSlide({
         ) : null}
       </div>
 
-      <div className="absolute bottom-[22%] right-3 z-10 flex flex-col items-center gap-3">
+      <div
+        className="absolute right-3 z-10 flex flex-col items-center gap-2.5"
+        style={{ bottom: REEL_ACTIONS_BOTTOM }}
+      >
         {contactAllowed ? (
           <ActionButton
             label={contacted ? "連絡済み" : "連絡する"}
@@ -257,8 +265,11 @@ export default function HomeReelSlide({
         </ActionButton>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[#080810]/95 via-[#080810]/55 to-transparent px-4 pb-5 pt-24">
-        <div className="pointer-events-auto space-y-2.5 pr-14">
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 max-h-[48dvh] bg-gradient-to-t from-[#080810]/97 via-[#080810]/65 to-transparent px-4 pt-16"
+        style={{ paddingBottom: REEL_BOTTOM_PAD }}
+      >
+        <div className="pointer-events-auto space-y-1.5 pr-[3.25rem]">
           <PostMergeContextBlock
             authorName={name}
             mazaru={mazaruDisplay}

@@ -51,38 +51,55 @@ function Chip({
   );
 }
 
-function HeadcountPicker({
+const HEADCOUNT_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 10];
+const GENDER_COUNT_OPTIONS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+const selectClass =
+  "min-w-[7.5rem] max-w-[50%] rounded-lg border border-white/10 bg-[#080810] px-2.5 py-2 text-xs font-bold text-[#eeeaf4] outline-none focus:border-[#ff3d00]/45";
+
+function formatHeadcount(n: number) {
+  return `${n}人${n === 10 ? "+" : ""}`;
+}
+
+function CountSelectRow({
   label,
   value,
   onChange,
+  options,
   disabled,
+  formatOption = (n: number) => `${n}人`,
 }: {
   label: string;
   value: number | null;
   onChange: (n: number | null) => void;
+  options: number[];
   disabled?: boolean;
+  formatOption?: (n: number) => string;
 }) {
-  const options = [1, 2, 3, 4, 5, 6, 7, 8, 10];
   return (
-    <div>
-      <p className="text-xs font-bold text-[#eeeaf4]">{label}</p>
-      <div className="mt-2 flex flex-wrap gap-2">
+    <label className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0d0d12] px-3 py-2.5">
+      <span className="text-xs font-bold text-[#eeeaf4]">{label}</span>
+      <select
+        disabled={disabled}
+        value={value ?? ""}
+        onChange={(event) => {
+          const next = event.target.value;
+          onChange(next === "" ? null : Number(next));
+        }}
+        className={selectClass}
+      >
+        <option value="">未設定</option>
         {options.map((n) => (
-          <Chip
-            key={n}
-            active={value === n}
-            disabled={disabled}
-            onClick={() => onChange(value === n ? null : n)}
-          >
-            {n}人{n === 10 ? "+" : ""}
-          </Chip>
+          <option key={n} value={n}>
+            {formatOption(n)}
+          </option>
         ))}
-      </div>
-    </div>
+      </select>
+    </label>
   );
 }
 
-function GenderCountPicker({
+function GenderCountSelectRow({
   label,
   men,
   women,
@@ -95,41 +112,53 @@ function GenderCountPicker({
   onChange: (patch: { men?: number | null; women?: number | null }) => void;
   disabled?: boolean;
 }) {
-  const counts = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-
-  function row(
-    rowLabel: string,
-    value: number | null,
-    key: "men" | "women",
-  ) {
-    return (
-      <div>
-        <p className="text-[11px] font-semibold text-[#9994a8]">{rowLabel}</p>
-        <div className="mt-1.5 flex flex-wrap gap-2">
-          {counts.map((n) => (
-            <Chip
-              key={`${key}-${n}`}
-              active={value === n}
-              disabled={disabled}
-              onClick={() =>
-                onChange({
-                  [key]: value === n ? null : n,
-                })
-              }
-            >
-              {n}人
-            </Chip>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-3">
+    <div className="space-y-2 rounded-xl border border-white/10 bg-[#0d0d12] p-3">
       <p className="text-xs font-bold text-[#eeeaf4]">{label}</p>
-      {row("男性", men, "men")}
-      {row("女性", women, "women")}
+      <div className="grid grid-cols-2 gap-2">
+        <label className="space-y-1">
+          <span className="text-[11px] font-semibold text-[#9994a8]">男性</span>
+          <select
+            disabled={disabled}
+            value={men ?? ""}
+            onChange={(event) => {
+              const next = event.target.value;
+              onChange({
+                men: next === "" ? null : Number(next),
+              });
+            }}
+            className={`${selectClass} w-full max-w-none`}
+          >
+            <option value="">—</option>
+            {GENDER_COUNT_OPTIONS.map((n) => (
+              <option key={`m-${n}`} value={n}>
+                {n}人
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="space-y-1">
+          <span className="text-[11px] font-semibold text-[#9994a8]">女性</span>
+          <select
+            disabled={disabled}
+            value={women ?? ""}
+            onChange={(event) => {
+              const next = event.target.value;
+              onChange({
+                women: next === "" ? null : Number(next),
+              });
+            }}
+            className={`${selectClass} w-full max-w-none`}
+          >
+            <option value="">—</option>
+            {GENDER_COUNT_OPTIONS.map((n) => (
+              <option key={`w-${n}`} value={n}>
+                {n}人
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
     </div>
   );
 }
@@ -239,13 +268,15 @@ export default function PostMazaruPicker({
           <div className="space-y-5 rounded-2xl border border-[#00e87a]/20 bg-[#00e87a]/[0.06] p-4">
             <div className="space-y-4">
               <SectionLabel>今の状況</SectionLabel>
-              <HeadcountPicker
+              <CountSelectRow
                 label="いまの人数（トータル）"
                 value={value.details.currentHeadcount}
+                options={HEADCOUNT_OPTIONS}
+                formatOption={formatHeadcount}
                 disabled={disabled}
                 onChange={(n) => patchDetails({ currentHeadcount: n })}
               />
-              <GenderCountPicker
+              <GenderCountSelectRow
                 label="いまの人数（男女）"
                 men={value.details.currentMenCount}
                 women={value.details.currentWomenCount}
@@ -268,14 +299,16 @@ export default function PostMazaruPicker({
 
             <div className="space-y-4 border-t border-white/[0.06] pt-4">
               <SectionLabel>合流のイメージ</SectionLabel>
-              <HeadcountPicker
+              <CountSelectRow
                 label="合流後の最大人数（目安）"
                 value={value.details.mergeMaxHeadcount}
+                options={HEADCOUNT_OPTIONS}
+                formatOption={formatHeadcount}
                 disabled={disabled}
                 onChange={(n) => patchDetails({ mergeMaxHeadcount: n })}
               />
               {isMazaruGenderPreferenceEnabled() ? (
-                <GenderCountPicker
+                <GenderCountSelectRow
                   label="求める人数（男女）"
                   men={value.details.mergeMenCount}
                   women={value.details.mergeWomenCount}

@@ -54,13 +54,18 @@ struct HomeReelsView: View {
                         .padding(.horizontal, 48)
                 }
             } else {
-                TabView {
-                    ForEach(model.posts) { post in
-                        HomeReelPage(post: post)
-                            .environmentObject(social)
+                ScrollView(.vertical) {
+                    LazyVStack(spacing: 0) {
+                        ForEach(model.posts) { post in
+                            HomeReelPage(post: post)
+                                .environmentObject(social)
+                                .containerRelativeFrame(.vertical)
+                        }
                     }
+                    .scrollTargetLayout()
                 }
-                .tabViewStyle(.page(indexDisplayMode: .never))
+                .scrollTargetBehavior(.paging)
+                .scrollIndicators(.hidden)
                 .ignoresSafeArea(.container, edges: .vertical)
             }
         }
@@ -130,24 +135,19 @@ struct HomeReelPage: View {
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
 
-                VStack {
+                VStack(spacing: 0) {
                     topOverlay
                         .padding(.horizontal, 14)
-                        .safeAreaPadding(.top, 6)
-                    Spacer()
-                    bottomMeta
-                        .padding(.horizontal, 14)
-                        .padding(.trailing, 56)
-                        .padding(.bottom, 56)
+                        .safeAreaPadding(.top, 10)
+                    Spacer(minLength: 0)
+                    HStack(alignment: .bottom, spacing: 8) {
+                        bottomMeta
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        actionRail
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, max(12, geo.safeAreaInsets.bottom + 8))
                 }
-
-                VStack {
-                    Spacer()
-                    actionRail
-                        .padding(.trailing, 10)
-                        .padding(.bottom, max(88, geo.size.height * 0.11))
-                }
-                .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

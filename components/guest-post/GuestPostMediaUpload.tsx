@@ -99,6 +99,29 @@ export default function GuestPostMediaUpload({
           : "space-y-3 rounded-[16px] border border-[#ff3d00]/25 bg-[#111118] p-5"
       }
     >
+      {isCompose && hasMedia ? (
+        <div className="overflow-hidden rounded-[16px] border border-white/10 bg-[#080810]">
+          <div className="relative mx-auto aspect-[3/4] w-full max-h-[min(52dvh,360px)]">
+            {videoPreviewUrl ? (
+              <video
+                src={videoPreviewUrl}
+                className="h-full w-full object-contain"
+                muted
+                playsInline
+                preload="metadata"
+              />
+            ) : imagePreviewUrls[0] ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={imagePreviewUrls[0]}
+                alt=""
+                className="h-full w-full object-contain"
+              />
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
       {!isCompose ? (
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-black">写真・動画</h2>
