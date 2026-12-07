@@ -4,6 +4,7 @@ import {
   missingTableMessage,
 } from "@/lib/supabase/errors";
 import type { ContactCategory, InquirerType } from "./types";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export async function submitContactInquiry(input: {
   inquirerType: InquirerType;
@@ -26,7 +27,7 @@ export async function submitContactInquiry(input: {
     if (isMissingTableError(error.message, "contact_inquiries")) {
       return { error: missingTableMessage("contact_inquiries") };
     }
-    return { error: error.message };
+    return { error: userFacingMessage(error, "load") };
   }
 
   return { error: null };

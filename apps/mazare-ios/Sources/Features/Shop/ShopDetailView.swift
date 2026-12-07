@@ -51,7 +51,7 @@ final class ShopDetailViewModel: ObservableObject {
                 }
             }
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .load)
         }
     }
 
@@ -73,7 +73,7 @@ final class ShopDetailViewModel: ObservableObject {
             userInterested = next
             interestCount = max(0, interestCount + (next ? 1 : -1))
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .load)
         }
     }
 }

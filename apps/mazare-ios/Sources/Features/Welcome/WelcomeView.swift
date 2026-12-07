@@ -72,7 +72,7 @@ struct WelcomeView: View {
         do {
             try await AuthRepository.shared.continueAsGuest()
         } catch {
-            errorText = error.localizedDescription
+            errorText = UserFacingError.message(for: error, context: .auth)
         }
     }
 }

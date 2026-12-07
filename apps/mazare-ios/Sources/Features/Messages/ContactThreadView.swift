@@ -21,7 +21,7 @@ final class ContactThreadViewModel: ObservableObject {
         do {
             messages = try await ContactRepository.shared.fetchMessages(threadId: threadId)
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .load)
         }
     }
 
@@ -35,7 +35,7 @@ final class ContactThreadViewModel: ObservableObject {
             draft = ""
             await load()
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .send)
         }
     }
 }

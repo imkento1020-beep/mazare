@@ -28,7 +28,7 @@ final class UserPublicProfileViewModel: ObservableObject {
             }
             posts = loaded
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .load)
         }
     }
 }

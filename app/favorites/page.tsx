@@ -18,6 +18,7 @@ import GuestLayout from "@/components/layout/GuestLayout";
 import LoadingScreen from "@/components/layout/LoadingScreen";
 import FavoriteShopCard from "@/components/favorites/FavoriteShopCard";
 import { HeartIcon } from "@/components/icons/MazareIcons";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export default function FavoritesPage() {
   const router = useRouter();
@@ -44,7 +45,7 @@ export default function FavoritesPage() {
         fetchBrowseVibePostsBundleCached(),
       ]);
 
-      if (favoritesResult.error) setError(favoritesResult.error);
+      if (favoritesResult.error) setError(userFacingMessage(favoritesResult.error, "load"));
 
       setFavorites(favoritesResult.data);
       const sidebar = browseResult.data?.posts ?? [];

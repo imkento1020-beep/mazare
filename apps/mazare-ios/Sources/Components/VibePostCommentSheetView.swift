@@ -21,7 +21,7 @@ final class VibePostCommentSheetModel: ObservableObject {
         do {
             comments = try await CommentRepository.shared.fetchComments(vibePostId: vibePostId)
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .send)
         }
     }
 
@@ -43,7 +43,7 @@ final class VibePostCommentSheetModel: ObservableObject {
             draft = ""
             return comments.count
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .send)
             return nil
         }
     }

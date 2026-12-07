@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 import {
   normalizeDrinkingStrength,
   normalizeFavoriteDrink,
@@ -30,7 +31,7 @@ export async function fetchGuestDrinkProfile(userId: string): Promise<{
   if (error?.message.includes("favorite_drink")) {
     return { data: empty, error: null, migrationRequired: true };
   }
-  if (error) return { data: empty, error: error.message, migrationRequired: false };
+  if (error) return { data: empty, error: userFacingMessage(error, "load"), migrationRequired: false };
 
   return {
     data: {
@@ -68,6 +69,6 @@ export async function updateGuestDrinkProfile(input: {
     };
   }
 
-  if (error) return { error: error.message, migrationRequired: false };
+  if (error) return { error: userFacingMessage(error, "load"), migrationRequired: false };
   return { error: null, migrationRequired: false };
 }

@@ -31,6 +31,7 @@ import { useGoogleMapsApiKey } from "@/lib/map/useGoogleMapsApiKey";
 import type { User } from "@supabase/supabase-js";
 import { isRegisteredUser } from "@/lib/auth/anonymous";
 import { useContactAuthPrompt } from "@/hooks/useContactAuthPrompt";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 import {
   mergeShopNearestStations,
   useEnrichShopNearestStations,
@@ -71,7 +72,7 @@ export default function HomeDesktopFeed() {
 
   const reloadFeed = useCallback(async (activeUser: User | null) => {
     const { data, error: feedError } = await fetchRecentVibePosts();
-    if (feedError) setError(feedError);
+    if (feedError) setError(userFacingMessage(feedError, "load"));
     setRecentPosts(data);
     setFeedItems(buildRecentShopFeed(data));
 
@@ -210,7 +211,7 @@ export default function HomeDesktopFeed() {
     setSubmittingId(null);
 
     if (result.error) {
-      setError(result.error);
+      setError(userFacingMessage(result.error, "load"));
       throw new Error(result.error);
     }
 

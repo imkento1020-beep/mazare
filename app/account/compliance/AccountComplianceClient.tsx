@@ -16,6 +16,7 @@ import {
   recordAccountCompliance,
 } from "@/lib/auth/accountCompliance";
 import { useNativeApp } from "@/hooks/useNativeApp";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export default function AccountComplianceClient() {
   const router = useRouter();
@@ -74,7 +75,7 @@ export default function AccountComplianceClient() {
     setSubmitting(false);
 
     if (saveError) {
-      setError(saveError);
+      setError(userFacingMessage(saveError, "save"));
       return;
     }
 

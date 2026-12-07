@@ -28,6 +28,7 @@ import { fetchManagedShop } from "@/lib/owner/api";
 import { useAnonymousAuth } from "@/components/auth/AnonymousAuthProvider";
 import { isRegisteredUser } from "@/lib/auth/anonymous";
 import { getLoginPathWithReturn } from "@/lib/auth/authPaths";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export default function NotificationsPage() {
   const router = useRouter();
@@ -56,7 +57,7 @@ export default function NotificationsPage() {
       await syncPendingStaffInviteNotifications();
 
       const { data, error: fetchError } = await fetchNotifications(50);
-      if (fetchError) setError(fetchError);
+      if (fetchError) setError(userFacingMessage(fetchError, "load"));
 
       const hasUnread = data.some((item) => !item.read_at);
       if (hasUnread) {

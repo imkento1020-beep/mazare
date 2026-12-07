@@ -1,3 +1,4 @@
+import { userFacingMessage } from "@/lib/errors/userFacing";
 import { supabase } from "@/lib/supabase";
 import { normalizeNightOutInput, type NightOutInput } from "@/lib/guest-post/nightOut";
 import {
@@ -210,7 +211,10 @@ export async function createGuestVibePost(input: {
   }
 
   if (error || !data) {
-    return { postId: null, error: error?.message ?? "投稿の保存に失敗しました" };
+    return {
+      postId: null,
+      error: error ? userFacingMessage(error, "save") : "投稿の保存に失敗しました",
+    };
   }
 
   return { postId: data.id, error: null };

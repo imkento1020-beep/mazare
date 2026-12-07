@@ -14,7 +14,7 @@ final class NotificationsInboxViewModel: ObservableObject {
             items = try await NotificationRepository.shared.fetch()
             await NotificationRepository.shared.markAllRead()
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .load)
         }
     }
 }

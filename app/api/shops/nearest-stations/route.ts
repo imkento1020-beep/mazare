@@ -31,7 +31,11 @@ export async function POST(request: Request) {
       .in("id", shopIds);
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      const { userFacingMessage } = await import("@/lib/errors/userFacing");
+      return NextResponse.json(
+        { error: userFacingMessage(error, "load") },
+        { status: 500 },
+      );
     }
 
     const stations = await ensureNearestStationsForShops(data ?? []);

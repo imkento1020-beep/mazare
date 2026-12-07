@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { isMissingTableError } from "@/lib/supabase/errors";
 import { notifyContactRequestCreated } from "@/lib/notifications/api";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export type ContactRequestStatus = "pending" | "accepted" | "declined";
 
@@ -71,7 +72,7 @@ export async function createContactRequest(input: {
         error: "このユーザーにはすでに連絡済みです。別の投稿からは送れません。",
       };
     }
-    return { id: null, error: error.message };
+    return { id: null, error: userFacingMessage(error, "load") };
   }
 
   if (data?.id) {
@@ -170,7 +171,7 @@ export async function fetchOutgoingContactRequests(
     if (isMissingTableError(error.message, "contact_requests")) {
       return { data: [], error: null };
     }
-    return { data: [], error: error.message };
+    return { data: [], error: userFacingMessage(error, "load") };
   }
 
   const rows = (data ?? []) as ContactRequestRow[];
@@ -221,7 +222,7 @@ export async function fetchIncomingContactRequests(
     if (isMissingTableError(error.message, "contact_requests")) {
       return { data: [], error: null };
     }
-    return { data: [], error: error.message };
+    return { data: [], error: userFacingMessage(error, "load") };
   }
 
   const rows = (data ?? []) as ContactRequestRow[];
@@ -273,7 +274,7 @@ export async function respondToContactRequest(input: {
     if (isMissingTableError(error.message, "contact_requests")) {
       return { error: "連絡機能が有効化されていません" };
     }
-    return { error: error.message };
+    return { error: userFacingMessage(error, "load") };
   }
 
   return { error: null };

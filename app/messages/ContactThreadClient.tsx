@@ -19,6 +19,7 @@ import LoadingScreen from "@/components/layout/LoadingScreen";
 import AppScreenHeader from "@/components/layout/AppScreenHeader";
 import BottomNav from "@/components/BottomNav";
 import { MOBILE_TAB_BAR_STACK_HEIGHT } from "@/lib/layout/nav";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 type ContactThreadClientProps = {
   threadId: string;
@@ -65,7 +66,7 @@ export default function ContactThreadClient({
 
     setDetail(detailResult.data);
     setMessages(msgResult.data);
-    setError(msgResult.error);
+    setError(userFacingMessage(msgResult.error, "load"));
     await markContactThreadRead(threadId, user.id);
     setLoading(false);
   }, [router, threadId]);

@@ -14,7 +14,7 @@ final class MessagesInboxViewModel: ObservableObject {
         do {
             threads = try await ContactRepository.shared.fetchThreads(userId: userId)
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .load)
         }
     }
 }

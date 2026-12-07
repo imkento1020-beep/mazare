@@ -10,6 +10,7 @@ import { setStoredAppMode } from "@/lib/auth/mode";
 import AuthLayout from "@/components/auth/AuthLayout";
 import LoadingScreen from "@/components/layout/LoadingScreen";
 import { primaryButtonClassName } from "@/lib/ui/styles";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 type InvitePreview = {
   id: string;
@@ -46,7 +47,11 @@ export default function StaffJoinPage() {
       };
 
       if (!inviteResponse.ok || !inviteData.invite) {
-        setError(inviteData.message ?? "招待が見つかりません");
+        setError(
+          inviteData.message
+            ? userFacingMessage(inviteData.message, "load")
+            : "招待が見つかりません",
+        );
         setLoading(false);
         return;
       }

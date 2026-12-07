@@ -12,6 +12,7 @@ import { getLoginPathWithReturn, getSignupPathWithReturn } from "@/lib/auth/auth
 import { getSafeRedirectPath } from "@/lib/auth/safeRedirectPath";
 import { storePendingStaffInvite } from "@/lib/staff/pendingInvite";
 import { getAuthErrorMessage, isEmailNotConfirmed } from "@/lib/auth/errors";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -60,7 +61,11 @@ export default function LoginPage() {
     setResending(false);
 
     if (!response.ok) {
-      setError(data.message ?? "確認メールの再送に失敗しました。");
+      setError(
+        data.message
+          ? userFacingMessage(data.message, "resend")
+          : "確認メールの再送に失敗しました。",
+      );
       return;
     }
 

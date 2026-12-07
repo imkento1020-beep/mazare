@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import RecentShopCard from "@/components/home/RecentShopCard";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 import {
   buildRecentShopFeed,
   fetchPostsByHashtag,
@@ -28,12 +29,12 @@ export default function TrendingPageClient() {
 
   const reload = useCallback(async () => {
     const tagResult = await fetchTonightTrendingTags(30);
-    if (tagResult.error) setError(tagResult.error);
+    if (tagResult.error) setError(userFacingMessage(tagResult.error, "load"));
     setTags(tagResult.data);
 
     if (selectedTag) {
       const postsResult = await fetchPostsByHashtag(selectedTag);
-      if (postsResult.error) setError(postsResult.error);
+      if (postsResult.error) setError(userFacingMessage(postsResult.error, "load"));
       setTagPosts(buildRecentShopFeed(postsResult.data));
     } else {
       setTagPosts([]);

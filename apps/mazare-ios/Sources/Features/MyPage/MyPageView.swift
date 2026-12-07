@@ -52,7 +52,7 @@ final class MyPageViewModel: ObservableObject {
             let inbox = try await inboxTask
             pendingContacts = inbox.count
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .load)
         }
     }
 
@@ -65,7 +65,7 @@ final class MyPageViewModel: ObservableObject {
             try await ProfileRepository.shared.updateBio(userId: userId, bio: editBio)
             await load(userId: userId)
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .save)
         }
     }
 }
@@ -271,7 +271,7 @@ struct MyPageView: View {
             try await AccountAPIClient.shared.deleteAccount(accessToken: session.accessToken)
             await appState.signOut()
         } catch {
-            model.error = error.localizedDescription
+            model.error = UserFacingError.message(for: error, context: .delete)
         }
     }
 

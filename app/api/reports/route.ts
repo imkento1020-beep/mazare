@@ -60,7 +60,11 @@ export async function POST(request: Request) {
   });
 
   if (insertError) {
-    return Response.json({ error: insertError.message }, { status: 400 });
+    const { userFacingMessage } = await import("@/lib/errors/userFacing");
+    return Response.json(
+      { error: userFacingMessage(insertError, "send") },
+      { status: 400 },
+    );
   }
 
   try {

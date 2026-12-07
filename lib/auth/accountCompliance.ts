@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export type AccountComplianceRow = {
   age_confirmed_at?: string | null;
@@ -50,7 +51,7 @@ export async function fetchAccountCompliance(userId: string): Promise<{
     ) {
       return { compliant: false, error: null };
     }
-    return { compliant: false, error: error.message };
+    return { compliant: false, error: userFacingMessage(error, "load") };
   }
 
   return { compliant: hasAccountCompliance(data), error: null };
@@ -79,7 +80,7 @@ export async function recordAccountCompliance(userId: string): Promise<{
           "データベースに同意記録用の列がありません。supabase/profile-account-compliance.sql を実行してください。",
       };
     }
-    return { error: error.message };
+    return { error: userFacingMessage(error, "load") };
   }
 
   return { error: null };

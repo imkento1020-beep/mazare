@@ -57,6 +57,7 @@ import {
 import PostComposeActionDock from "@/components/guest-post/compose/PostComposeActionDock";
 import { MOBILE_COMPOSE_MAIN_PADDING_BOTTOM } from "@/lib/layout/nav";
 import type { PostAudience } from "@/lib/drinkBuddies/types";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export default function PostPageClient() {
   const router = useRouter();
@@ -221,7 +222,7 @@ export default function PostPageClient() {
       } else if (result.kind === "denied") {
         setLocationDenied(true);
       } else {
-        setError(result.message);
+        setError(userFacingMessage(result.message, "search"));
       }
       setLoadingPlaces(false);
     });
@@ -254,7 +255,7 @@ export default function PostPageClient() {
         setPlaces(cached);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "検索に失敗しました");
+      setError(userFacingMessage(err, "search"));
     } finally {
       setLoadingPlaces(false);
     }
@@ -365,7 +366,7 @@ export default function PostPageClient() {
     setSubmitting(false);
 
     if (result.error) {
-      setError(result.error);
+      setError(userFacingMessage(result.error, "load"));
       return;
     }
 

@@ -59,7 +59,7 @@ final class AppState: ObservableObject {
         do {
             try await SupabaseService.shared.client.auth.signOut()
         } catch {
-            authError = error.localizedDescription
+            authError = UserFacingError.message(for: error, context: .auth)
         }
     }
 }

@@ -39,7 +39,7 @@ final class MapExploreViewModel: ObservableObject {
             checkinCounts = (try? await checkinsTask) ?? [:]
             rebuildActivities()
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .load)
         }
     }
 

@@ -83,7 +83,7 @@ struct DrinkBuddiesSectionView: View {
             incoming = result.incoming
             error = nil
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .load)
         }
     }
 
@@ -94,7 +94,7 @@ struct DrinkBuddiesSectionView: View {
             try await DrinkBuddyRepository.shared.respond(userId: userId, otherUserId: otherId, accept: accept)
             await reload()
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .load)
         }
     }
 }

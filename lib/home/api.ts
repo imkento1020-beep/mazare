@@ -1,3 +1,4 @@
+import { userFacingMessage } from "@/lib/errors/userFacing";
 import { getCached } from "@/lib/cache/clientCache";
 import { supabase } from "@/lib/supabase";
 import {
@@ -168,7 +169,7 @@ export async function fetchVibePosts(): Promise<{
   ]);
 
   if (postsResult.error) {
-    return { data: null, error: `vibe_posts: ${postsResult.error.message}` };
+    return { data: null, error: userFacingMessage(postsResult.error, "load") };
   }
 
   if (shopsResult.error) {

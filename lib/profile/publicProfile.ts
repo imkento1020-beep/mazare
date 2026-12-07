@@ -9,6 +9,7 @@ import {
   type MergeAttitude,
   type VibeScale,
 } from "@/lib/profile/tonightSocialContext";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 import {
   labelForDrinkingStrength,
   normalizeDrinkingStrength,
@@ -111,7 +112,7 @@ export async function fetchPublicGuestProfile(userId: string): Promise<{
     error = legacy.error;
   }
 
-  if (error) return { data: null, error: error.message };
+  if (error) return { data: null, error: userFacingMessage(error, "load") };
   if (!data) return { data: null, error: null };
 
   const displayName =
@@ -213,7 +214,7 @@ export async function fetchPublicGuestPosts(
     error = legacy.error;
   }
 
-  if (error) return { data: [], error: error.message };
+  if (error) return { data: [], error: userFacingMessage(error, "load") };
 
   let posts = (data ?? []).map((row) =>
     mapPublicPostRow(row as Record<string, unknown>),

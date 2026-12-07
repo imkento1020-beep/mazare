@@ -6,6 +6,7 @@ import {
   rolesToMetadata,
 } from "@/lib/auth/roles";
 import { notifyStaffInviteCreated } from "@/lib/notifications/api";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 import {
   isMissingTableError,
   missingTableMessage,
@@ -62,7 +63,7 @@ export async function createStaffInvite(input: {
         error: "このメールアドレスには既に招待を送信済みです",
       };
     }
-    return { inviteId: null, error: error.message };
+    return { inviteId: null, error: userFacingMessage(error, "load") };
   }
 
   if (data?.id) {
@@ -86,7 +87,7 @@ export async function fetchShopStaffInvites(shopId: string): Promise<{
     if (isMissingTableError(error.message, "shop_staff_invites")) {
       return { data: [], error: missingTableMessage("shop_staff_invites") };
     }
-    return { data: [], error: error.message };
+    return { data: [], error: userFacingMessage(error, "load") };
   }
 
   return { data: (data ?? []) as StaffInvite[], error: null };
@@ -105,7 +106,7 @@ export async function revokeStaffInvite(
     if (isMissingTableError(error.message, "shop_staff_invites")) {
       return { error: missingTableMessage("shop_staff_invites") };
     }
-    return { error: error.message };
+    return { error: userFacingMessage(error, "load") };
   }
 
   return { error: null };
@@ -129,7 +130,7 @@ export async function fetchPendingInvitesForEmail(email: string): Promise<{
     if (isMissingTableError(error.message, "shop_staff_invites")) {
       return { data: [], error: null };
     }
-    return { data: [], error: error.message };
+    return { data: [], error: userFacingMessage(error, "load") };
   }
 
   const rows = (data ?? []).map((row) => {
@@ -165,7 +166,7 @@ export async function acceptStaffInvite(
           "スタッフ招待機能の DB 設定が未完了です。supabase/checkins-staff.sql を実行してください。",
       };
     }
-    return { error: error.message };
+    return { error: userFacingMessage(error, "load") };
   }
 
   return { error: null };
@@ -183,7 +184,7 @@ export async function acceptStaffInviteWithRole(
     data: rolesToMetadata(roles),
   });
 
-  if (authError) return { error: authError.message };
+  if (authError) return { error: userFacingMessage(authError, "load") };
   return { error: null };
 }
 
@@ -199,7 +200,7 @@ export async function removeStaffMember(input: {
     .update({ staff_ids: staffIds })
     .eq("id", input.shopId);
 
-  if (error) return { staffIds: input.currentStaffIds, error: error.message };
+  if (error) return { staffIds: input.currentStaffIds, error: userFacingMessage(error, "load") };
   return { staffIds, error: null };
 }
 

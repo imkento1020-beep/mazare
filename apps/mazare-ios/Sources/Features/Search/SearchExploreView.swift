@@ -46,7 +46,7 @@ final class SearchExploreViewModel: ObservableObject {
             }
             tags = try await TrendingRepository.shared.fetchTonightTags()
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .load)
         }
     }
 
@@ -105,7 +105,7 @@ final class SearchExploreViewModel: ObservableObject {
         do {
             tagPosts = try await TrendingRepository.shared.fetchPosts(forTag: tag)
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .load)
         }
     }
 }

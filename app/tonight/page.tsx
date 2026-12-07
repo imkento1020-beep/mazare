@@ -19,6 +19,7 @@ import { useAnonymousAuth } from "@/components/auth/AnonymousAuthProvider";
 import { useAuthPrompt } from "@/components/auth/AuthPromptProvider";
 import { isCurrentlyInTonightInterestHours } from "@/lib/home/dates";
 import { FeedPeopleIcon } from "@/components/icons/FeedActionIcons";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export default function TonightPage() {
   const { openFormalRegistrationPrompt } = useAuthPrompt();
@@ -61,7 +62,7 @@ export default function TonightPage() {
         fetchBrowseVibePostsBundleCached(),
       ]);
 
-      if (interestsResult.error) setError(interestsResult.error);
+      if (interestsResult.error) setError(userFacingMessage(interestsResult.error, "load"));
 
       setItems(interestsResult.data);
       setSidebarPosts(browseResult.data?.posts ?? []);

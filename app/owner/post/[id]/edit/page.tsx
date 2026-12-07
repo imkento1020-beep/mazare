@@ -15,6 +15,7 @@ import type { Shop } from "@/lib/home/types";
 import OwnerLayout from "@/components/layout/OwnerLayout";
 import LoadingScreen from "@/components/layout/LoadingScreen";
 import VibePostForm from "@/components/owner/VibePostForm";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export default function OwnerPostEditPage() {
   const params = useParams();
@@ -98,7 +99,7 @@ export default function OwnerPostEditPage() {
     setSubmitting(false);
 
     if (updateError) {
-      setError(updateError.message);
+      setError(userFacingMessage(updateError, "save"));
       return;
     }
 

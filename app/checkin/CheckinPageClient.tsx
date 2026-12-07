@@ -25,6 +25,7 @@ import LoadingScreen, {
 import PostRegistrationGateScreen from "@/components/auth/PostRegistrationGateScreen";
 import { usePostRegistrationGate } from "@/hooks/usePostRegistrationGate";
 import { usePostAuthPrompt } from "@/hooks/usePostAuthPrompt";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export default function CheckinPageClient() {
   const { apiKey: mapsApiKey, loading: mapsKeyLoading } = useGoogleMapsApiKey();
@@ -62,7 +63,7 @@ export default function CheckinPageClient() {
       } else if (result.kind === "denied") {
         setLocationDenied(true);
       } else {
-        setError(result.message);
+        setError(userFacingMessage(result.message, "search"));
       }
       setLoadingPlaces(false);
     });
@@ -92,7 +93,7 @@ export default function CheckinPageClient() {
         setPlaces(cached);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "検索に失敗しました");
+      setError(userFacingMessage(err, "search"));
     } finally {
       setLoadingPlaces(false);
     }
@@ -141,7 +142,7 @@ export default function CheckinPageClient() {
     setSubmitting(false);
 
     if (checkinError) {
-      setError(checkinError);
+      setError(userFacingMessage(checkinError, "save"));
       return;
     }
 

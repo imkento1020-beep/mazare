@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { supabase } from "@/lib/supabase";
 import PostComposeSheet from "@/components/guest-post/compose/PostComposeSheet";
 import { blockUser } from "@/lib/safety/userBlocks";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 const REASONS: { id: string; label: string }[] = [
   { id: "harassment", label: "嫌がらせ・いじめ" },
@@ -121,7 +122,11 @@ export default function SafetyActionMenu({
 
       if (!res.ok) {
         const json = (await res.json().catch(() => ({}))) as { error?: string };
-        setToast(json.error ?? "送信に失敗しました");
+        setToast(
+          json.error
+            ? userFacingMessage(json.error, "send")
+            : "送信に失敗しました",
+        );
         return;
       }
 
@@ -136,7 +141,7 @@ export default function SafetyActionMenu({
     setMenuOpen(false);
     const { error } = await blockUser(viewerId!, targetUserId);
     if (error) {
-      setToast(error.message);
+      setToast(userFacingMessage(error, "send"));
       return;
     }
     setToast(`${userLabel}をブロックしました`);

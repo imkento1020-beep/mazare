@@ -33,6 +33,7 @@ import {
 } from "@/hooks/useEnrichShopNearestStations";
 import type { Shop } from "@/lib/home/types";
 import { attachAuthorTonightMoods } from "@/lib/search/postSearch";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export default function HomeMobileReelsFeed() {
   const { isNative } = useNativeApp();
@@ -88,7 +89,7 @@ export default function HomeMobileReelsFeed() {
         activeUser?.id ?? null,
       );
       if (feedError) {
-        setError(feedError);
+        setError(userFacingMessage(feedError, "load"));
         setPosts([]);
         return;
       }
@@ -257,7 +258,7 @@ export default function HomeMobileReelsFeed() {
     setSubmittingId(null);
 
     if (result.error) {
-      setError(result.error);
+      setError(userFacingMessage(result.error, "load"));
       throw new Error(result.error);
     }
 

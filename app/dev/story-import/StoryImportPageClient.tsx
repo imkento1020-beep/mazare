@@ -8,6 +8,7 @@ import { fetchShopsFromDb } from "@/lib/home/shops";
 import StoryImportPrototype from "@/components/dev/StoryImportPrototype";
 import LoadingScreen from "@/components/layout/LoadingScreen";
 import { pageBgClassName, primaryButtonClassName } from "@/lib/ui/styles";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export default function StoryImportPageClient() {
   const router = useRouter();
@@ -39,7 +40,7 @@ export default function StoryImportPageClient() {
 
       const { data, error: fetchError } = await fetchShopsFromDb();
       if (fetchError) {
-        setError(fetchError);
+        setError(userFacingMessage(fetchError, "load"));
         setLoading(false);
         return;
       }

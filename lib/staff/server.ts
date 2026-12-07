@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export type StaffInvitePreview = {
   id: string;
@@ -23,7 +24,7 @@ export async function fetchStaffInvitePreview(
       .maybeSingle();
 
     if (error) {
-      return { data: null, error: error.message };
+      return { data: null, error: userFacingMessage(error, "load") };
     }
 
     if (!data) {
@@ -73,7 +74,7 @@ export async function createStaffInviteRecord(input: {
       .maybeSingle();
 
     if (shopError) {
-      return { inviteId: null, shopName: null, error: shopError.message };
+      return { inviteId: null, shopName: null, error: userFacingMessage(shopError, "load") };
     }
 
     if (!shop || shop.owner_id !== input.ownerId) {
@@ -111,7 +112,7 @@ export async function createStaffInviteRecord(input: {
         .single();
 
       if (error) {
-        return { inviteId: null, shopName: null, error: error.message };
+        return { inviteId: null, shopName: null, error: userFacingMessage(error, "load") };
       }
 
       inviteId = data?.id ?? existingInvite.id;
@@ -141,7 +142,7 @@ export async function createStaffInviteRecord(input: {
 
           inviteId = pendingInvite?.id ?? null;
         } else {
-          return { inviteId: null, shopName: null, error: error.message };
+          return { inviteId: null, shopName: null, error: userFacingMessage(error, "load") };
         }
       } else {
         inviteId = data?.id ?? null;

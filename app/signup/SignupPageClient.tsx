@@ -21,6 +21,7 @@ import AccountComplianceFields, {
   accountComplianceFormValid,
 } from "@/components/auth/AccountComplianceFields";
 import { recordAccountCompliance } from "@/lib/auth/accountCompliance";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 type UserType = "guest" | "owner";
 
@@ -131,7 +132,11 @@ export default function SignupPageClient() {
     setResending(false);
 
     if (!response.ok) {
-      setError(data.message ?? "確認メールの再送に失敗しました。");
+      setError(
+        data.message
+          ? userFacingMessage(data.message, "resend")
+          : "確認メールの再送に失敗しました。",
+      );
       return;
     }
 
@@ -173,7 +178,7 @@ export default function SignupPageClient() {
       setLoading(false);
 
       if (upgradeError) {
-        setError(upgradeError.message);
+        setError(userFacingMessage(upgradeError, "signup"));
         return;
       }
 
@@ -208,7 +213,11 @@ export default function SignupPageClient() {
     setLoading(false);
 
     if (!response.ok) {
-      setError(data.message ?? "アカウントの作成に失敗しました。");
+      setError(
+        data.message
+          ? userFacingMessage(data.message, "signup")
+          : "アカウントの作成に失敗しました。",
+      );
       if (response.status === 409) {
         setShowResend(false);
       }

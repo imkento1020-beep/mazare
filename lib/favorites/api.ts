@@ -2,6 +2,7 @@ import { supabase } from "@/lib/supabase";
 import { notifyShopFavoritedCreated } from "@/lib/notifications/api";
 import { isMissingTableError, missingTableMessage } from "@/lib/supabase/errors";
 import type { Shop } from "@/lib/home/types";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export type FavoriteShop = {
   id: string;
@@ -39,7 +40,7 @@ export async function fetchUserFavorites(userId: string): Promise<{
     if (isMissingTableError(error.message, "favorite_shops")) {
       return { data: [], error: missingTableMessage("favorite_shops") };
     }
-    return { data: [], error: error.message };
+    return { data: [], error: userFacingMessage(error, "load") };
   }
 
   const rows: FavoriteShop[] = (data ?? [])
@@ -64,7 +65,7 @@ export async function fetchUserFavoriteShopIds(userId: string) {
     .select("shop_id")
     .eq("user_id", userId);
 
-  if (error) return { data: new Set<string>(), error: error.message };
+  if (error) return { data: new Set<string>(), error: userFacingMessage(error, "load") };
   return {
     data: new Set((data ?? []).map((row) => row.shop_id)),
     error: null,
@@ -83,7 +84,7 @@ export async function isShopFavorited(userId: string, shopId: string) {
     if (isMissingTableError(error.message, "favorite_shops")) {
       return { favorited: false, error: missingTableMessage("favorite_shops") };
     }
-    return { favorited: false, error: error.message };
+    return { favorited: false, error: userFacingMessage(error, "load") };
   }
   return { favorited: Boolean(data), error: null };
 }
@@ -103,7 +104,7 @@ export async function addFavoriteShop(userId: string, shopId: string) {
       return { error: missingTableMessage("favorite_shops") };
     }
     if (error.code === "23505") return { error: null };
-    return { error: error.message };
+    return { error: userFacingMessage(error, "load") };
   }
 
   if (data?.id) {
@@ -124,7 +125,7 @@ export async function removeFavoriteShop(userId: string, shopId: string) {
     if (isMissingTableError(error.message, "favorite_shops")) {
       return { error: missingTableMessage("favorite_shops") };
     }
-    return { error: error.message };
+    return { error: userFacingMessage(error, "load") };
   }
   return { error: null };
 }

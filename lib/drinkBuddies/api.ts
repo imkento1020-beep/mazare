@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 import type {
   DrinkBuddyLink,
   DrinkBuddyStatus,
@@ -20,7 +21,7 @@ export async function fetchAcceptedBuddyIds(
     .eq("status", "accepted")
     .or(`user_a.eq.${userId},user_b.eq.${userId}`);
 
-  if (error) return { ids: [], error: error.message };
+  if (error) return { ids: [], error: userFacingMessage(error, "load") };
 
   const ids = (data ?? [])
     .map((row) => (row.user_a === userId ? row.user_b : row.user_a) as string)
@@ -40,7 +41,7 @@ export async function fetchDrinkBuddies(userId: string): Promise<{
     .or(`user_a.eq.${userId},user_b.eq.${userId}`)
     .order("created_at", { ascending: false });
 
-  if (error) return { buddies: [], incoming: [], error: error.message };
+  if (error) return { buddies: [], incoming: [], error: userFacingMessage(error, "load") };
 
   const raw = data ?? [];
   const buddyIds = raw.map((row) =>
@@ -168,7 +169,7 @@ export async function buddyStatusWith(
     .eq("user_b", user_b)
     .maybeSingle();
 
-  if (error) return { status: null, requestedBy: null, error: error.message };
+  if (error) return { status: null, requestedBy: null, error: userFacingMessage(error, "load") };
   return {
     status: (data?.status as DrinkBuddyStatus) ?? null,
     requestedBy: data?.requested_by ? String(data.requested_by) : null,

@@ -27,7 +27,7 @@ final class AccountDrinkProfileViewModel: ObservableObject {
             strength = data.profile.drinkingStrengthLevel
             favoriteAreas = data.profile.favoriteDrinkAreas ?? ""
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .load)
         }
     }
 
@@ -47,9 +47,9 @@ final class AccountDrinkProfileViewModel: ObservableObject {
             migrationRequired = false
         } catch let err as ProfileRepository.DrinkProfileError {
             migrationRequired = err.migrationRequired
-            error = err.localizedDescription
+            error = UserFacingError.message(for: err, context: .save)
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .save)
         }
     }
 }

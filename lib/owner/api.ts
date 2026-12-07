@@ -4,6 +4,7 @@ import { isPostScheduled } from "@/lib/home/dates";
 import { countActiveCheckins, fetchShopTonightCheckins } from "@/lib/checkins/api";
 import type { Shop } from "@/lib/home/types";
 
+import { userFacingMessage } from "@/lib/errors/userFacing";
 import {
   fetchManagedShopFromDb,
   fetchOwnerShopFromDb,
@@ -143,7 +144,7 @@ export async function fetchOwnerVibePost(
     .eq("shop_id", shop.id)
     .maybeSingle();
 
-  if (error) return { data: null, error: error.message };
+  if (error) return { data: null, error: userFacingMessage(error, "load") };
   if (!data) return { data: null, error: "投稿が見つかりません" };
 
   return {

@@ -1,3 +1,4 @@
+import { userFacingMessage } from "@/lib/errors/userFacing";
 import { supabase } from "@/lib/supabase";
 import {
   validateImageFile,
@@ -60,8 +61,8 @@ export async function uploadGuestPostImages(input: {
       return {
         urls: [],
         error: error.message.includes("Bucket not found")
-          ? "post-media バケットが未設定です。SQL マイグレーションを実行してください。"
-          : error.message,
+          ? "メディアの保存先を準備中です。しばらくしてからもう一度お試しください。"
+          : userFacingMessage(error, "upload"),
       };
     }
 
@@ -104,8 +105,8 @@ export async function uploadGuestPostVideo(input: {
     return {
       url: null,
       error: error.message.includes("Bucket not found")
-        ? "post-media バケットが未設定です。SQL マイグレーションを実行してください。"
-        : error.message,
+        ? "メディアの保存先を準備中です。しばらくしてからもう一度お試しください。"
+        : userFacingMessage(error, "upload"),
     };
   }
 

@@ -7,8 +7,17 @@ enum PlacesAPIError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidURL: return "API の URL が不正です"
-        case .server(let message): return message
+        case .invalidURL: return "お店の取得に失敗しました。もう一度お試しください。"
+        case .server(let message):
+            if message.unicodeScalars.contains(where: {
+                switch $0.value {
+                case 0x3040 ... 0x30FF, 0x3400 ... 0x9FFF: return true
+                default: return false
+                }
+            }) {
+                return message
+            }
+            return "お店の取得に失敗しました。もう一度お試しください。"
         case .empty: return "近くに飲食店が見つかりませんでした。検索でお店を選んでください。"
         }
     }

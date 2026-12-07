@@ -23,6 +23,7 @@ import PublicProfileTabBar, {
 import MotionPanel from "@/components/ui/MotionPanel";
 import type { VibePost } from "@/lib/home/types";
 import DrinkBuddyProfileAction from "@/components/profile/DrinkBuddyProfileAction";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 type PublicProfileClientProps = {
   userId: string;
@@ -50,8 +51,8 @@ export default function PublicProfileClient({ userId }: PublicProfileClientProps
         fetchPublicGuestPosts(userId, { viewerId: viewer }),
       ]);
 
-      if (profileResult.error) setError(profileResult.error);
-      if (postsResult.error) setError(postsResult.error);
+      if (profileResult.error) setError(userFacingMessage(profileResult.error, "load"));
+      if (postsResult.error) setError(userFacingMessage(postsResult.error, "load"));
 
       if (!profileResult.data) {
         setLoading(false);

@@ -24,6 +24,7 @@ import {
 } from "@/lib/shop/openHours";
 import { rolesToMetadata } from "@/lib/auth/roles";
 import type { User } from "@supabase/supabase-js";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export default function OwnerOnboardingPage() {
   const router = useRouter();
@@ -113,7 +114,7 @@ export default function OwnerOnboardingPage() {
       );
       if (uploadError) {
         setSubmitting(false);
-        setError(uploadError);
+        setError(userFacingMessage(uploadError, "upload"));
         return;
       }
       uploadedCoverImages = urls;
@@ -130,7 +131,7 @@ export default function OwnerOnboardingPage() {
 
     if (shopError) {
       setSubmitting(false);
-      setError(shopError.message);
+      setError(userFacingMessage(shopError, "save"));
       return;
     }
 

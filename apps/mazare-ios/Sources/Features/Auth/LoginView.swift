@@ -47,7 +47,7 @@ struct LoginView: View {
             try await AuthRepository.shared.signIn(email: email, password: password)
             dismiss()
         } catch {
-            errorText = error.localizedDescription
+            errorText = UserFacingError.message(for: error, context: .auth)
         }
     }
 }

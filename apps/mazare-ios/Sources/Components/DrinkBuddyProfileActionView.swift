@@ -78,7 +78,7 @@ struct DrinkBuddyProfileActionView: View {
             try await DrinkBuddyRepository.shared.request(fromUserId: viewerId, toUserId: profileUserId)
             status = .pendingOut
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .save)
         }
     }
 
@@ -90,7 +90,7 @@ struct DrinkBuddyProfileActionView: View {
             try await DrinkBuddyRepository.shared.respond(userId: viewerId, otherUserId: profileUserId, accept: accept)
             status = accept ? .accepted : .none
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .save)
         }
     }
 }

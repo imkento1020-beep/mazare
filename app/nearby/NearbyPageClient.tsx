@@ -14,6 +14,7 @@ import GeolocationPermissionHelp from "@/components/geo/GeolocationPermissionHel
 import { loadNearbyFromUserGesture } from "@/lib/places/loadNearbyFromUserGesture";
 import { FeedPinIcon } from "@/components/icons/FeedActionIcons";
 import { useGoogleMapsApiKey } from "@/lib/map/useGoogleMapsApiKey";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 import {
   formatDistanceLabel,
   haversineDistanceKm,
@@ -48,7 +49,7 @@ export default function NearbyPageClient({ setupHint }: NearbyPageClientProps) {
       } else if (result.kind === "denied") {
         setLocationDenied(true);
       } else {
-        setError(result.message);
+        setError(userFacingMessage(result.message, "search"));
       }
       setLoadingPlaces(false);
     });
@@ -71,7 +72,7 @@ export default function NearbyPageClient({ setupHint }: NearbyPageClientProps) {
       const cached = await cachePlacesForPost(found);
       setPlaces(cached);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "検索に失敗しました");
+      setError(userFacingMessage(err, "search"));
     } finally {
       setLoadingPlaces(false);
     }

@@ -15,11 +15,26 @@ struct MazareApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environmentObject(appState)
-                .environmentObject(appNavigation)
-                .environmentObject(notificationUnread)
-                .preferredColorScheme(.dark)
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["COMPOSE_PREVIEW"] == "1" {
+                GuestPostView()
+                    .environmentObject(appState)
+                    .preferredColorScheme(.dark)
+            } else {
+                rootContent
+            }
+            #else
+            rootContent
+            #endif
         }
+    }
+
+    @ViewBuilder
+    private var rootContent: some View {
+        RootView()
+            .environmentObject(appState)
+            .environmentObject(appNavigation)
+            .environmentObject(notificationUnread)
+            .preferredColorScheme(.dark)
     }
 }

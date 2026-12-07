@@ -25,6 +25,7 @@ import {
 import type { NightOutInput } from "@/lib/guest-post/nightOut";
 import type { VibePost } from "@/lib/home/types";
 import { formatPostedAt } from "@/lib/home/types";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 type EditPostPageClientProps = {
   postId: string;
@@ -130,7 +131,7 @@ export default function EditPostPageClient({ postId }: EditPostPageClientProps) 
     setSubmitting(false);
 
     if (result.error) {
-      setError(result.error);
+      setError(userFacingMessage(result.error, "load"));
       return;
     }
 

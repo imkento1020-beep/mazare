@@ -10,6 +10,7 @@ import { fetchShopByIdFromDb } from "@/lib/home/shops";
 import { attachAuthorDisplayNames } from "@/lib/profile/publicProfile";
 import { parseNightOutFromRow } from "@/lib/guest-post/nightOut";
 import { vibePostMazaruFieldsFromRow } from "@/lib/guest-post/mazaruSettings";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 const SHOP_POST_SELECT_BASE =
   "id, shop_id, comment, moods, images, posted_at, is_guest_post, hashtags, media_type, video_url, author_id, stop_number, visit_order, drink_name, drink_cups, drink_count, party_size";
@@ -133,7 +134,7 @@ export async function fetchLatestVibePostForInterest(shopId: string): Promise<{
     .limit(1)
     .maybeSingle();
 
-  if (error) return { data: null, error: error.message };
+  if (error) return { data: null, error: userFacingMessage(error, "load") };
   if (!data) return { data: null, error: null };
 
   const post: VibePost = {

@@ -15,6 +15,7 @@ import type { VibePostComment } from "@/lib/comments/types";
 import { formatPostedAt } from "@/lib/home/types";
 import { FeedCommentIcon } from "@/components/icons/FeedActionIcons";
 import { CloseIcon } from "@/components/icons/MazareIcons";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 type VibePostCommentSheetProps = {
   vibePostId: string;
@@ -117,7 +118,7 @@ export default function VibePostCommentSheet({
       setError(null);
       const result = await fetchCommentsForPost(vibePostId);
       if (cancelled) return;
-      if (result.error) setError(result.error);
+      if (result.error) setError(userFacingMessage(result.error, "load"));
       mergeComments(result.data);
       setLoading(false);
       scrollToBottom();
@@ -202,7 +203,7 @@ export default function VibePostCommentSheet({
     setSubmitting(false);
 
     if (result.error) {
-      setError(result.error);
+      setError(userFacingMessage(result.error, "load"));
       return;
     }
 

@@ -9,6 +9,7 @@ import {
 import type { GuestProfile } from "./types";
 import type { User } from "@supabase/supabase-js";
 import { countUserVisitedShops } from "@/lib/checkins/api";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export function getDisplayName(user: User) {
   return (
@@ -27,7 +28,7 @@ export async function ensureGuestProfile(userId: string) {
     { onConflict: "id", ignoreDuplicates: true },
   );
 
-  if (error) return { error: error.message };
+  if (error) return { error: userFacingMessage(error, "load") };
   return { error: null };
 }
 
@@ -72,7 +73,7 @@ export async function fetchGuestProfile(user: User): Promise<{
   if (error) {
     return {
       data: fallbackProfile,
-      error: error.message,
+      error: userFacingMessage(error, "load"),
     };
   }
 
@@ -119,7 +120,7 @@ export async function updateTonightSocialContext(
     };
   }
 
-  if (error) return { error: error.message };
+  if (error) return { error: userFacingMessage(error, "load") };
   return { error: null };
 }
 
@@ -143,7 +144,7 @@ export async function updateGuestProfile(input: {
     data: { display_name: trimmedName },
   });
 
-  if (authError) return { error: authError.message };
+  if (authError) return { error: userFacingMessage(authError, "load") };
 
   const { error: profileError } = await supabase.from("profiles").upsert(
     {
@@ -156,7 +157,7 @@ export async function updateGuestProfile(input: {
     { onConflict: "id" },
   );
 
-  if (profileError) return { error: profileError.message };
+  if (profileError) return { error: userFacingMessage(profileError, "load") };
   return { error: null };
 }
 
@@ -183,7 +184,7 @@ export async function fetchUserInterests(userId: string): Promise<{
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
 
-  if (error) return { data: [], error: error.message };
+  if (error) return { data: [], error: userFacingMessage(error, "load") };
 
   const rows: InterestRow[] = (data ?? []).map((row) => {
     const vibePost = Array.isArray(row.vibe_posts)
@@ -271,7 +272,7 @@ export async function fetchUserGuestPosts(userId: string): Promise<{
     .eq("author_id", userId)
     .order("posted_at", { ascending: false });
 
-  if (error) return { data: [], error: error.message };
+  if (error) return { data: [], error: userFacingMessage(error, "load") };
 
   return {
     data: (data ?? []).map((row) =>
@@ -309,7 +310,7 @@ export async function fetchTonightInterests(userId: string): Promise<{
     .lt("created_at", end.toISOString())
     .order("created_at", { ascending: false });
 
-  if (error) return { data: [], error: error.message };
+  if (error) return { data: [], error: userFacingMessage(error, "load") };
 
   const rows: TodayInterestRow[] = (data ?? []).map((row) => {
     const vibePost = Array.isArray(row.vibe_posts)
@@ -363,7 +364,7 @@ export async function cancelInterest(
     .eq("id", interestId)
     .eq("user_id", userId);
 
-  if (error) return { error: error.message };
+  if (error) return { error: userFacingMessage(error, "load") };
   return { error: null };
 }
 
@@ -380,7 +381,7 @@ export async function updateInterestNote(
     .eq("id", interestId)
     .eq("user_id", userId);
 
-  if (error) return { error: error.message };
+  if (error) return { error: userFacingMessage(error, "load") };
   return { error: null };
 }
 
@@ -397,7 +398,7 @@ export async function syncGuestDisplayName(userId: string, displayName: string) 
     { onConflict: "id" },
   );
 
-  if (error) return { error: error.message };
+  if (error) return { error: userFacingMessage(error, "load") };
   return { error: null };
 }
 

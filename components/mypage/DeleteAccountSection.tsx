@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import PostComposeSheet from "@/components/guest-post/compose/PostComposeSheet";
 import { supabase } from "@/lib/supabase";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export default function DeleteAccountSection() {
   const router = useRouter();
@@ -36,7 +37,11 @@ export default function DeleteAccountSection() {
       const json = (await res.json().catch(() => ({}))) as { error?: string };
 
       if (!res.ok) {
-        setError(json.error ?? "削除に失敗しました");
+        setError(
+          json.error
+            ? userFacingMessage(json.error, "delete")
+            : "削除に失敗しました",
+        );
         return;
       }
 

@@ -7,6 +7,7 @@ import {
 } from "@/lib/drinkBuddies/api";
 import type { DrinkBuddyLink } from "@/lib/drinkBuddies/types";
 import Link from "next/link";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 type DrinkBuddiesSectionProps = {
   userId: string;
@@ -20,7 +21,7 @@ export default function DrinkBuddiesSection({ userId }: DrinkBuddiesSectionProps
 
   const load = useCallback(async () => {
     const result = await fetchDrinkBuddies(userId);
-    if (result.error) setError(result.error);
+    if (result.error) setError(userFacingMessage(result.error, "load"));
     setBuddies(result.buddies);
     setIncoming(result.incoming);
   }, [userId]);

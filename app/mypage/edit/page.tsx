@@ -9,6 +9,7 @@ import { uploadProfileImage } from "@/lib/mypage/uploadProfileImage";
 import { readFileAsDataUrl } from "@/lib/files";
 import GuestLayout from "@/components/layout/GuestLayout";
 import LoadingScreen from "@/components/layout/LoadingScreen";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 import { inputClassName, primaryButtonClassName } from "@/lib/ui/styles";
 import UserIcon from "@/components/icons/UserIcon";
 import type { User } from "@supabase/supabase-js";
@@ -79,7 +80,7 @@ export default function MyPageEditPage() {
       );
       if (uploadError) {
         setSubmitting(false);
-        setError(uploadError);
+        setError(userFacingMessage(uploadError, "upload"));
         return;
       }
       uploadedImage = url;
@@ -95,7 +96,7 @@ export default function MyPageEditPage() {
     setSubmitting(false);
 
     if (updateError) {
-      setError(updateError ?? "保存に失敗しました");
+      setError(userFacingMessage(updateError, "save"));
       return;
     }
 

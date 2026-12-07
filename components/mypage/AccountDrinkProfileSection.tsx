@@ -5,6 +5,7 @@ import {
   DRINKING_STRENGTH_OPTIONS,
   type DrinkingStrength,
 } from "@/lib/profile/drinkProfile";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 import {
   fetchGuestDrinkProfile,
   updateGuestDrinkProfile,
@@ -32,7 +33,7 @@ export default function AccountDrinkProfileSection({
     setError(null);
     const result = await fetchGuestDrinkProfile(userId);
     setMigrationRequired(result.migrationRequired);
-    if (result.error) setError(result.error);
+    if (result.error) setError(userFacingMessage(result.error, "load"));
     setFavoriteDrink(result.data.favoriteDrink ?? "");
     setDrinkingStrength(result.data.drinkingStrength);
     setFavoriteAreas(result.data.favoriteDrinkAreas ?? "");
@@ -56,7 +57,7 @@ export default function AccountDrinkProfileSection({
     setSaving(false);
     if (result.migrationRequired) setMigrationRequired(true);
     if (result.error) {
-      setError(result.error);
+      setError(userFacingMessage(result.error, "load"));
       return;
     }
     setSaved(true);

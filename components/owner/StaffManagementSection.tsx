@@ -14,6 +14,7 @@ import {
 import { inputClassName, primaryButtonClassName } from "@/lib/ui/styles";
 import type { Shop } from "@/lib/home/types";
 import type { User } from "@supabase/supabase-js";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 type StaffManagementSectionProps = {
   shop: Shop;
@@ -96,7 +97,7 @@ export default function StaffManagementSection({
       if (cancelled) return;
 
       if (inviteResult.error) {
-        setError(inviteResult.error);
+        setError(userFacingMessage(inviteResult.error, "load"));
       } else {
         setInvites(inviteResult.data);
       }
@@ -135,7 +136,7 @@ export default function StaffManagementSection({
     setSubmitting(false);
 
     if (!result.ok) {
-      setError(result.message);
+      setError(userFacingMessage(result.message, "search"));
       return;
     }
 
@@ -156,7 +157,7 @@ export default function StaffManagementSection({
     setResendingInviteId(null);
 
     if (!result.ok) {
-      setError(result.message);
+      setError(userFacingMessage(result.message, "search"));
       return;
     }
 

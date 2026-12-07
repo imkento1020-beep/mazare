@@ -28,7 +28,11 @@ export async function POST(request: Request) {
     const { error: deleteError } = await admin.auth.admin.deleteUser(user.id);
 
     if (deleteError) {
-      return Response.json({ error: deleteError.message }, { status: 400 });
+      const { userFacingMessage } = await import("@/lib/errors/userFacing");
+      return Response.json(
+        { error: userFacingMessage(deleteError, "delete") },
+        { status: 400 },
+      );
     }
 
     return Response.json({ ok: true });

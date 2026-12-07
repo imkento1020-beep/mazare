@@ -5,6 +5,7 @@ import {
   missingTableMessage,
 } from "@/lib/supabase/errors";
 import type { VibePostComment } from "./types";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 function mapCommentRow(row: Record<string, unknown>): VibePostComment {
   const profileRaw = row.profiles;
@@ -57,7 +58,7 @@ export async function fetchCommentsForPost(vibePostId: string): Promise<{
     if (isMissingTableError(error.message, "comments")) {
       return { data: [], error: missingTableMessage("comments") };
     }
-    return { data: [], error: error.message };
+    return { data: [], error: userFacingMessage(error, "load") };
   }
 
   return {
@@ -92,7 +93,7 @@ export async function insertComment(input: {
     if (isMissingTableError(error.message, "comments")) {
       return { data: null, error: missingTableMessage("comments") };
     }
-    return { data: null, error: error.message };
+    return { data: null, error: userFacingMessage(error, "load") };
   }
 
   return {

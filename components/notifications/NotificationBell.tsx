@@ -23,6 +23,7 @@ import {
   dispatchNotificationsRead,
 } from "@/lib/notifications/events";
 import { useUnreadNotificationCount } from "@/hooks/useUnreadNotificationCount";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 type NotificationBellProps = {
   className?: string;
@@ -54,7 +55,7 @@ export default function NotificationBell({
     const listResult = await fetchNotifications();
 
     if (listResult.error?.includes("notifications")) {
-      setError(listResult.error);
+      setError(userFacingMessage(listResult.error, "load"));
     }
 
     setNotifications(listResult.data);

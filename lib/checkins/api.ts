@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 import {
   isMissingTableError,
   missingTableMessage,
@@ -54,7 +55,7 @@ export async function createCheckin(input: {
     if (isMissingTableError(error.message, "checkins")) {
       return { data: null, error: missingTableMessage("checkins") };
     }
-    return { data: null, error: error.message };
+    return { data: null, error: userFacingMessage(error, "load") };
   }
 
   return { data: data as Checkin, error: null };
@@ -75,7 +76,7 @@ export async function checkout(input: {
     if (isMissingTableError(error.message, "checkins")) {
       return { error: missingTableMessage("checkins") };
     }
-    return { error: error.message };
+    return { error: userFacingMessage(error, "load") };
   }
 
   return { error: null };
@@ -178,7 +179,7 @@ export async function fetchActiveCheckinUsersForShop(
     if (isMissingTableError(error.message, "checkins")) {
       return { data: [], error: null };
     }
-    return { data: [], error: error.message };
+    return { data: [], error: userFacingMessage(error, "load") };
   }
 
   const userIds = [...new Set((data ?? []).map((row) => row.user_id))];
@@ -253,7 +254,7 @@ export async function fetchShopTonightCheckins(
     if (isMissingTableError(error.message, "checkins")) {
       return { data: [], error: missingTableMessage("checkins") };
     }
-    return { data: [], error: error.message };
+    return { data: [], error: userFacingMessage(error, "load") };
   }
 
   const userIds = [...new Set((data ?? []).map((row) => row.user_id))];

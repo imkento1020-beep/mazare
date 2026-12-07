@@ -1,4 +1,5 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 import {
   getUserRoles,
   mergeRoles,
@@ -71,7 +72,10 @@ async function generateConfirmationLink(input: {
   });
 
   if (error) {
-    return { confirmUrl: null, error: error.message };
+    return {
+      confirmUrl: null,
+      error: userFacingMessage(error, "resend"),
+    };
   }
 
   const confirmUrl = data.properties?.action_link ?? null;

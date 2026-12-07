@@ -5,7 +5,7 @@ import SwiftUI
 
 @MainActor
 final class GuestPostViewModel: ObservableObject {
-    @Published var step: PostComposeStep = .shopSearch
+    @Published var step: PostComposeStep = GuestPostViewModel.initialComposeStep()
     @Published var places: [PlaceSummary] = []
     @Published var shopQuery = ""
     @Published var selectedShopId: String?
@@ -35,6 +35,84 @@ final class GuestPostViewModel: ObservableObject {
         return places.first(where: { $0.shopId == selectedShopId })?.name
     }
 
+    #if DEBUG
+    static var composePreviewEnabled: Bool {
+        ProcessInfo.processInfo.environment["COMPOSE_PREVIEW"] == "1"
+    }
+
+    static func initialComposeStep() -> PostComposeStep {
+        guard composePreviewEnabled,
+              let raw = ProcessInfo.processInfo.environment["COMPOSE_STEP"].flatMap(Int.init),
+              let step = PostComposeStep(rawValue: raw)
+        else {
+            return .shopSearch
+        }
+        return step
+    }
+
+    func applyComposePreviewFixtureIfNeeded() {
+        guard Self.composePreviewEnabled else { return }
+
+        switch step {
+        case .shopPick:
+            if places.isEmpty {
+                places = [
+                    PlaceSummary(
+                        googlePlaceId: "preview-1",
+                        name: "居酒屋サンプル 渋谷店",
+                        address: "東京都渋谷区",
+                        latitude: 35.659,
+                        longitude: 139.700,
+                        types: [],
+                        openHoursText: "18:00–24:00",
+                        photoUrl: nil,
+                        shopId: "preview-shop-1"
+                    ),
+                    PlaceSummary(
+                        googlePlaceId: "preview-2",
+                        name: "Bar Orange",
+                        address: "東京都渋谷区",
+                        latitude: 35.661,
+                        longitude: 139.702,
+                        types: [],
+                        openHoursText: nil,
+                        photoUrl: nil,
+                        shopId: "preview-shop-2"
+                    ),
+                ]
+            }
+        case .media:
+            selectedShopId = "preview-shop-1"
+            selectedPlace = places.first
+        case .details:
+            selectedShopId = "preview-shop-1"
+            bodyText = "初めて来たお店です。雰囲気がよかったです #渋谷"
+            mazaruSettings.mode = "mazaru"
+            partySize = 4
+        case .audience, .preview:
+            selectedShopId = "preview-shop-1"
+            selectedPlace = places.first ?? PlaceSummary(
+                googlePlaceId: "preview-1",
+                name: "居酒屋サンプル 渋谷店",
+                address: "",
+                latitude: 0,
+                longitude: 0,
+                types: [],
+                openHoursText: nil,
+                photoUrl: nil,
+                shopId: "preview-shop-1"
+            )
+            bodyText = "初めて来たお店です。"
+            mazaruSettings.mode = "mazaranai"
+            partySize = 3
+        default:
+            break
+        }
+    }
+    #else
+    static func initialComposeStep() -> PostComposeStep { .shopSearch }
+    #endif
+
     var canAdvance: Bool {
         switch step {
         case .shopSearch:
@@ -43,7 +121,7 @@ final class GuestPostViewModel: ObservableObject {
             return selectedShopId != nil
         case .media:
             return !imageDatas.isEmpty || videoData != nil
-        case .comment, .merge, .party, .audience, .preview:
+        case .details, .audience, .preview:
             return true
         }
     }
@@ -92,10 +170,10 @@ final class GuestPostViewModel: ObservableObject {
             step = .shopPick
         } catch {
             if let placesError = error as? PlacesAPIError, case .empty = placesError {
-                self.error = placesError.localizedDescription
+                self.error = UserFacingError.message(for: placesError, context: .search)
                 places = []
             } else {
-                self.error = error.localizedDescription
+                self.error = UserFacingError.message(for: error, context: .search)
             }
             step = .shopPick
         }
@@ -121,7 +199,7 @@ final class GuestPostViewModel: ObservableObject {
                 step = .shopPick
             }
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .search)
         }
     }
 
@@ -227,7 +305,7 @@ final class GuestPostViewModel: ObservableObject {
             message = "投稿しました。"
             resetFlow()
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .save)
         }
     }
 
@@ -286,6 +364,9 @@ struct GuestPostView: View {
                 composeFooter
             }
             .task {
+                #if DEBUG
+                model.applyComposePreviewFixtureIfNeeded()
+                #endif
                 if let userId = appState.userId {
                     model.checkinShop = await CheckinRepository.shared.fetchActiveCheckinShopId(userId: userId)
                 }
@@ -322,12 +403,8 @@ struct GuestPostView: View {
             shopPickStep
         case .media:
             mediaStep
-        case .comment:
-            commentStep
-        case .merge:
-            mergeStep
-        case .party:
-            partyStep
+        case .details:
+            detailsStep
         case .audience:
             audienceStep
         case .preview:
@@ -547,114 +624,104 @@ struct GuestPostView: View {
         }
     }
 
-    // MARK: - Comment
+    // MARK: - Details (comment + merge + party)
 
-    private var commentStep: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            Text("コメント（任意）")
-                .font(.title2.bold())
-                .foregroundStyle(MazareTheme.foreground)
-
-            TextField("感想や #タグ", text: $model.bodyText, axis: .vertical)
-                .lineLimit(4 ... 8)
-                .font(.body)
-                .foregroundStyle(MazareTheme.foreground)
-                .padding(.vertical, 12)
-                .overlay(alignment: .bottom) {
-                    Rectangle().fill(MazareTheme.muted.opacity(0.35)).frame(height: 1)
+    private var detailsStep: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: 10) {
+                    detailsSectionTitle("ひとこと（任意）")
+                    TextField("感想や #タグ", text: $model.bodyText, axis: .vertical)
+                        .lineLimit(3 ... 5)
+                        .font(.body)
+                        .foregroundStyle(MazareTheme.foreground)
+                        .padding(.vertical, 10)
+                        .overlay(alignment: .bottom) {
+                            Rectangle().fill(MazareTheme.muted.opacity(0.35)).frame(height: 1)
+                        }
                 }
 
-            Button("スキップ") {
-                model.bodyText = ""
-                model.goNext()
-            }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(MazareTheme.muted)
-
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, ComposeLayout.horizontalPadding)
-        .padding(.top, 12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
-    // MARK: - Merge
-
-    private var mergeStep: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            Text("合流の希望はありますか？")
-                .font(.title2.bold())
-                .foregroundStyle(MazareTheme.foreground)
-
-            VStack(spacing: 10) {
-                composeChip(
-                    emoji: "🙌",
-                    title: "マザる",
-                    subtitle: "合流を希望する",
-                    selected: model.mazaruSettings.mode == "mazaru"
-                ) {
-                    model.mazaruSettings.mode = "mazaru"
-                }
-                composeChip(
-                    emoji: "🌙",
-                    title: "マザらない",
-                    subtitle: "身内だけで飲む",
-                    selected: model.mazaruSettings.mode == "mazaranai"
-                ) {
-                    model.mazaruSettings.mode = "mazaranai"
-                    model.mazaruSettings.details = MazaruDetails()
-                }
-            }
-
-            if model.mazaruSettings.mode == "mazaru" {
-                Button("詳細を設定") {
-                    showMazaruDetails = true
-                }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(MazareTheme.muted)
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, ComposeLayout.horizontalPadding)
-        .padding(.top, 12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
-    // MARK: - Party
-
-    private var partyStep: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            Text("一緒の人数は？")
-                .font(.title2.bold())
-                .foregroundStyle(MazareTheme.foreground)
-
-            FlowLayout(spacing: 10) {
-                ForEach(1 ... 10, id: \.self) { n in
-                    let label = n == 10 ? "10人+" : "\(n)人"
-                    composeChip(
-                        emoji: "👥",
-                        title: label,
-                        subtitle: nil,
-                        selected: model.partySize == n
-                    ) {
-                        model.partySize = model.partySize == n ? nil : n
+                VStack(alignment: .leading, spacing: 10) {
+                    detailsSectionTitle("合流")
+                    HStack(spacing: 10) {
+                        compactChoice(
+                            title: "マザる",
+                            selected: model.mazaruSettings.mode == "mazaru"
+                        ) {
+                            model.mazaruSettings.mode = "mazaru"
+                        }
+                        compactChoice(
+                            title: "マザらない",
+                            selected: model.mazaruSettings.mode == "mazaranai"
+                        ) {
+                            model.mazaruSettings.mode = "mazaranai"
+                            model.mazaruSettings.details = MazaruDetails()
+                        }
+                    }
+                    if model.mazaruSettings.mode == "mazaru" {
+                        Button("合流の詳細を設定") {
+                            showMazaruDetails = true
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(MazareTheme.accent)
                     }
                 }
-            }
 
-            Button("指定しない") {
-                model.partySize = nil
-                model.goNext()
+                VStack(alignment: .leading, spacing: 10) {
+                    detailsSectionTitle("人数（任意）")
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(1 ... 10, id: \.self) { n in
+                                let label = n == 10 ? "10+" : "\(n)"
+                                compactChoice(
+                                    title: label,
+                                    selected: model.partySize == n,
+                                    compact: true
+                                ) {
+                                    model.partySize = model.partySize == n ? nil : n
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if let error = model.error {
+                    Text(error).font(.footnote).foregroundStyle(.red.opacity(0.9))
+                }
             }
+            .padding(.horizontal, ComposeLayout.horizontalPadding)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+        }
+    }
+
+    private func detailsSectionTitle(_ text: String) -> some View {
+        Text(text)
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(MazareTheme.muted)
+    }
 
-            Spacer(minLength: 0)
+    private func compactChoice(
+        title: String,
+        selected: Bool,
+        compact: Bool = false,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(compact ? .subheadline.weight(.semibold) : .body.weight(.semibold))
+                .foregroundStyle(selected ? MazareTheme.foreground : MazareTheme.muted)
+                .frame(maxWidth: compact ? nil : .infinity)
+                .padding(.horizontal, compact ? 14 : 12)
+                .padding(.vertical, compact ? 10 : 12)
+                .background(selected ? MazareTheme.accent.opacity(0.15) : MazareTheme.card)
+                .overlay(
+                    Capsule()
+                        .stroke(selected ? MazareTheme.accent : MazareTheme.muted.opacity(0.35), lineWidth: 1)
+                )
+                .clipShape(Capsule())
         }
-        .padding(.horizontal, ComposeLayout.horizontalPadding)
-        .padding(.top, 12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .buttonStyle(.plain)
     }
 
     // MARK: - Audience
@@ -835,8 +902,7 @@ struct GuestPostView: View {
         case .shopSearch: return "検索する"
         case .shopPick: return "次へ"
         case .media: return "次へ"
-        case .comment: return "次へ"
-        case .merge, .party, .audience: return "次へ"
+        case .details, .audience: return "次へ"
         case .preview: return "投稿する"
         }
     }
@@ -845,7 +911,7 @@ struct GuestPostView: View {
         switch model.step {
         case .shopSearch:
             await model.searchPlaces()
-        case .shopPick, .media, .comment, .merge, .party, .audience:
+        case .shopPick, .media, .details, .audience:
             model.goNext()
         case .preview:
             await model.submit(userId: appState.userId)

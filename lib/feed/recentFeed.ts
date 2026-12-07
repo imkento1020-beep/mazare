@@ -8,6 +8,7 @@ import { vibePostMazaruFieldsFromRow } from "@/lib/guest-post/mazaruSettings";
 import type { MergeAttitude, VibeScale } from "@/lib/profile/tonightSocialContext";
 import { attachAuthorDisplayNames } from "@/lib/profile/publicProfile";
 import type { Shop, VibePost } from "@/lib/home/types";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export type RecentShopFeedItem = {
   shop: Shop;
@@ -67,7 +68,7 @@ export async function fetchRecentVibePosts(): Promise<{
   const [shopsResult] = await Promise.all([fetchShopsFromDb()]);
 
   if (postsResult.error) {
-    return { data: [], error: postsResult.error.message };
+    return { data: [], error: userFacingMessage(postsResult.error, "load") };
   }
   if (shopsResult.error) {
     return { data: [], error: shopsResult.error };
@@ -164,7 +165,7 @@ async function fetchPostsInWindow(filters: {
   const [shopsResult] = await Promise.all([fetchShopsFromDb()]);
 
   if (postsResult.error) {
-    return { data: [], error: postsResult.error.message };
+    return { data: [], error: userFacingMessage(postsResult.error, "load") };
   }
   if (shopsResult.error) {
     return { data: [], error: shopsResult.error };
@@ -267,7 +268,7 @@ export async function fetchTonightTrendingTags(limit = 50): Promise<{
     .eq("is_guest_post", true);
 
   if (error) {
-    return { data: [], error: error.message };
+    return { data: [], error: userFacingMessage(error, "load") };
   }
 
   const counts = new Map<string, number>();

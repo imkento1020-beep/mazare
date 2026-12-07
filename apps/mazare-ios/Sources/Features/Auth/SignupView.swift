@@ -95,7 +95,7 @@ struct SignupView: View {
             }
             dismiss()
         } catch {
-            errorText = error.localizedDescription
+            errorText = UserFacingError.message(for: error, context: .signup)
         }
     }
 }

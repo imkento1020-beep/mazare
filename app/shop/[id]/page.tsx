@@ -65,6 +65,7 @@ import { getFormalSignupPathWithReturn } from "@/lib/auth/authPaths";
 import GenreIcon from "@/components/icons/GenreIcon";
 import { FeedPinIcon } from "@/components/icons/FeedActionIcons";
 import { CheckIcon, CheckinIcon } from "@/components/icons/MazareIcons";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 function genreFallback(genre: string) {
   return (
@@ -335,7 +336,7 @@ export default function ShopDetailPage() {
     setSubmitting(false);
 
     if (mutationError) {
-      setError(mutationError.message);
+      setError(userFacingMessage(mutationError, "save"));
       return;
     }
 
@@ -370,7 +371,7 @@ export default function ShopDetailPage() {
       setCheckinLoading(false);
 
       if (checkoutError) {
-        setError(checkoutError);
+        setError(userFacingMessage(checkoutError, "save"));
         return;
       }
 
@@ -390,7 +391,7 @@ export default function ShopDetailPage() {
     setCheckinLoading(false);
 
     if (checkinError) {
-      setError(checkinError);
+      setError(userFacingMessage(checkinError, "save"));
       return;
     }
 
@@ -412,7 +413,7 @@ export default function ShopDetailPage() {
     setFavoriteLoading(false);
 
     if (mutationError) {
-      setError(mutationError);
+      setError(userFacingMessage(mutationError, "save"));
       return;
     }
 

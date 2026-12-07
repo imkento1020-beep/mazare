@@ -66,7 +66,7 @@ struct AccountComplianceView: View {
             try await ProfileRepository.shared.recordAccountCompliance(userId: userId)
             onCompleted()
         } catch {
-            errorText = error.localizedDescription
+            errorText = UserFacingError.message(for: error, context: .save)
         }
     }
 }

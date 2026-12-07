@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { isMissingTableError } from "@/lib/supabase/errors";
 import { dispatchMessagesUnreadChanged } from "@/lib/messages/events";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 export type ContactMessageRow = {
   id: string;
@@ -47,7 +48,7 @@ export async function ensureContactThread(
     ) {
       return { threadId: null, error: missingThreadsError() };
     }
-    return { threadId: null, error: error.message };
+    return { threadId: null, error: userFacingMessage(error, "load") };
   }
 
   return { threadId: typeof data === "string" ? data : null, error: null };
@@ -69,7 +70,7 @@ export async function fetchContactThreadsForUser(
     if (isMissingTableError(reqError.message, "contact_requests")) {
       return { data: [], error: null };
     }
-    return { data: [], error: reqError.message };
+    return { data: [], error: userFacingMessage(reqError, "load") };
   }
 
   const accepted = requests ?? [];
@@ -86,7 +87,7 @@ export async function fetchContactThreadsForUser(
     if (isMissingTableError(threadError.message, "contact_threads")) {
       return { data: [], error: missingThreadsError() };
     }
-    return { data: [], error: threadError.message };
+    return { data: [], error: userFacingMessage(threadError, "load") };
   }
 
   const threadRows = threads ?? [];
@@ -108,7 +109,7 @@ export async function fetchContactThreadsForUser(
       .order("created_at", { ascending: false });
 
     if (msgError && !isMissingTableError(msgError.message, "contact_messages")) {
-      return { data: [], error: msgError.message };
+      return { data: [], error: userFacingMessage(msgError, "load") };
     }
 
     for (const row of messages ?? []) {
@@ -193,7 +194,7 @@ export async function fetchContactThreadDetail(
     if (isMissingTableError(threadError.message, "contact_threads")) {
       return { data: null, error: missingThreadsError() };
     }
-    return { data: null, error: threadError.message };
+    return { data: null, error: userFacingMessage(threadError, "load") };
   }
   if (!thread) return { data: null, error: "会話が見つかりません" };
 
@@ -273,7 +274,7 @@ export async function fetchContactMessages(
     if (isMissingTableError(error.message, "contact_messages")) {
       return { data: [], error: missingThreadsError() };
     }
-    return { data: [], error: error.message };
+    return { data: [], error: userFacingMessage(error, "load") };
   }
 
   const rows = (data ?? []) as ContactMessageRow[];
@@ -324,7 +325,7 @@ export async function sendContactMessage(input: {
     if (error.code === "42501" || error.message.includes("policy")) {
       return { id: null, error: "承諾後のみメッセージを送れます" };
     }
-    return { id: null, error: error.message };
+    return { id: null, error: userFacingMessage(error, "load") };
   }
 
   return { id: data?.id ?? null, error: null };
@@ -345,7 +346,7 @@ export async function fetchUnreadContactMessageCount(): Promise<{
     ) {
       return { count: 0, error: null };
     }
-    return { count: 0, error: error.message };
+    return { count: 0, error: userFacingMessage(error, "load") };
   }
 
   return { count: typeof data === "number" ? data : 0, error: null };
@@ -377,10 +378,10 @@ export async function markContactThreadRead(
       if (isMissingTableError(updateError.message, "contact_thread_reads")) {
         return { error: null };
       }
-      return { error: updateError.message };
+      return { error: userFacingMessage(updateError, "load") };
     }
   } else if (insertError) {
-    return { error: insertError.message };
+    return { error: userFacingMessage(insertError, "load") };
   }
 
   dispatchMessagesUnreadChanged();

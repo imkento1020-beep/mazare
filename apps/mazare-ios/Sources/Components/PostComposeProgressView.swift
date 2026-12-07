@@ -4,9 +4,7 @@ enum PostComposeStep: Int, CaseIterable, Identifiable {
     case shopSearch
     case shopPick
     case media
-    case comment
-    case merge
-    case party
+    case details
     case audience
     case preview
 
@@ -16,9 +14,7 @@ enum PostComposeStep: Int, CaseIterable, Identifiable {
         switch self {
         case .shopSearch, .shopPick: return "お店"
         case .media: return "写真"
-        case .comment: return "ひとこと"
-        case .merge: return "合流"
-        case .party: return "人数"
+        case .details: return "詳細"
         case .audience: return "公開"
         case .preview: return "確認"
         }

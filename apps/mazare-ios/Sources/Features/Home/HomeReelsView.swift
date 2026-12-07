@@ -14,7 +14,7 @@ final class HomeReelsViewModel: ObservableObject {
             posts = try await HomeFeedRepository.shared.fetchFeed(viewerUserId: userId)
             await social.refresh(posts: posts, userId: userId)
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .load)
         }
     }
 }
@@ -346,15 +346,15 @@ struct HomeReelPage: View {
 
     private func presentContactSheet() {
         if !appState.isRegisteredUser {
-            contactError = ContactError.requiresRegistration.localizedDescription
+            contactError = UserFacingError.message(for: ContactError.requiresRegistration, context: .send)
             return
         }
         if contacted {
-            contactError = ContactError.alreadyContacted.localizedDescription
+            contactError = UserFacingError.message(for: ContactError.alreadyContacted, context: .send)
             return
         }
         if post.authorId == appState.userId {
-            contactError = ContactError.cannotContactSelf.localizedDescription
+            contactError = UserFacingError.message(for: ContactError.cannotContactSelf, context: .send)
             return
         }
         contactOpen = true
@@ -408,7 +408,7 @@ struct HomeReelPage: View {
             postLiked = next
             likeCount = max(0, likeCount + (next ? 1 : -1))
         } catch {
-            likeError = error.localizedDescription
+            likeError = UserFacingError.message(for: error, context: .save)
         }
     }
 
@@ -430,7 +430,7 @@ struct HomeReelPage: View {
             social.markContacted(authorId: toId, postId: post.id)
             contactOpen = false
         } catch {
-            contactError = error.localizedDescription
+            contactError = UserFacingError.message(for: error, context: .send)
         }
     }
 

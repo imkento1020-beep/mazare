@@ -16,7 +16,7 @@ final class ContactInboxViewModel: ObservableObject {
         do {
             items = try await ContactRepository.shared.fetchIncomingPending(userId: userId)
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .load)
         }
     }
 
@@ -31,7 +31,7 @@ final class ContactInboxViewModel: ObservableObject {
             }
             items.removeAll { $0.id == requestId }
         } catch {
-            self.error = error.localizedDescription
+            self.error = UserFacingError.message(for: error, context: .load)
         }
     }
 }

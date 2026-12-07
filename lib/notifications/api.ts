@@ -4,6 +4,7 @@ import {
   missingTableMessage,
 } from "@/lib/supabase/errors";
 import type { Notification } from "./types";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 function mapNotification(row: Notification): Notification {
   return {
@@ -27,7 +28,7 @@ export async function fetchNotifications(limit = 30): Promise<{
     if (isMissingTableError(error.message, "notifications")) {
       return { data: [], error: missingTableMessage("notifications") };
     }
-    return { data: [], error: error.message };
+    return { data: [], error: userFacingMessage(error, "load") };
   }
 
   return { data: (data ?? []).map(mapNotification), error: null };
@@ -46,7 +47,7 @@ export async function fetchUnreadNotificationCount(): Promise<{
     if (isMissingTableError(error.message, "notifications")) {
       return { count: 0, error: null };
     }
-    return { count: 0, error: error.message };
+    return { count: 0, error: userFacingMessage(error, "load") };
   }
 
   return { count: count ?? 0, error: null };
@@ -58,7 +59,7 @@ export async function markNotificationRead(notificationId: string) {
     .update({ read_at: new Date().toISOString() })
     .eq("id", notificationId);
 
-  if (error) return { error: error.message };
+  if (error) return { error: userFacingMessage(error, "load") };
   return { error: null };
 }
 
@@ -68,7 +69,7 @@ export async function markAllNotificationsRead() {
     .update({ read_at: new Date().toISOString() })
     .is("read_at", null);
 
-  if (error) return { error: error.message };
+  if (error) return { error: userFacingMessage(error, "load") };
   return { error: null };
 }
 

@@ -19,7 +19,8 @@ export async function GET(request: Request) {
     .limit(100);
 
   if (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    const { userFacingMessage } = await import("@/lib/errors/userFacing");
+    return Response.json({ error: userFacingMessage(error, "load") }, { status: 500 });
   }
 
   return Response.json({ reports: data ?? [] });

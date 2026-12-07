@@ -7,6 +7,7 @@ import {
 import { normalizeHashtagInput } from "@/lib/guest-post/createPost";
 import { uploadGuestPostImages, uploadGuestPostVideo } from "@/lib/guest-post/uploadMedia";
 import type { Shop, VibePost } from "@/lib/home/types";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 const GUEST_POST_EDIT_SELECT = `
   id,
@@ -79,7 +80,7 @@ export async function fetchGuestPostForEdit(
     .eq("id", postId)
     .maybeSingle();
 
-  if (error) return { data: null, error: error.message };
+  if (error) return { data: null, error: userFacingMessage(error, "load") };
   if (!data) return { data: null, error: "投稿が見つかりませんでした" };
 
   const post = mapEditPostRow(data as Record<string, unknown>);
@@ -177,7 +178,7 @@ export async function updateGuestVibePost(input: {
           "更新が拒否されました。Supabase で guest-post-edit.sql を実行してください。",
       };
     }
-    return { error: error.message };
+    return { error: userFacingMessage(error, "load") };
   }
 
   return { error: null };

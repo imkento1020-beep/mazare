@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { userFacingMessage } from "@/lib/errors/userFacing";
 
 const fieldClassName =
   "w-full rounded-[12px] border border-white/[0.12] bg-[#111118] px-4 py-3 text-[#eeeaf4] placeholder:text-[#5a5668] outline-none focus:border-[#ff3d00]/50";
@@ -58,7 +59,11 @@ export default function OwnerApplyPageClient() {
     setSubmitting(false);
 
     if (!response.ok) {
-      setError(data.message ?? "申請の送信に失敗しました。");
+      setError(
+        data.message
+          ? userFacingMessage(data.message, "save")
+          : "申請の送信に失敗しました。",
+      );
       if (response.status === 502) {
         setCompleted(true);
       }
