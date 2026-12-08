@@ -3,6 +3,25 @@
 :root {
   --background: #080810;
   --foreground: #eeeaf4;
+  --mazare-safe-top: env(safe-area-inset-top, 0px);
+  --mazare-safe-bottom: env(safe-area-inset-bottom, 0px);
+  /** Tab row + labels + center FAB overshoot */
+  --mazare-tab-stack: calc(6.25rem + var(--mazare-safe-bottom));
+}
+
+/* Capacitor iOS WebView: env(safe-area-inset-*) が 0 になることがある */
+html[data-app-shell="native"][data-native="ios"] {
+  --mazare-safe-top: max(env(safe-area-inset-top, 0px), 3.25rem);
+  --mazare-safe-bottom: max(env(safe-area-inset-bottom, 0px), 1.25rem);
+  --mazare-tab-stack: calc(6.5rem + var(--mazare-safe-bottom));
+}
+
+/* iPhone Safari（ブラウザ）でもステータスバーと被らないよう最低余白 */
+@media (max-width: 767px) {
+  :root {
+    --mazare-safe-top: max(env(safe-area-inset-top, 0px), 2.75rem);
+    --mazare-tab-stack: calc(6.25rem + max(env(safe-area-inset-bottom, 0px), 0px));
+  }
 }
 
 @theme inline {

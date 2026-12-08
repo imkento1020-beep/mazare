@@ -79,11 +79,9 @@ export const MOBILE_TAB_BAR_INSET =
 export const MOBILE_TAB_BAR_STACK_HEIGHT =
   "calc(5.25rem + env(safe-area-inset-bottom, 0px))";
 
-/**
- * Home reels pane height — `svh` avoids iOS WebView `dvh` jumps; excludes tab stack.
- */
-export const MOBILE_REEL_VIEWPORT_HEIGHT =
-  "calc(100svh - 5.25rem - env(safe-area-inset-bottom, 0px))";
+/** Home feed fixed pane — includes FAB + labels (see globals.css --mazare-tab-stack). */
+export const MOBILE_HOME_FEED_BOTTOM = "var(--mazare-tab-stack)";
+export const MOBILE_HOME_FEED_TOP = "var(--mazare-safe-top)";
 
 /** Sticky compose action row (py-3 + 52px buttons). */
 export const MOBILE_COMPOSE_ACTION_HEIGHT = "4.75rem";

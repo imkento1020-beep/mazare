@@ -69,9 +69,9 @@ function ActionButton({
         e.stopPropagation();
         onClick();
       }}
-      className="flex flex-col items-center gap-1 disabled:opacity-40"
+      className="flex flex-col items-center gap-0.5 disabled:opacity-40"
     >
-      <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-black/35 backdrop-blur-md">
+      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-black/35 backdrop-blur-md">
         {children}
       </span>
       {count != null && count > 0 ? (
@@ -180,11 +180,8 @@ export default function HomeReelSlide({
         aria-hidden
       />
 
-      {/* 投稿者: ステータスバー直下（Dynamic Island の下）に収める */}
-      <div
-        className="absolute inset-x-0 top-0 z-10 px-4 pr-14"
-        style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}
-      >
+      {/* 投稿者: 親ペインがすでに safe-top 下なのでここは余白のみ */}
+      <div className="absolute inset-x-0 top-0 z-10 px-4 pr-14 pt-2">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
             {post.author_profile_image ? (
@@ -236,10 +233,10 @@ export default function HomeReelSlide({
         </div>
       </div>
 
-      {/* メタ + アクション: フィード領域の下端（タブの直上）に固定 */}
-      <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[#080810]/97 via-[#080810]/55 to-transparent px-4 pb-3 pt-14">
-        <div className="flex items-end gap-2">
-          <div className="pointer-events-auto min-w-0 flex-1 space-y-1.5">
+      {/* メタ + サイドアクション: タブバーと重ならないよう親ペイン内の下端に収める */}
+      <div className="absolute inset-x-0 bottom-0 z-10 max-h-[min(46%,15.5rem)] bg-gradient-to-t from-[#080810]/97 via-[#080810]/55 to-transparent px-4 pb-2 pt-10">
+        <div className="flex max-h-full items-end gap-1.5">
+          <div className="pointer-events-auto min-w-0 flex-1 space-y-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <PostMergeContextBlock
               authorName={name}
               mazaru={mazaruDisplay}
@@ -272,7 +269,7 @@ export default function HomeReelSlide({
             <ReelCaption text={caption} />
           </div>
 
-          <div className="flex shrink-0 flex-col items-center gap-2 pb-0.5">
+          <div className="flex shrink-0 flex-col items-center gap-1.5">
             {contactAllowed ? (
               <ActionButton
                 label={contacted ? "連絡済み" : "連絡する"}

@@ -34,7 +34,10 @@ import {
 import type { Shop } from "@/lib/home/types";
 import { attachAuthorTonightMoods } from "@/lib/search/postSearch";
 import { userFacingMessage } from "@/lib/errors/userFacing";
-import { MOBILE_TAB_BAR_STACK_HEIGHT } from "@/lib/layout/nav";
+import {
+  MOBILE_HOME_FEED_BOTTOM,
+  MOBILE_HOME_FEED_TOP,
+} from "@/lib/layout/nav";
 
 export default function HomeMobileReelsFeed() {
   const { isNative } = useNativeApp();
@@ -300,7 +303,7 @@ export default function HomeMobileReelsFeed() {
     <div className="min-h-[100svh] bg-[#080810] text-[#eeeaf4]">
       <NativeInboxActions
         floating
-        className="fixed right-4 top-[max(12px,env(safe-area-inset-top))] z-[110]"
+        className="fixed right-4 top-[calc(var(--mazare-safe-top)+0.35rem)] z-[110]"
       />
       {error && (
         <p className="absolute inset-x-4 top-3 z-[120] rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-center text-xs text-red-400">
@@ -310,8 +313,11 @@ export default function HomeMobileReelsFeed() {
 
       {/* タブバーと重ならないよう、表示領域を固定（Web / Capacitor のホーム） */}
       <div
-        className="fixed inset-x-0 top-0 z-0 flex justify-center"
-        style={{ bottom: MOBILE_TAB_BAR_STACK_HEIGHT }}
+        className="fixed inset-x-0 z-0 flex justify-center"
+        style={{
+          top: MOBILE_HOME_FEED_TOP,
+          bottom: MOBILE_HOME_FEED_BOTTOM,
+        }}
       >
         <HomeReelsScroller
           className="h-full w-full max-w-[480px]"
