@@ -25,7 +25,6 @@ import {
   resolvePostFeedSocialContext,
 } from "@/lib/guest-post/postFeedMergeContext";
 import { isPostOpenForContact } from "@/lib/profile/buildPostSocialContext";
-
 type HomeReelSlideProps = {
   post: HomeReelsPost;
   tonightTotalCups: number | null;
@@ -69,9 +68,9 @@ function ActionButton({
         e.stopPropagation();
         onClick();
       }}
-      className="flex flex-col items-center gap-0.5 disabled:opacity-40"
+      className="flex flex-col items-center gap-1 disabled:opacity-40"
     >
-      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-black/35 backdrop-blur-md">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-black/35 backdrop-blur-md">
         {children}
       </span>
       {count != null && count > 0 ? (
@@ -147,6 +146,8 @@ export default function HomeReelSlide({
     }
   }
 
+  const connectColor = contacted ? "#00e87a" : "#ffffff";
+
   function openContactFlow() {
     if (!viewerCanContact) {
       onContactLoginRequired();
@@ -171,18 +172,16 @@ export default function HomeReelSlide({
       className="relative h-full w-full overflow-hidden bg-[#111118]"
       onClick={handleMediaTap}
     >
-      <div className="absolute inset-0">
-        <PostMediaCarousel post={post} isActive={isActive} />
-      </div>
+      <PostMediaCarousel post={post} isActive={isActive} />
 
       <div
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,0,0,0.45)_100%)]"
         aria-hidden
       />
 
-      <div className="absolute inset-x-0 top-0 z-10 px-4 pr-14 pt-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
+      <div className="home-reel-top-chrome absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 p-4 pt-[max(1rem,env(safe-area-inset-top,0px))]">
+        <div className="min-w-0">
+          <div className="flex max-w-[min(100%,14rem)] items-center gap-2">
             {post.author_profile_image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -195,26 +194,19 @@ export default function HomeReelSlide({
                 {authorInitial(post.author_display_name)}
               </span>
             )}
-            <div className="min-w-0">
-              {post.author_id ? (
-                <Link
-                  href={`/user/${post.author_id}`}
-                  onClick={(e) => e.stopPropagation()}
-                  className="pointer-events-auto block truncate text-[13px] font-bold leading-tight text-[#eeeaf4] [text-shadow:0_1px_6px_rgba(0,0,0,0.85)]"
-                >
-                  {name}
-                </Link>
-              ) : (
-                <p className="truncate text-[13px] font-bold leading-tight text-[#eeeaf4] [text-shadow:0_1px_6px_rgba(0,0,0,0.85)]">
-                  {name}
-                </p>
-              )}
-              {when ? (
-                <p className="mt-0.5 text-[10px] font-medium leading-none text-white/55">
-                  {when}
-                </p>
-              ) : null}
-            </div>
+            {post.author_id ? (
+              <Link
+                href={`/user/${post.author_id}`}
+                onClick={(e) => e.stopPropagation()}
+                className="pointer-events-auto min-w-0 truncate text-[13px] font-bold leading-none text-[#eeeaf4] [text-shadow:0_1px_6px_rgba(0,0,0,0.85)]"
+              >
+                {name}
+              </Link>
+            ) : (
+              <p className="min-w-0 truncate text-[13px] font-bold leading-none text-[#eeeaf4] [text-shadow:0_1px_6px_rgba(0,0,0,0.85)]">
+                {name}
+              </p>
+            )}
             {post.author_id ? (
               <SafetyActionMenu
                 targetUserId={post.author_id}
@@ -224,77 +216,79 @@ export default function HomeReelSlide({
               />
             ) : null}
           </div>
-          {isRecentTonight ? (
-            <span className="shrink-0 rounded-full border border-[#ff3d00]/40 bg-[#ff3d00]/15 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-[#ff3d00]">
-              Tonight
-            </span>
+          {when ? (
+            <p className="mt-1 pl-10 text-[10px] font-medium leading-none text-white/55">
+              {when}
+            </p>
           ) : null}
         </div>
+        {isRecentTonight ? (
+          <span className="shrink-0 rounded-full border border-[#ff3d00]/40 bg-[#ff3d00]/15 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-[#ff3d00]">
+            Tonight
+          </span>
+        ) : null}
       </div>
 
-      {/* メタ + サイドアクション: タブバーと重ならないよう親ペイン内の下端に収める */}
-      <div className="absolute inset-x-0 bottom-0 z-10 max-h-[min(46%,15.5rem)] bg-gradient-to-t from-[#080810]/97 via-[#080810]/55 to-transparent px-4 pb-2 pt-10">
-        <div className="flex max-h-full items-end gap-1.5">
-          <div className="pointer-events-auto min-w-0 flex-1 space-y-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <PostMergeContextBlock
-              authorName={name}
-              mazaru={mazaruDisplay}
-              social={authorSocial}
-              partySize={post.party_size}
-              showContactButton={contactAllowed}
-              contacted={contacted}
-              contactLoading={contactLoading}
-              onContact={openContactFlow}
+      <div className="absolute bottom-[max(7.5rem,22%)] right-3 z-10 flex flex-col items-center gap-3">
+        {contactAllowed ? (
+          <ActionButton
+            label={contacted ? "連絡済み" : "連絡する"}
+            caption={contacted ? "連絡済" : "連絡する"}
+            count={contactCount > 0 ? contactCount : undefined}
+            disabled={contactLoading || contacted}
+            onClick={() => openContactFlow()}
+          >
+            <FeedContactIcon
+              size={24}
+              color={contacted ? "#00e87a" : "#ffffff"}
+              sent={contacted}
             />
+          </ActionButton>
+        ) : null}
+        <ActionButton
+          label="コメント"
+          count={liveComments}
+          onClick={() => setCommentsOpen(true)}
+        >
+          <FeedCommentIcon />
+        </ActionButton>
+        <ActionButton label="シェア" onClick={() => void sharePost()}>
+          <FeedShareIcon />
+        </ActionButton>
+      </div>
 
-            {shop && (
-              <>
-                <Link
-                  href={`/shop/${shop.id}`}
-                  onClick={(e) => e.stopPropagation()}
-                  className="block text-lg font-black leading-tight text-[#eeeaf4]"
-                >
-                  {shop.name}
-                </Link>
-                {locationLabel !== "—" && (
-                  <p className="flex items-center gap-1 text-[11px] text-[#9994a8]">
-                    <FeedPinIcon />
-                    {locationLabel}
-                  </p>
-                )}
-              </>
-            )}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[#080810]/95 via-[#080810]/55 to-transparent px-4 pb-4 pt-20">
+        <div className="pointer-events-auto space-y-2.5 pr-14">
+          <PostMergeContextBlock
+            authorName={name}
+            mazaru={mazaruDisplay}
+            social={authorSocial}
+            partySize={post.party_size}
+            showContactButton={contactAllowed}
+            contacted={contacted}
+            contactLoading={contactLoading}
+            onContact={openContactFlow}
+          />
 
-            <ReelCaption text={caption} />
-          </div>
-
-          <div className="flex shrink-0 flex-col items-center gap-1.5">
-            {contactAllowed ? (
-              <ActionButton
-                label={contacted ? "連絡済み" : "連絡する"}
-                caption={contacted ? "連絡済" : "連絡する"}
-                count={contactCount > 0 ? contactCount : undefined}
-                disabled={contactLoading || contacted}
-                onClick={() => openContactFlow()}
+          {shop && (
+            <>
+              <Link
+                href={`/shop/${shop.id}`}
+                onClick={(e) => e.stopPropagation()}
+                className="block text-xl font-black leading-tight text-[#eeeaf4]"
               >
-                <FeedContactIcon
-                  size={22}
-                  color={contacted ? "#00e87a" : "#ffffff"}
-                  sent={contacted}
-                />
-              </ActionButton>
-            ) : null}
-            <ActionButton
-              label="コメント"
-              count={liveComments}
-              onClick={() => setCommentsOpen(true)}
-            >
-              <FeedCommentIcon />
-            </ActionButton>
-            <ActionButton label="シェア" onClick={() => void sharePost()}>
-              <FeedShareIcon />
-            </ActionButton>
-          </div>
+                {shop.name}
+              </Link>
+              {locationLabel !== "—" && (
+                <p className="flex items-center gap-1 text-[11px] text-[#9994a8]">
+                  <FeedPinIcon />
+                  {locationLabel}
+                </p>
+              )}
+            </>
+          )}
+
+          <ReelCaption text={caption} />
         </div>
       </div>
 

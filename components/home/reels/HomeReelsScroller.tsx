@@ -5,13 +5,12 @@ import RegisteredOnlyLink from "@/components/auth/RegisteredOnlyLink";
 import type { HomeReelsPost } from "@/lib/home/fetchHomeReelsFeed";
 import type { GeoPoint } from "@/lib/geo/haversine";
 import HomeReelSlide from "@/components/home/reels/HomeReelSlide";
-import { MOBILE_HOME_REEL_SLIDE_HEIGHT } from "@/lib/layout/nav";
+import { MOBILE_HOME_SLIDE_HEIGHT } from "@/lib/layout/nav";
 
 const SLIDE_CLASS =
   "relative shrink-0 snap-start snap-always snap-stop-always overflow-hidden";
 
 type HomeReelsScrollerProps = {
-  className?: string;
   posts: HomeReelsPost[];
   tonightCupTotals: Map<string, number>;
   contactCounts: Map<string, number>;
@@ -27,7 +26,6 @@ type HomeReelsScrollerProps = {
 };
 
 export default function HomeReelsScroller({
-  className = "",
   posts,
   tonightCupTotals,
   contactCounts,
@@ -82,7 +80,10 @@ export default function HomeReelsScroller({
 
   if (posts.length === 0) {
     return (
-      <div className="flex h-full flex-col items-center justify-center bg-[#080810] px-8 text-center">
+      <div
+        className="flex flex-col items-center justify-center bg-[#080810] px-8 text-center"
+        style={{ height: MOBILE_HOME_SLIDE_HEIGHT }}
+      >
         <p className="text-lg font-bold text-[#eeeaf4]">
           今夜の様子を、最初に投稿しよう
         </p>
@@ -99,20 +100,20 @@ export default function HomeReelsScroller({
     );
   }
 
-  const slideHeightStyle = { height: MOBILE_HOME_REEL_SLIDE_HEIGHT };
+  const slideHeight = { height: MOBILE_HOME_SLIDE_HEIGHT };
 
   return (
     <div
       ref={scrollRef}
-      className={`scrollbar-hidden snap-y snap-mandatory scroll-smooth overflow-y-scroll overscroll-none bg-[#080810] ${className}`.trim()}
-      style={slideHeightStyle}
+      className="scrollbar-hidden mx-auto w-full max-w-[480px] snap-y snap-mandatory scroll-smooth overflow-y-scroll overscroll-none bg-[#080810]"
+      style={slideHeight}
     >
       {posts.map((post) => (
         <section
           key={post.id}
           data-reel-id={post.id}
           className={SLIDE_CLASS}
-          style={slideHeightStyle}
+          style={slideHeight}
         >
           <HomeReelSlide
             post={post}
