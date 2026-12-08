@@ -297,7 +297,7 @@ export default function HomeMobileReelsFeed() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#080810] text-[#eeeaf4]">
+    <div className="min-h-[100svh] bg-[#080810] text-[#eeeaf4]">
       <NativeInboxActions
         floating
         className="fixed right-4 top-[max(12px,env(safe-area-inset-top))] z-[110]"
@@ -308,23 +308,29 @@ export default function HomeMobileReelsFeed() {
         </p>
       )}
 
-      <HomeReelsScroller
-        posts={enrichedPosts}
-        tonightCupTotals={tonightCupTotals}
-        contactCounts={contactCounts}
-        commentCounts={commentCounts}
-        contactedAuthorIds={contactedAuthorIds}
-        contactLoadingId={submittingId}
-        userLocation={userLocation}
-        onContact={handleContact}
-        viewerCanContact={isRegisteredUser(user)}
-        onContactLoginRequired={() => promptContactLogin("/home")}
-        onVisiblePostChange={onVisiblePostChange}
-        onCommentCountChange={onCommentCountChange}
-      />
+      {/* タブバーと重ならないよう、表示領域を固定（Web / Capacitor のホーム） */}
+      <div
+        className="fixed inset-x-0 top-0 z-0 flex justify-center"
+        style={{ bottom: MOBILE_TAB_BAR_STACK_HEIGHT }}
+      >
+        <HomeReelsScroller
+          className="h-full w-full max-w-[480px]"
+          posts={enrichedPosts}
+          tonightCupTotals={tonightCupTotals}
+          contactCounts={contactCounts}
+          commentCounts={commentCounts}
+          contactedAuthorIds={contactedAuthorIds}
+          contactLoadingId={submittingId}
+          userLocation={userLocation}
+          onContact={handleContact}
+          viewerCanContact={isRegisteredUser(user)}
+          onContactLoginRequired={() => promptContactLogin("/home")}
+          onVisiblePostChange={onVisiblePostChange}
+          onCommentCountChange={onCommentCountChange}
+        />
+      </div>
 
       <BottomNav />
-      <div style={{ height: MOBILE_TAB_BAR_STACK_HEIGHT }} aria-hidden />
     </div>
   );
 }

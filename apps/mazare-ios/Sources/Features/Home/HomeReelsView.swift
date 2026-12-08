@@ -66,10 +66,8 @@ struct HomeReelsView: View {
                 }
                 .scrollTargetBehavior(.paging)
                 .scrollIndicators(.hidden)
-                .ignoresSafeArea(.container, edges: .vertical)
             }
         }
-        .ignoresSafeArea(edges: .top)
         .task {
             LocationService.shared.requestWhenInUse()
             LocationService.shared.refresh()
@@ -138,7 +136,7 @@ struct HomeReelPage: View {
                 VStack(spacing: 0) {
                     topOverlay
                         .padding(.horizontal, 14)
-                        .safeAreaPadding(.top, 4)
+                        .padding(.top, 8)
                     Spacer(minLength: 0)
                     HStack(alignment: .bottom, spacing: 6) {
                         bottomMeta
@@ -146,8 +144,10 @@ struct HomeReelPage: View {
                         actionRail
                     }
                     .padding(.horizontal, 14)
-                    .padding(.bottom, 10)
+                    .padding(.bottom, 12)
                 }
+                .safeAreaPadding(.top)
+                .safeAreaPadding(.bottom, 4)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -168,58 +168,64 @@ export default function HomeReelSlide({
   return (
     <article
       ref={viewRef}
-      className="relative flex h-full w-full flex-col overflow-hidden bg-[#111118]"
+      className="relative h-full w-full overflow-hidden bg-[#111118]"
       onClick={handleMediaTap}
     >
-      <PostMediaCarousel post={post} isActive={isActive} />
+      <div className="absolute inset-0">
+        <PostMediaCarousel post={post} isActive={isActive} />
+      </div>
 
       <div
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,0,0,0.45)_100%)]"
         aria-hidden
       />
 
-      <header className="relative z-10 shrink-0 px-4 pb-2 pt-[max(0.625rem,env(safe-area-inset-top))] pr-14">
+      {/* 投稿者: ステータスバー直下（Dynamic Island の下）に収める */}
+      <div
+        className="absolute inset-x-0 top-0 z-10 px-4 pr-14"
+        style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}
+      >
         <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex max-w-[min(100%,14rem)] items-center gap-2">
-              {post.author_profile_image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={post.author_profile_image}
-                  alt=""
-                  className="h-8 w-8 shrink-0 rounded-full object-cover ring-2 ring-white/25"
-                />
-              ) : (
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#ff3d00] text-[11px] font-extrabold leading-none text-white ring-2 ring-white/25">
-                  {authorInitial(post.author_display_name)}
-                </span>
-              )}
+          <div className="flex min-w-0 items-center gap-2">
+            {post.author_profile_image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={post.author_profile_image}
+                alt=""
+                className="h-8 w-8 shrink-0 rounded-full object-cover ring-2 ring-white/25"
+              />
+            ) : (
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#ff3d00] text-[11px] font-extrabold leading-none text-white ring-2 ring-white/25">
+                {authorInitial(post.author_display_name)}
+              </span>
+            )}
+            <div className="min-w-0">
               {post.author_id ? (
                 <Link
                   href={`/user/${post.author_id}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="pointer-events-auto min-w-0 truncate text-[13px] font-bold leading-none text-[#eeeaf4] [text-shadow:0_1px_6px_rgba(0,0,0,0.85)]"
+                  className="pointer-events-auto block truncate text-[13px] font-bold leading-tight text-[#eeeaf4] [text-shadow:0_1px_6px_rgba(0,0,0,0.85)]"
                 >
                   {name}
                 </Link>
               ) : (
-                <p className="min-w-0 truncate text-[13px] font-bold leading-none text-[#eeeaf4] [text-shadow:0_1px_6px_rgba(0,0,0,0.85)]">
+                <p className="truncate text-[13px] font-bold leading-tight text-[#eeeaf4] [text-shadow:0_1px_6px_rgba(0,0,0,0.85)]">
                   {name}
                 </p>
               )}
-              {post.author_id ? (
-                <SafetyActionMenu
-                  targetUserId={post.author_id}
-                  targetPostId={post.id}
-                  userLabel={name}
-                  className="pointer-events-auto shrink-0"
-                />
+              {when ? (
+                <p className="mt-0.5 text-[10px] font-medium leading-none text-white/55">
+                  {when}
+                </p>
               ) : null}
             </div>
-            {when ? (
-              <p className="mt-1 pl-10 text-[10px] font-medium leading-none text-white/55">
-                {when}
-              </p>
+            {post.author_id ? (
+              <SafetyActionMenu
+                targetUserId={post.author_id}
+                targetPostId={post.id}
+                userLabel={name}
+                className="pointer-events-auto shrink-0"
+              />
             ) : null}
           </div>
           {isRecentTonight ? (
@@ -228,14 +234,11 @@ export default function HomeReelSlide({
             </span>
           ) : null}
         </div>
-      </header>
+      </div>
 
-      <div className="relative z-10 mt-auto">
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 top-0 min-h-[11rem] bg-gradient-to-t from-[#080810]/96 via-[#080810]/50 to-transparent"
-          aria-hidden
-        />
-        <div className="relative flex items-end gap-2 px-4 pb-3 pt-8">
+      {/* メタ + アクション: フィード領域の下端（タブの直上）に固定 */}
+      <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[#080810]/97 via-[#080810]/55 to-transparent px-4 pb-3 pt-14">
+        <div className="flex items-end gap-2">
           <div className="pointer-events-auto min-w-0 flex-1 space-y-1.5">
             <PostMergeContextBlock
               authorName={name}
@@ -269,7 +272,7 @@ export default function HomeReelSlide({
             <ReelCaption text={caption} />
           </div>
 
-          <div className="relative z-10 flex shrink-0 flex-col items-center gap-2 pb-0.5">
+          <div className="flex shrink-0 flex-col items-center gap-2 pb-0.5">
             {contactAllowed ? (
               <ActionButton
                 label={contacted ? "連絡済み" : "連絡する"}

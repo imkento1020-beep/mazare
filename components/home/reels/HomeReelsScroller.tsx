@@ -5,12 +5,11 @@ import RegisteredOnlyLink from "@/components/auth/RegisteredOnlyLink";
 import type { HomeReelsPost } from "@/lib/home/fetchHomeReelsFeed";
 import type { GeoPoint } from "@/lib/geo/haversine";
 import HomeReelSlide from "@/components/home/reels/HomeReelSlide";
-import { MOBILE_REEL_VIEWPORT_HEIGHT } from "@/lib/layout/nav";
-
 const SLIDE_CLASS =
-  "relative shrink-0 snap-start snap-always";
+  "relative h-full shrink-0 snap-start snap-always";
 
 type HomeReelsScrollerProps = {
+  className?: string;
   posts: HomeReelsPost[];
   tonightCupTotals: Map<string, number>;
   contactCounts: Map<string, number>;
@@ -26,6 +25,7 @@ type HomeReelsScrollerProps = {
 };
 
 export default function HomeReelsScroller({
+  className = "",
   posts,
   tonightCupTotals,
   contactCounts,
@@ -80,10 +80,7 @@ export default function HomeReelsScroller({
 
   if (posts.length === 0) {
     return (
-      <div
-        className="flex flex-col items-center justify-center bg-[#080810] px-8 text-center"
-        style={{ height: MOBILE_REEL_VIEWPORT_HEIGHT }}
-      >
+      <div className="flex h-full flex-col items-center justify-center bg-[#080810] px-8 text-center">
         <p className="text-lg font-bold text-[#eeeaf4]">
           今夜の様子を、最初に投稿しよう
         </p>
@@ -103,16 +100,10 @@ export default function HomeReelsScroller({
   return (
     <div
       ref={scrollRef}
-      className="scrollbar-hidden mx-auto w-full max-w-[480px] snap-y snap-mandatory scroll-smooth overflow-y-scroll bg-[#080810]"
-      style={{ height: MOBILE_REEL_VIEWPORT_HEIGHT }}
+      className={`scrollbar-hidden h-full snap-y snap-mandatory scroll-smooth overflow-y-scroll bg-[#080810] ${className}`.trim()}
     >
       {posts.map((post) => (
-        <section
-          key={post.id}
-          data-reel-id={post.id}
-          className={SLIDE_CLASS}
-          style={{ height: MOBILE_REEL_VIEWPORT_HEIGHT }}
-        >
+        <section key={post.id} data-reel-id={post.id} className={SLIDE_CLASS}>
           <HomeReelSlide
             post={post}
             isActive={activeId === post.id}
