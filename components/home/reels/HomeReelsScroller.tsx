@@ -5,8 +5,10 @@ import RegisteredOnlyLink from "@/components/auth/RegisteredOnlyLink";
 import type { HomeReelsPost } from "@/lib/home/fetchHomeReelsFeed";
 import type { GeoPoint } from "@/lib/geo/haversine";
 import HomeReelSlide from "@/components/home/reels/HomeReelSlide";
+import { MOBILE_HOME_REEL_SLIDE_HEIGHT } from "@/lib/layout/nav";
+
 const SLIDE_CLASS =
-  "relative h-full shrink-0 snap-start snap-always";
+  "relative shrink-0 snap-start snap-always snap-stop-always overflow-hidden";
 
 type HomeReelsScrollerProps = {
   className?: string;
@@ -97,13 +99,21 @@ export default function HomeReelsScroller({
     );
   }
 
+  const slideHeightStyle = { height: MOBILE_HOME_REEL_SLIDE_HEIGHT };
+
   return (
     <div
       ref={scrollRef}
-      className={`scrollbar-hidden h-full snap-y snap-mandatory scroll-smooth overflow-y-scroll bg-[#080810] ${className}`.trim()}
+      className={`scrollbar-hidden snap-y snap-mandatory scroll-smooth overflow-y-scroll overscroll-none bg-[#080810] ${className}`.trim()}
+      style={slideHeightStyle}
     >
       {posts.map((post) => (
-        <section key={post.id} data-reel-id={post.id} className={SLIDE_CLASS}>
+        <section
+          key={post.id}
+          data-reel-id={post.id}
+          className={SLIDE_CLASS}
+          style={slideHeightStyle}
+        >
           <HomeReelSlide
             post={post}
             isActive={activeId === post.id}

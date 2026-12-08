@@ -82,6 +82,8 @@ export const MOBILE_TAB_BAR_STACK_HEIGHT =
 /** Home feed fixed pane — includes FAB + labels (see globals.css --mazare-tab-stack). */
 export const MOBILE_HOME_FEED_BOTTOM = "var(--mazare-tab-stack)";
 export const MOBILE_HOME_FEED_TOP = "var(--mazare-safe-top)";
+export const MOBILE_HOME_REEL_SLIDE_HEIGHT =
+  "var(--mazare-home-reel-slide-height)";
 
 /** Sticky compose action row (py-3 + 52px buttons). */
 export const MOBILE_COMPOSE_ACTION_HEIGHT = "4.75rem";

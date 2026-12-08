@@ -7,11 +7,14 @@
   --mazare-safe-bottom: env(safe-area-inset-bottom, 0px);
   /** Tab row + labels + center FAB overshoot */
   --mazare-tab-stack: calc(6.25rem + var(--mazare-safe-bottom));
+  --mazare-home-reel-slide-height: calc(
+    100svh - var(--mazare-safe-top) - var(--mazare-tab-stack)
+  );
 }
 
 /* Capacitor iOS WebView: env(safe-area-inset-*) が 0 になることがある */
 html[data-app-shell="native"][data-native="ios"] {
-  --mazare-safe-top: max(env(safe-area-inset-top, 0px), 3.25rem);
+  --mazare-safe-top: max(env(safe-area-inset-top, 0px), 3.75rem);
   --mazare-safe-bottom: max(env(safe-area-inset-bottom, 0px), 1.25rem);
   --mazare-tab-stack: calc(6.5rem + var(--mazare-safe-bottom));
 }
@@ -19,9 +22,20 @@ html[data-app-shell="native"][data-native="ios"] {
 /* iPhone Safari（ブラウザ）でもステータスバーと被らないよう最低余白 */
 @media (max-width: 767px) {
   :root {
-    --mazare-safe-top: max(env(safe-area-inset-top, 0px), 2.75rem);
+    --mazare-safe-top: max(env(safe-area-inset-top, 0px), 3rem);
     --mazare-tab-stack: calc(6.25rem + max(env(safe-area-inset-bottom, 0px), 0px));
   }
+}
+
+/** /home: 背面スクロールで次カードが覗かない */
+html[data-mazare-home-feed="1"] {
+  overflow: hidden;
+  height: 100%;
+}
+
+html[data-mazare-home-feed="1"] body {
+  overflow: hidden;
+  height: 100%;
 }
 
 @theme inline {

@@ -180,8 +180,7 @@ export default function HomeReelSlide({
         aria-hidden
       />
 
-      {/* 投稿者: 親ペインがすでに safe-top 下なのでここは余白のみ */}
-      <div className="absolute inset-x-0 top-0 z-10 px-4 pr-14 pt-2">
+      <div className="absolute inset-x-0 top-0 z-10 px-4 pr-14 pt-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
             {post.author_profile_image ? (

@@ -289,6 +289,13 @@ export default function HomeMobileReelsFeed() {
     [posts, stationMap],
   );
 
+  useEffect(() => {
+    document.documentElement.dataset.mazareHomeFeed = "1";
+    return () => {
+      delete document.documentElement.dataset.mazareHomeFeed;
+    };
+  }, []);
+
   if (loading) {
     return (
       <LoadingScreen
@@ -300,27 +307,24 @@ export default function HomeMobileReelsFeed() {
   }
 
   return (
-    <div className="min-h-[100svh] bg-[#080810] text-[#eeeaf4]">
-      <NativeInboxActions
-        floating
-        className="fixed right-4 top-[calc(var(--mazare-safe-top)+0.35rem)] z-[110]"
-      />
+    <div className="h-[100svh] overflow-hidden bg-[#080810] text-[#eeeaf4]">
       {error && (
         <p className="absolute inset-x-4 top-3 z-[120] rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-center text-xs text-red-400">
           {error}
         </p>
       )}
 
-      {/* タブバーと重ならないよう、表示領域を固定（Web / Capacitor のホーム） */}
+      {/* 1投稿 = 1画面。safe-top〜タブ上までを固定し、はみ出しをクリップ */}
       <div
-        className="fixed inset-x-0 z-0 flex justify-center"
+        className="fixed inset-x-0 z-0 flex justify-center overflow-hidden"
         style={{
           top: MOBILE_HOME_FEED_TOP,
           bottom: MOBILE_HOME_FEED_BOTTOM,
         }}
       >
+        <NativeInboxActions floating className="absolute right-3 top-2 z-20" />
         <HomeReelsScroller
-          className="h-full w-full max-w-[480px]"
+          className="w-full max-w-[480px]"
           posts={enrichedPosts}
           tonightCupTotals={tonightCupTotals}
           contactCounts={contactCounts}
