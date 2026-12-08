@@ -41,16 +41,6 @@ body {
   display: none;
 }
 
-/* /home: Capacitor iOS で env(safe-area-inset-top) が 0 のときも時刻と被らない */
-@media (max-width: 767px) {
-  .home-reel-top-chrome {
-    padding-top: max(3.25rem, env(safe-area-inset-top, 0px));
-  }
-}
-
-html[data-app-shell="native"][data-native="ios"] .home-reel-top-chrome {
-  padding-top: max(3.5rem, env(safe-area-inset-top, 0px));
-}
 
 @keyframes sheet-up {
   from {

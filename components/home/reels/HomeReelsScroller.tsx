@@ -5,7 +5,7 @@ import RegisteredOnlyLink from "@/components/auth/RegisteredOnlyLink";
 import type { HomeReelsPost } from "@/lib/home/fetchHomeReelsFeed";
 import type { GeoPoint } from "@/lib/geo/haversine";
 import HomeReelSlide from "@/components/home/reels/HomeReelSlide";
-import { MOBILE_HOME_SLIDE_HEIGHT } from "@/lib/layout/nav";
+import { homeReelSlideHeightStyle } from "@/hooks/useHomeReelViewport";
 
 const SLIDE_CLASS =
   "relative shrink-0 snap-start snap-always snap-stop-always overflow-hidden";
@@ -82,7 +82,7 @@ export default function HomeReelsScroller({
     return (
       <div
         className="flex flex-col items-center justify-center bg-[#080810] px-8 text-center"
-        style={{ height: MOBILE_HOME_SLIDE_HEIGHT }}
+        style={homeReelSlideHeightStyle()}
       >
         <p className="text-lg font-bold text-[#eeeaf4]">
           今夜の様子を、最初に投稿しよう
@@ -100,7 +100,7 @@ export default function HomeReelsScroller({
     );
   }
 
-  const slideHeight = { height: MOBILE_HOME_SLIDE_HEIGHT };
+  const slideHeight = homeReelSlideHeightStyle();
 
   return (
     <div

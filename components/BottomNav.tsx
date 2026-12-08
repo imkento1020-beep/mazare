@@ -199,7 +199,10 @@ export default function BottomNav() {
 
   return (
     <>
-      <nav className="fixed bottom-0 left-0 right-0 z-[100] border-t border-white/[0.07] bg-[rgba(8,8,16,0.92)] pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-[20px] md:hidden">
+      <nav
+        data-mazare-bottom-nav={onOwnerSection ? "owner" : "guest"}
+        className="fixed bottom-0 left-0 right-0 z-[100] border-t border-white/[0.07] bg-[rgba(8,8,16,0.92)] pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-[20px] md:hidden"
+      >
         <div className="mx-auto flex h-16 max-w-[480px] items-end justify-around px-1">
           {items.map((item) => (
             <NavItem

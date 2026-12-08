@@ -34,6 +34,7 @@ import {
 import type { Shop } from "@/lib/home/types";
 import { attachAuthorTonightMoods } from "@/lib/search/postSearch";
 import { userFacingMessage } from "@/lib/errors/userFacing";
+import { useHomeReelViewport } from "@/hooks/useHomeReelViewport";
 import { MOBILE_TAB_BAR_STACK_HEIGHT } from "@/lib/layout/nav";
 
 export default function HomeMobileReelsFeed() {
@@ -286,6 +287,8 @@ export default function HomeMobileReelsFeed() {
     [posts, stationMap],
   );
 
+  useHomeReelViewport(!loading);
+
   if (loading) {
     return (
       <LoadingScreen
@@ -300,7 +303,10 @@ export default function HomeMobileReelsFeed() {
     <div className="min-h-dvh bg-[#080810] text-[#eeeaf4]">
       <NativeInboxActions
         floating
-        className="fixed right-4 top-[max(12px,env(safe-area-inset-top))] z-[110]"
+        className="fixed right-4 z-[110]"
+        style={{
+          top: "max(var(--home-reel-safe-top, 0px), env(safe-area-inset-top, 0px), 3.25rem)",
+        }}
       />
       {error && (
         <p className="absolute inset-x-4 top-3 z-[120] rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-center text-xs text-red-400">

@@ -25,6 +25,7 @@ import {
   resolvePostFeedSocialContext,
 } from "@/lib/guest-post/postFeedMergeContext";
 import { isPostOpenForContact } from "@/lib/profile/buildPostSocialContext";
+import { homeReelSafeTopPadding } from "@/hooks/useHomeReelViewport";
 type HomeReelSlideProps = {
   post: HomeReelsPost;
   tonightTotalCups: number | null;
@@ -179,7 +180,10 @@ export default function HomeReelSlide({
         aria-hidden
       />
 
-      <div className="home-reel-top-chrome absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 p-4 pt-[max(1rem,env(safe-area-inset-top,0px))]">
+      <div
+        className="absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 px-4 pb-2"
+        style={homeReelSafeTopPadding()}
+      >
         <div className="min-w-0">
           <div className="flex max-w-[min(100%,14rem)] items-center gap-2">
             {post.author_profile_image ? (

@@ -5,12 +5,14 @@ import MessageInboxBell from "@/components/messages/MessageInboxBell";
 
 type NativeInboxActionsProps = {
   className?: string;
+  style?: React.CSSProperties;
   /** 地図上など暗い背景向け */
   floating?: boolean;
 };
 
 export default function NativeInboxActions({
   className = "",
+  style,
   floating = false,
 }: NativeInboxActionsProps) {
   const shell = floating
@@ -18,7 +20,7 @@ export default function NativeInboxActions({
     : "flex items-center gap-1";
 
   return (
-    <div className={`${shell} ${className}`.trim()}>
+    <div className={`${shell} ${className}`.trim()} style={style}>
       <MessageInboxBell floating={floating} />
       <NotificationBell floating={floating} />
     </div>
