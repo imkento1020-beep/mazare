@@ -5,10 +5,10 @@ import RegisteredOnlyLink from "@/components/auth/RegisteredOnlyLink";
 import type { HomeReelsPost } from "@/lib/home/fetchHomeReelsFeed";
 import type { GeoPoint } from "@/lib/geo/haversine";
 import HomeReelSlide from "@/components/home/reels/HomeReelSlide";
-import { homeReelSlideHeightStyle } from "@/hooks/useHomeReelViewport";
+import { MOBILE_HOME_FULL_BLEED_SLIDE_HEIGHT } from "@/lib/layout/nav";
 
 const SLIDE_CLASS =
-  "relative shrink-0 snap-start snap-always snap-stop-always overflow-hidden";
+  "relative h-[100dvh] shrink-0 snap-start snap-always snap-stop-always overflow-hidden";
 
 type HomeReelsScrollerProps = {
   posts: HomeReelsPost[];
@@ -81,8 +81,8 @@ export default function HomeReelsScroller({
   if (posts.length === 0) {
     return (
       <div
-        className="flex flex-col items-center justify-center bg-[#080810] px-8 text-center"
-        style={homeReelSlideHeightStyle()}
+        className="flex h-[100dvh] flex-col items-center justify-center bg-[#080810] px-8 text-center"
+        style={{ height: MOBILE_HOME_FULL_BLEED_SLIDE_HEIGHT }}
       >
         <p className="text-lg font-bold text-[#eeeaf4]">
           今夜の様子を、最初に投稿しよう
@@ -100,21 +100,14 @@ export default function HomeReelsScroller({
     );
   }
 
-  const slideHeight = homeReelSlideHeightStyle();
-
   return (
     <div
       ref={scrollRef}
-      className="scrollbar-hidden mx-auto w-full max-w-[480px] snap-y snap-mandatory scroll-smooth overflow-y-scroll overscroll-none bg-[#080810]"
-      style={slideHeight}
+      className="scrollbar-hidden fixed inset-0 z-0 mx-auto h-[100dvh] w-full max-w-[480px] snap-y snap-mandatory scroll-smooth overflow-y-scroll overscroll-none bg-[#080810]"
+      style={{ height: MOBILE_HOME_FULL_BLEED_SLIDE_HEIGHT }}
     >
       {posts.map((post) => (
-        <section
-          key={post.id}
-          data-reel-id={post.id}
-          className={SLIDE_CLASS}
-          style={slideHeight}
-        >
+        <section key={post.id} data-reel-id={post.id} className={SLIDE_CLASS}>
           <HomeReelSlide
             post={post}
             isActive={activeId === post.id}

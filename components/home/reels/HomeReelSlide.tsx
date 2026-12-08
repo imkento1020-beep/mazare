@@ -25,7 +25,6 @@ import {
   resolvePostFeedSocialContext,
 } from "@/lib/guest-post/postFeedMergeContext";
 import { isPostOpenForContact } from "@/lib/profile/buildPostSocialContext";
-import { homeReelSafeTopPadding } from "@/hooks/useHomeReelViewport";
 type HomeReelSlideProps = {
   post: HomeReelsPost;
   tonightTotalCups: number | null;
@@ -180,10 +179,7 @@ export default function HomeReelSlide({
         aria-hidden
       />
 
-      <div
-        className="absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 px-4 pb-2"
-        style={homeReelSafeTopPadding()}
-      >
+      <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 p-4 pt-[max(16px,env(safe-area-inset-top))]">
         <div className="min-w-0">
           <div className="flex max-w-[min(100%,14rem)] items-center gap-2">
             {post.author_profile_image ? (
@@ -233,7 +229,7 @@ export default function HomeReelSlide({
         ) : null}
       </div>
 
-      <div className="absolute bottom-[max(7.5rem,22%)] right-3 z-10 flex flex-col items-center gap-3">
+      <div className="absolute bottom-[22%] right-3 z-10 flex flex-col items-center gap-3">
         {contactAllowed ? (
           <ActionButton
             label={contacted ? "連絡済み" : "連絡する"}
@@ -261,7 +257,7 @@ export default function HomeReelSlide({
         </ActionButton>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[#080810]/95 via-[#080810]/55 to-transparent px-4 pb-4 pt-20">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[#080810]/95 via-[#080810]/55 to-transparent px-4 pb-5 pt-24">
         <div className="pointer-events-auto space-y-2.5 pr-14">
           <PostMergeContextBlock
             authorName={name}

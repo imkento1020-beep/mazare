@@ -79,9 +79,8 @@ export const MOBILE_TAB_BAR_INSET =
 export const MOBILE_TAB_BAR_STACK_HEIGHT =
   "calc(5.25rem + env(safe-area-inset-bottom, 0px))";
 
-/** One home reel slide: full viewport minus bottom tab stack (incl. safe area). */
-export const MOBILE_HOME_SLIDE_HEIGHT =
-  "calc(100dvh - 5.25rem - env(safe-area-inset-bottom, 0px))";
+/** Home reel: full viewport; bottom tab bar overlaps media (see BottomNav z-index). */
+export const MOBILE_HOME_FULL_BLEED_SLIDE_HEIGHT = "100dvh";
 
 /** Sticky compose action row (py-3 + 52px buttons). */
 export const MOBILE_COMPOSE_ACTION_HEIGHT = "4.75rem";
