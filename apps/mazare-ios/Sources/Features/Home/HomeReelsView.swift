@@ -54,18 +54,22 @@ struct HomeReelsView: View {
                         .padding(.horizontal, 48)
                 }
             } else {
-                ScrollView(.vertical) {
-                    LazyVStack(spacing: 0) {
-                        ForEach(model.posts) { post in
-                            HomeReelPage(post: post)
-                                .environmentObject(social)
-                                .containerRelativeFrame(.vertical)
+                GeometryReader { geo in
+                    ScrollView(.vertical) {
+                        LazyVStack(spacing: 0) {
+                            ForEach(model.posts) { post in
+                                HomeReelPage(post: post)
+                                    .environmentObject(social)
+                                    .frame(height: geo.size.height)
+                            }
                         }
+                        .scrollTargetLayout()
                     }
-                    .scrollTargetLayout()
+                    .scrollTargetBehavior(.paging)
+                    .scrollIndicators(.hidden)
+                    .ignoresSafeArea(.container, edges: .vertical)
                 }
-                .scrollTargetBehavior(.paging)
-                .scrollIndicators(.hidden)
+                .ignoresSafeArea()
             }
         }
         .task {
@@ -133,21 +137,24 @@ struct HomeReelPage: View {
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
 
-                VStack(spacing: 0) {
+                VStack {
                     topOverlay
                         .padding(.horizontal, 14)
-                        .padding(.top, 8)
-                    Spacer(minLength: 0)
-                    HStack(alignment: .bottom, spacing: 6) {
-                        bottomMeta
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        actionRail
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.bottom, 12)
+                        .safeAreaPadding(.top, 6)
+                    Spacer()
+                    bottomMeta
+                        .padding(.horizontal, 14)
+                        .padding(.trailing, 56)
+                        .padding(.bottom, 56)
                 }
-                .safeAreaPadding(.top)
-                .safeAreaPadding(.bottom, 4)
+
+                VStack {
+                    Spacer()
+                    actionRail
+                        .padding(.trailing, 10)
+                        .padding(.bottom, max(88, geo.size.height * 0.11))
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
