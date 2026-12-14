@@ -1,5 +1,12 @@
 import SwiftUI
 
+/// 通知ベルと投稿者行で共有するトップ余白（`HomeReelsView` overlay と `HomeReelPage` で同値）。
+private enum HomeReelTopChrome {
+    static let safeTopPadding: CGFloat = 6
+    static let rowHeight: CGFloat = 32
+    static let horizontalPadding: CGFloat = 14
+}
+
 @MainActor
 final class HomeReelsViewModel: ObservableObject {
     @Published var posts: [VibePost] = []
@@ -29,8 +36,8 @@ struct HomeReelsView: View {
             .overlay(alignment: .topTrailing) {
                 if appState.isRegisteredUser {
                     NotificationInboxToolbarButton()
-                        .padding(.trailing, 14)
-                        .safeAreaPadding(.top, 6)
+                        .padding(.trailing, HomeReelTopChrome.horizontalPadding)
+                        .safeAreaPadding(.top, HomeReelTopChrome.safeTopPadding)
                 }
             }
     }
@@ -139,8 +146,8 @@ struct HomeReelPage: View {
 
                 VStack {
                     topOverlay
-                        .padding(.horizontal, 14)
-                        .safeAreaPadding(.top, 6)
+                        .padding(.horizontal, HomeReelTopChrome.horizontalPadding)
+                        .safeAreaPadding(.top, HomeReelTopChrome.safeTopPadding)
                     Spacer()
                     bottomMeta
                         .padding(.horizontal, 14)
@@ -186,29 +193,42 @@ struct HomeReelPage: View {
     }
 
     private var topOverlay: some View {
-        Button {
-            guard post.authorId != nil else { return }
-            authorProfileOpen = true
-        } label: {
-            HStack(alignment: .center, spacing: 10) {
-                authorAvatar(size: 34)
-                VStack(alignment: .leading, spacing: 2) {
+        let when = PostFormatters.relativePostedAt(post.postedAt)
+        let avatarSize = HomeReelTopChrome.rowHeight
+
+        return VStack(alignment: .leading, spacing: 2) {
+            Button {
+                guard post.authorId != nil else { return }
+                authorProfileOpen = true
+            } label: {
+                HStack(alignment: .center, spacing: 10) {
+                    authorAvatar(size: avatarSize)
                     Text(post.authorDisplayName ?? "ゲスト")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .shadow(color: .black.opacity(0.45), radius: 3, x: 0, y: 1)
-                    if let when = PostFormatters.relativePostedAt(post.postedAt) {
-                        Text(when)
-                            .font(.caption)
-                            .foregroundStyle(.white.opacity(0.78))
-                    }
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
+                .frame(height: HomeReelTopChrome.rowHeight, alignment: .center)
+            }
+            .buttonStyle(.plain)
+            .disabled(post.authorId == nil)
+
+            if let when {
+                Text(when)
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.78))
+                    .padding(.leading, avatarSize + 10)
             }
         }
-        .buttonStyle(.plain)
-        .disabled(post.authorId == nil)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(
+            .trailing,
+            appState.isRegisteredUser
+                ? HomeReelTopChrome.horizontalPadding + HomeReelTopChrome.rowHeight
+                : 0
+        )
     }
 
     @ViewBuilder
