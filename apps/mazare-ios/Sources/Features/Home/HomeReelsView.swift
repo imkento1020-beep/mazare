@@ -1,10 +1,85 @@
 import SwiftUI
+import UIKit
 
 /// 通知ベルと投稿者行で共有するトップ余白（`HomeReelsView` overlay と `HomeReelPage` で同値）。
 private enum HomeReelTopChrome {
     static let safeTopPadding: CGFloat = 6
     static let rowHeight: CGFloat = 32
     static let horizontalPadding: CGFloat = 14
+    /// タブバー直上のすき間（pt）。デバイス共通の見た目用。
+    static let bottomMetaGap: CGFloat = 12
+}
+
+/// 店名・コメントを下部タブのすぐ上に置く余白（タブ高さ＋ホームインジケータ＋固定ギャップ）。
+private func homeReelBottomOverlayInset(tabBarHeight: CGFloat, geometrySafeBottom: CGFloat) -> CGFloat {
+    let homeIndicator = geometrySafeBottom > 1
+        ? geometrySafeBottom
+        : HomeReelChromeMetrics.keyWindowSafeBottom
+    return tabBarHeight + homeIndicator + HomeReelTopChrome.bottomMetaGap
+}
+
+private enum HomeReelChromeMetrics {
+    static var keyWindow: UIWindow? {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        return scenes.flatMap(\.windows).first { $0.isKeyWindow }
+    }
+
+    static var keyWindowSafeBottom: CGFloat {
+        keyWindow?.safeAreaInsets.bottom ?? 0
+    }
+
+    static func measureTabBarHeight(fallback: CGFloat = 49) -> CGFloat {
+        guard let window = keyWindow,
+              let tabBar = findTabBar(in: window),
+              tabBar.frame.height > 1
+        else { return fallback }
+        return tabBar.frame.height
+    }
+
+    static func findTabBar(in view: UIView) -> UITabBar? {
+        if let tabBar = view as? UITabBar { return tabBar }
+        for sub in view.subviews {
+            if let tabBar = findTabBar(in: sub) { return tabBar }
+        }
+        return nil
+    }
+}
+
+/// レイアウト後に実際の `UITabBar` 高さを拾い、機種差に追従する。
+private struct HomeReelTabBarHeightReader: UIViewRepresentable {
+    @Binding var height: CGFloat
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(height: $height)
+    }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView(frame: .zero)
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = .clear
+        return view
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) {
+        DispatchQueue.main.async {
+            context.coordinator.publish(from: uiView)
+        }
+    }
+
+    final class Coordinator {
+        let height: Binding<CGFloat>
+
+        init(height: Binding<CGFloat>) {
+            self.height = height
+        }
+
+        func publish(from anchor: UIView) {
+            let measured = HomeReelChromeMetrics.measureTabBarHeight()
+            if abs(height.wrappedValue - measured) > 0.5 {
+                height.wrappedValue = measured
+            }
+        }
+    }
 }
 
 @MainActor
@@ -105,6 +180,8 @@ struct HomeReelPage: View {
     @State private var likeError: String?
     @State private var shopSheet = false
     @State private var authorProfileOpen = false
+    /// 実機・シミュレータの `UITabBar` 高さ（初回は標準 49pt、レイアウト後に更新）
+    @State private var tabBarHeight: CGFloat = 49
 
     private var shareURL: URL {
         MazareAPIConfig.webBaseURL.appending(path: "shop/\(post.shopId)")
@@ -148,20 +225,24 @@ struct HomeReelPage: View {
                     topOverlay
                         .padding(.horizontal, HomeReelTopChrome.horizontalPadding)
                         .safeAreaPadding(.top, HomeReelTopChrome.safeTopPadding)
-                    Spacer()
-                    bottomMeta
-                        .padding(.horizontal, 14)
-                        .padding(.trailing, 56)
-                        .padding(.bottom, 56)
+                    Spacer(minLength: 0)
+                    HStack(alignment: .bottom, spacing: 8) {
+                        bottomMeta
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        actionRail
+                    }
+                    .padding(.horizontal, HomeReelTopChrome.horizontalPadding)
+                    .padding(
+                        .bottom,
+                        homeReelBottomOverlayInset(
+                            tabBarHeight: tabBarHeight,
+                            geometrySafeBottom: geo.safeAreaInsets.bottom
+                        )
+                    )
+                    .background {
+                        HomeReelTabBarHeightReader(height: $tabBarHeight)
+                    }
                 }
-
-                VStack {
-                    Spacer()
-                    actionRail
-                        .padding(.trailing, 10)
-                        .padding(.bottom, max(88, geo.size.height * 0.11))
-                }
-                .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

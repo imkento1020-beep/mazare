@@ -50,7 +50,7 @@ export async function uploadGuestPostImages(input: {
     }
 
     const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-    const path = `${input.userId}/${Date.now()}-${index}.${ext}`;
+    const path = `${input.userId.toLowerCase()}/${Date.now()}-${index}.${ext}`;
 
     const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
       contentType: file.type,
@@ -94,7 +94,7 @@ export async function uploadGuestPostVideo(input: {
   }
 
   const ext = input.file.type === "video/quicktime" ? "mov" : "mp4";
-  const path = `${input.userId}/${Date.now()}-video.${ext}`;
+  const path = `${input.userId.toLowerCase()}/${Date.now()}-video.${ext}`;
 
   const { error } = await supabase.storage.from(BUCKET).upload(path, input.file, {
     contentType: input.file.type,

@@ -22,6 +22,17 @@ final class GuestPostRepository {
     private let bucket = "post-media"
 
     func createPost(userId: String, draft: GuestPostDraft) async throws -> String {
+        let session = try await client.auth.session
+        guard !session.isExpired else {
+            throw GuestPostError.sessionExpired
+        }
+
+        /// Storage RLS は `(folder)[1] = auth.uid()::text`（小文字）と比較する。
+        let authorId = session.user.id.uuidString.lowercased()
+        if userId.lowercased() != authorId {
+            throw GuestPostError.sessionExpired
+        }
+
         let hasImages = !draft.imageDatas.isEmpty
         let hasVideo = draft.videoData != nil
         guard hasImages || hasVideo else {
@@ -34,13 +45,13 @@ final class GuestPostRepository {
 
         if hasImages {
             for (index, data) in draft.imageDatas.prefix(3).enumerated() {
-                images.append(try await uploadImage(userId: userId, data: data, index: index))
+                images.append(try await uploadImage(authorId: authorId, data: data, index: index))
             }
             mediaType = "image"
         }
 
         if let video = draft.videoData {
-            videoURL = try await uploadVideo(userId: userId, data: video)
+            videoURL = try await uploadVideo(authorId: authorId, data: video)
             mediaType = hasImages ? "mixed" : "video"
         }
 
@@ -76,7 +87,7 @@ final class GuestPostRepository {
 
         let row = InsertRow(
             shop_id: draft.shopId,
-            author_id: userId,
+            author_id: authorId,
             is_guest_post: true,
             comment: String(comment),
             moods: [],
@@ -154,7 +165,7 @@ final class GuestPostRepository {
         }.filter { !$0.isEmpty }))
     }
 
-    private func uploadImage(userId: String, data: Data, index: Int) async throws -> String {
+    private func uploadImage(authorId: String, data: Data, index: Int) async throws -> String {
         let jpeg: Data
         if let image = UIImage(data: data), let converted = image.jpegData(compressionQuality: 0.85) {
             jpeg = converted
@@ -162,7 +173,7 @@ final class GuestPostRepository {
             jpeg = data
         }
 
-        let path = "\(userId)/\(Int(Date().timeIntervalSince1970 * 1000))-\(index).jpg"
+        let path = "\(authorId)/\(Int(Date().timeIntervalSince1970 * 1000))-\(index).jpg"
         try await client.storage
             .from(bucket)
             .upload(path, data: jpeg, options: FileOptions(contentType: "image/jpeg", upsert: false))
@@ -177,8 +188,8 @@ final class GuestPostRepository {
         return try client.storage.from(bucket).getPublicURL(path: path).absoluteString
     }
 
-    private func uploadVideo(userId: String, data: Data) async throws -> String {
-        let path = "\(userId)/\(Int(Date().timeIntervalSince1970 * 1000))-video.mov"
+    private func uploadVideo(authorId: String, data: Data) async throws -> String {
+        let path = "\(authorId)/\(Int(Date().timeIntervalSince1970 * 1000))-video.mov"
         try await client.storage
             .from(bucket)
             .upload(path, data: data, options: FileOptions(contentType: "video/quicktime", upsert: false))
@@ -196,10 +207,12 @@ final class GuestPostRepository {
 
 enum GuestPostError: LocalizedError {
     case mediaRequired
+    case sessionExpired
 
     var errorDescription: String? {
         switch self {
         case .mediaRequired: return "写真または動画を追加してください"
+        case .sessionExpired: return "ログインの有効期限が切れています。一度ログアウトしてから再度お試しください。"
         }
     }
 }
