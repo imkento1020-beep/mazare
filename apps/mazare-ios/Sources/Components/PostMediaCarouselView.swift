@@ -25,11 +25,15 @@ struct PostMediaCarouselView: View {
 
     @ViewBuilder
     private func slide(url: URL) -> some View {
-        if PostMediaResolver.isVideoURL(url, post: post) {
-            LoopingPostVideoView(url: url)
-                .opacity(isActive ? 1 : 0.35)
-        } else {
-            RemoteFillImage(url: url)
+        Group {
+            if PostMediaResolver.isVideoURL(url, post: post) {
+                LoopingPostVideoView(url: url)
+                    .opacity(isActive ? 1 : 0.35)
+            } else {
+                RemoteFillImage(url: url)
+            }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
     }
 }

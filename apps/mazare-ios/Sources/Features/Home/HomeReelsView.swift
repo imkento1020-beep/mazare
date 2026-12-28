@@ -10,12 +10,21 @@ private enum HomeReelTopChrome {
     static let bottomMetaGap: CGFloat = 12
 }
 
-/// 店名・コメントを下部タブのすぐ上に置く余白（タブ高さ＋ホームインジケータ＋固定ギャップ）。
-private func homeReelBottomOverlayInset(tabBarHeight: CGFloat, geometrySafeBottom: CGFloat) -> CGFloat {
-    let homeIndicator = geometrySafeBottom > 1
-        ? geometrySafeBottom
-        : HomeReelChromeMetrics.keyWindowSafeBottom
-    return tabBarHeight + homeIndicator + HomeReelTopChrome.bottomMetaGap
+/// 画面下端からタブバー上端までの距離 + ギャップ（オーバーレイをタブに隠さない）。
+private func homeReelBottomOverlayInset(measuredClearance: CGFloat) -> CGFloat {
+    max(measuredClearance, HomeReelChromeMetrics.fallbackTabBarClearance)
+}
+
+/// 投稿者行・通知ベル共通（`ignoresSafeArea` 下で Geometry の top が 0 になりがち）。
+private func homeReelTopOverlayInset(geometrySafeTop: CGFloat) -> CGFloat {
+    let statusBar = max(geometrySafeTop, HomeReelChromeMetrics.keyWindowSafeTop)
+    return statusBar + HomeReelTopChrome.safeTopPadding
+}
+
+/// 1 投稿 = 物理画面の高さ（セーフエリア内の Geometry 高さは使わない）。
+private func homeReelPageHeight() -> CGFloat {
+    let windowHeight = HomeReelChromeMetrics.keyWindowBoundsHeight
+    return windowHeight > 1 ? windowHeight : 800
 }
 
 private enum HomeReelChromeMetrics {
@@ -24,16 +33,38 @@ private enum HomeReelChromeMetrics {
         return scenes.flatMap(\.windows).first { $0.isKeyWindow }
     }
 
+    static var keyWindowSafeTop: CGFloat {
+        keyWindow?.safeAreaInsets.top ?? 0
+    }
+
     static var keyWindowSafeBottom: CGFloat {
         keyWindow?.safeAreaInsets.bottom ?? 0
     }
 
-    static func measureTabBarHeight(fallback: CGFloat = 49) -> CGFloat {
+    /// `TabView` + `ignoresSafeArea` 時に Geometry の height が 0 になる実機向けフォールバック。
+    static var keyWindowBoundsHeight: CGFloat {
+        let height = keyWindow?.bounds.height ?? 0
+        return height > 1 ? height : 0
+    }
+
+    static var fallbackTabBarClearance: CGFloat {
+        49 + keyWindowSafeBottom + HomeReelTopChrome.bottomMetaGap
+    }
+
+    static var standaloneBottomOverlayInset: CGFloat {
+        keyWindowSafeBottom + HomeReelTopChrome.bottomMetaGap + 8
+    }
+
+    /// ウィンドウ下端からタブバー上端まで + メタ用ギャップ（実測優先）。
+    static func measureTabBarClearanceFromBottom() -> CGFloat {
         guard let window = keyWindow,
-              let tabBar = findTabBar(in: window),
-              tabBar.frame.height > 1
-        else { return fallback }
-        return tabBar.frame.height
+              let tabBar = findTabBar(in: window)
+        else { return fallbackTabBarClearance }
+
+        let tabTop = tabBar.convert(tabBar.bounds, to: window).minY
+        let windowBottom = window.bounds.maxY
+        guard tabTop > 1, windowBottom > tabTop else { return fallbackTabBarClearance }
+        return (windowBottom - tabTop) + HomeReelTopChrome.bottomMetaGap
     }
 
     static func findTabBar(in view: UIView) -> UITabBar? {
@@ -74,11 +105,38 @@ private struct HomeReelTabBarHeightReader: UIViewRepresentable {
         }
 
         func publish(from anchor: UIView) {
-            let measured = HomeReelChromeMetrics.measureTabBarHeight()
+            let measured = HomeReelChromeMetrics.measureTabBarClearanceFromBottom()
             if abs(height.wrappedValue - measured) > 0.5 {
                 height.wrappedValue = measured
             }
         }
+    }
+}
+
+private struct HomeReelsEmptyState: View {
+    var onPost: () -> Void
+    var onReload: () -> Void
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Spacer(minLength: 0)
+            Text("まだ投稿がありません")
+                .font(.title3.weight(.bold))
+                .foregroundStyle(MazareTheme.foreground)
+            Text("今夜の様子を、一番に投稿しよう。\n「探す」タブにも投稿が出るか確認できます。")
+                .font(.subheadline)
+                .foregroundStyle(MazareTheme.muted)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
+            Button("投稿する", action: onPost)
+                .buttonStyle(MazarePrimaryButtonStyle())
+                .padding(.horizontal, 48)
+            Button("再読み込み", action: onReload)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(MazareTheme.accent)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -103,6 +161,7 @@ final class HomeReelsViewModel: ObservableObject {
 
 struct HomeReelsView: View {
     @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var appNavigation: AppNavigation
     @StateObject private var model = HomeReelsViewModel()
     @StateObject private var social = HomeFeedSocialState()
 
@@ -112,7 +171,7 @@ struct HomeReelsView: View {
                 if appState.isRegisteredUser {
                     NotificationInboxToolbarButton()
                         .padding(.trailing, HomeReelTopChrome.horizontalPadding)
-                        .safeAreaPadding(.top, HomeReelTopChrome.safeTopPadding)
+                        .padding(.top, homeReelTopOverlayInset(geometrySafeTop: 0))
                 }
             }
     }
@@ -135,28 +194,35 @@ struct HomeReelsView: View {
                         .buttonStyle(MazarePrimaryButtonStyle())
                         .padding(.horizontal, 48)
                 }
-            } else {
-                GeometryReader { geo in
-                    ScrollView(.vertical) {
-                        LazyVStack(spacing: 0) {
-                            ForEach(model.posts) { post in
-                                HomeReelPage(post: post)
-                                    .environmentObject(social)
-                                    .frame(height: geo.size.height)
-                            }
-                        }
-                        .scrollTargetLayout()
-                    }
-                    .scrollTargetBehavior(.paging)
-                    .scrollIndicators(.hidden)
-                    .ignoresSafeArea(.container, edges: .vertical)
+            } else if model.posts.isEmpty {
+                HomeReelsEmptyState {
+                    appNavigation.selectedTab = .post
+                } onReload: {
+                    Task { await model.load(social: social, userId: appState.userId) }
                 }
-                .ignoresSafeArea()
+            } else {
+                ScrollView(.vertical) {
+                    LazyVStack(spacing: 0) {
+                        ForEach(model.posts) { post in
+                            HomeReelPage(post: post)
+                                .environmentObject(social)
+                                .frame(height: homeReelPageHeight())
+                        }
+                    }
+                    .scrollTargetLayout()
+                }
+                .scrollTargetBehavior(.paging)
+                .scrollIndicators(.hidden)
+                .ignoresSafeArea(.container, edges: .vertical)
             }
         }
-        .task {
+        .ignoresSafeArea(.container, edges: .vertical)
+        .task(id: appState.userId) {
             LocationService.shared.requestWhenInUse()
             LocationService.shared.refresh()
+            await model.load(social: social, userId: appState.userId)
+        }
+        .refreshable {
             await model.load(social: social, userId: appState.userId)
         }
     }
@@ -168,6 +234,8 @@ struct HomeReelPage: View {
     @EnvironmentObject private var social: HomeFeedSocialState
     @ObservedObject private var location = LocationService.shared
     let post: VibePost
+    /// メインタブ上ではタブバー分を空ける。モーダルリールでは `false`。
+    var reservesTabBarClearance: Bool = true
 
     @State private var postLiked = false
     @State private var likeCount = 0
@@ -180,8 +248,8 @@ struct HomeReelPage: View {
     @State private var likeError: String?
     @State private var shopSheet = false
     @State private var authorProfileOpen = false
-    /// 実機・シミュレータの `UITabBar` 高さ（初回は標準 49pt、レイアウト後に更新）
-    @State private var tabBarHeight: CGFloat = 49
+    /// 画面下端からタブバー上端まで（レイアウト後に実測更新）
+    @State private var tabBarClearance: CGFloat = HomeReelChromeMetrics.fallbackTabBarClearance
 
     private var shareURL: URL {
         MazareAPIConfig.webBaseURL.appending(path: "shop/\(post.shopId)")
@@ -224,7 +292,7 @@ struct HomeReelPage: View {
                 VStack {
                     topOverlay
                         .padding(.horizontal, HomeReelTopChrome.horizontalPadding)
-                        .safeAreaPadding(.top, HomeReelTopChrome.safeTopPadding)
+                        .padding(.top, homeReelTopOverlayInset(geometrySafeTop: geo.safeAreaInsets.top))
                     Spacer(minLength: 0)
                     HStack(alignment: .bottom, spacing: 8) {
                         bottomMeta
@@ -234,19 +302,20 @@ struct HomeReelPage: View {
                     .padding(.horizontal, HomeReelTopChrome.horizontalPadding)
                     .padding(
                         .bottom,
-                        homeReelBottomOverlayInset(
-                            tabBarHeight: tabBarHeight,
-                            geometrySafeBottom: geo.safeAreaInsets.bottom
-                        )
+                        reservesTabBarClearance
+                            ? homeReelBottomOverlayInset(measuredClearance: tabBarClearance)
+                            : HomeReelChromeMetrics.standaloneBottomOverlayInset
                     )
                     .background {
-                        HomeReelTabBarHeightReader(height: $tabBarHeight)
+                        if reservesTabBarClearance {
+                            HomeReelTabBarHeightReader(height: $tabBarClearance)
+                        }
                     }
                 }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(MazareTheme.background)
+        .clipped()
         .task { await refreshPostMeta() }
         .sheet(isPresented: $shopSheet) {
             NavigationStack {

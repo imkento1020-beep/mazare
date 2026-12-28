@@ -82,6 +82,13 @@ export const MOBILE_TAB_BAR_STACK_HEIGHT =
 /** Home reel: full viewport; bottom tab bar overlaps media (see BottomNav z-index). */
 export const MOBILE_HOME_FULL_BLEED_SLIDE_HEIGHT = "100dvh";
 
+/**
+ * Home reel: meta + right action rail sit above the overlapping tab bar.
+ * Matches native `HomeReelTopChrome.bottomMetaGap` (12px) on top of tab stack.
+ */
+export const MOBILE_HOME_REEL_OVERLAY_BOTTOM =
+  "calc(5.25rem + env(safe-area-inset-bottom, 0px) + 12px)";
+
 /** Sticky compose action row (py-3 + 52px buttons). */
 export const MOBILE_COMPOSE_ACTION_HEIGHT = "4.75rem";
 

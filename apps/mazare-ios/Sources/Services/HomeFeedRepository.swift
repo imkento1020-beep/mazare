@@ -19,27 +19,50 @@ final class HomeFeedRepository {
 
     private let client = SupabaseService.shared.client
 
-    /// Web の `fetchHomeReelsFeed` と同様（vibe_posts に display_name カラムはない）
-    private let selectVariants = [
-        """
+    private static let shopFull =
+        "shops ( id, name, address, genre, open_hours, latitude, longitude, nearest_station, cached_photo_url, cover_image )"
+    private static let shopLegacy =
+        "shops ( id, name, address, genre, open_hours, latitude, longitude, cached_photo_url )"
+    private static let shopMinimal =
+        "shops ( id, name, address, genre, open_hours, latitude, longitude )"
+
+    /// Web `fetchHomeReelsFeed` と同様（存在しないカラムを順に外す）
+    private let selectVariants: [String]
+
+    init() {
+        let coreFull = """
         id, shop_id, comment, moods, images, video_url, posted_at, hashtags, media_type, is_guest_post, author_id,
         stop_number, visit_order, drink_name, drink_cups, party_size, audience,
-        mazaru_mode, mazaru_details, author_merge_attitude, author_vibe_scale,
-        shops ( id, name, address, genre, open_hours, latitude, longitude, nearest_station, cached_photo_url, cover_image )
-        """,
+        mazaru_mode, mazaru_details, author_merge_attitude, author_vibe_scale
         """
+        let coreMid = """
         id, shop_id, comment, moods, images, video_url, posted_at, hashtags, media_type, is_guest_post, author_id,
-        stop_number, drink_cups, party_size, author_merge_attitude, author_vibe_scale,
-        shops ( id, name, address, genre, open_hours, latitude, longitude, nearest_station, cached_photo_url, cover_image )
-        """,
+        stop_number, visit_order, drink_name, drink_cups, party_size, audience,
+        author_merge_attitude, author_vibe_scale
         """
+        let coreBase = """
+        id, shop_id, comment, moods, images, video_url, posted_at, hashtags, media_type, is_guest_post, author_id,
+        stop_number, drink_cups, party_size, audience
+        """
+        let coreLegacy = """
         id, shop_id, comment, moods, images, video_url, posted_at, hashtags, is_guest_post, author_id,
-        shops ( id, name, address, genre, open_hours, latitude, longitude, cached_photo_url )
-        """,
-    ]
+        stop_number, drink_cups, party_size
+        """
+        let corePostsOnly = """
+        id, shop_id, comment, moods, images, video_url, posted_at, hashtags, media_type, is_guest_post, author_id,
+        party_size, audience
+        """
 
-    func fetchFeed(limit: Int = 30, viewerUserId: String? = nil) async throws -> [VibePost] {
-        let nowIso = ISO8601DateFormatter().string(from: Date())
+        selectVariants = [
+            "\(coreFull), \(Self.shopFull)",
+            "\(coreMid), \(Self.shopFull)",
+            "\(coreBase), \(Self.shopLegacy)",
+            "\(coreLegacy), \(Self.shopMinimal)",
+            "\(corePostsOnly)",
+        ]
+    }
+
+    func fetchFeed(limit: Int = 50, viewerUserId: String? = nil) async throws -> [VibePost] {
         var lastError: Error?
 
         for select in selectVariants {
@@ -48,16 +71,18 @@ final class HomeFeedRepository {
                     .from("vibe_posts")
                     .select(select)
                     .eq("is_guest_post", value: true)
-                    .lte("posted_at", value: nowIso)
                     .order("posted_at", ascending: false)
                     .limit(limit)
                     .execute()
                     .value
+
                 posts = try await attachAuthors(posts)
 
                 var buddyIds = Set<String>()
                 if let viewerUserId {
-                    buddyIds = try await DrinkBuddyRepository.shared.fetchAcceptedBuddyIds(userId: viewerUserId)
+                    buddyIds =
+                        (try? await DrinkBuddyRepository.shared.fetchAcceptedBuddyIds(userId: viewerUserId))
+                        ?? []
                 }
                 posts = PostAudienceFilter.filter(posts: posts, viewerId: viewerUserId, buddyIds: buddyIds)
                 return posts

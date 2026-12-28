@@ -32,7 +32,7 @@ struct VibePostReelViewer: View {
         ZStack(alignment: .topLeading) {
             TabView(selection: $selection) {
                 ForEach(posts) { post in
-                    HomeReelPage(post: post)
+                    HomeReelPage(post: post, reservesTabBarClearance: false)
                         .environmentObject(social)
                         .tag(post.id)
                 }

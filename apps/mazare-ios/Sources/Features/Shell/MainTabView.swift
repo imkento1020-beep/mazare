@@ -35,6 +35,8 @@ struct MainTabView: View {
         TabView(selection: $appNavigation.selectedTab) {
             HomeReelsView()
                 .toolbar(.hidden, for: .navigationBar)
+                .toolbarBackground(.hidden, for: .tabBar)
+                .ignoresSafeArea(.container, edges: .vertical)
                 .tag(MainTab.home)
                 .tabItem { Label(MainTab.home.title, systemImage: MainTab.home.systemImage) }
 

@@ -25,6 +25,7 @@ import {
   resolvePostFeedSocialContext,
 } from "@/lib/guest-post/postFeedMergeContext";
 import { isPostOpenForContact } from "@/lib/profile/buildPostSocialContext";
+import { MOBILE_HOME_REEL_OVERLAY_BOTTOM } from "@/lib/layout/nav";
 type HomeReelSlideProps = {
   post: HomeReelsPost;
   tonightTotalCups: number | null;
@@ -229,36 +230,16 @@ export default function HomeReelSlide({
         ) : null}
       </div>
 
-      <div className="absolute bottom-[22%] right-3 z-10 flex flex-col items-center gap-3">
-        {contactAllowed ? (
-          <ActionButton
-            label={contacted ? "連絡済み" : "連絡する"}
-            caption={contacted ? "連絡済" : "連絡する"}
-            count={contactCount > 0 ? contactCount : undefined}
-            disabled={contactLoading || contacted}
-            onClick={() => openContactFlow()}
-          >
-            <FeedContactIcon
-              size={24}
-              color={contacted ? "#00e87a" : "#ffffff"}
-              sent={contacted}
-            />
-          </ActionButton>
-        ) : null}
-        <ActionButton
-          label="コメント"
-          count={liveComments}
-          onClick={() => setCommentsOpen(true)}
-        >
-          <FeedCommentIcon />
-        </ActionButton>
-        <ActionButton label="シェア" onClick={() => void sharePost()}>
-          <FeedShareIcon />
-        </ActionButton>
-      </div>
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-[min(360px,46dvh)] bg-gradient-to-t from-[#080810]/95 via-[#080810]/55 to-transparent"
+        aria-hidden
+      />
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[#080810]/95 via-[#080810]/55 to-transparent px-4 pb-5 pt-24">
-        <div className="pointer-events-auto space-y-2.5 pr-14">
+      <div
+        className="absolute inset-x-0 bottom-0 z-10 flex items-end gap-2 px-3.5"
+        style={{ paddingBottom: MOBILE_HOME_REEL_OVERLAY_BOTTOM }}
+      >
+        <div className="pointer-events-auto min-w-0 flex-1 space-y-2.5">
           <PostMergeContextBlock
             authorName={name}
             mazaru={mazaruDisplay}
@@ -289,6 +270,34 @@ export default function HomeReelSlide({
           )}
 
           <ReelCaption text={caption} />
+        </div>
+
+        <div className="flex shrink-0 flex-col items-center gap-3">
+          {contactAllowed ? (
+            <ActionButton
+              label={contacted ? "連絡済み" : "連絡する"}
+              caption={contacted ? "連絡済" : "連絡する"}
+              count={contactCount > 0 ? contactCount : undefined}
+              disabled={contactLoading || contacted}
+              onClick={() => openContactFlow()}
+            >
+              <FeedContactIcon
+                size={24}
+                color={contacted ? "#00e87a" : "#ffffff"}
+                sent={contacted}
+              />
+            </ActionButton>
+          ) : null}
+          <ActionButton
+            label="コメント"
+            count={liveComments}
+            onClick={() => setCommentsOpen(true)}
+          >
+            <FeedCommentIcon />
+          </ActionButton>
+          <ActionButton label="シェア" onClick={() => void sharePost()}>
+            <FeedShareIcon />
+          </ActionButton>
         </div>
       </div>
 
